@@ -270,3 +270,28 @@ Field names:
   - Suppliers email order details directly to the email provided in `create_checkout()`. Passing the customer's personal email leaks the customer's identity to the supplier and reveals the supplier to the customer.
   - Fix: Introduced `SUPPLIER_EMAIL` environment variable. `JobRunner` and `buy-test` send `SUPPLIER_EMAIL` to the supplier's checkout, while customer email is preserved for local store delivery and audit logs.
 
+## Supplier discovery via Telegram (2026-12-10) — contradicts scan assumption
+
+- Assumption in the scan request: @ligitplus, @discordbuyselltrade and
+  @ligitbazaar are broadcast channels readable via `https://t.me/s/<name>`.
+  Reality: all three are supergroups. `/s/` returns only the group landing
+  page (0 posts each, verified by direct fetch, webfetch and Playwright).
+  `legitbazaar` (with "e") does not exist as a group/channel page;
+  `ligitbazaar` does.
+- @ligitplus and @ligitbazaar restrict public preview: the embed endpoint
+  `https://t.me/<group>/<id>?embed=1` returns "Post not found" for user posts
+  (step-250 probes over IDs 250–60,000 found only service messages in
+  @ligitplus, nothing in @ligitbazaar). Their posts are not publicly readable
+  without joining/logging in.
+- @discordbuyselltrade embed preview works. Public, no-login scan of the
+  newest 300 user posts (IDs 115753–116075, 2026-12-08T16:05:27Z –
+  2026-12-10T10:15:31Z) yielded 287 ad-like entries; data in
+  `scratch/supplier_scan/telegram_ads.json`, summary in
+  `scratch/supplier_scan/telegram_summary.md`.
+- @ligitop (the "Main" broadcast channel linked from both Ligit groups) was
+  also checked via `/s/`: announcements/slot notices only, no supplier ads.
+- Decision needed from the human: accept Discord-only coverage, or authorise
+  a joined/logged-in read of the Ligit groups (agent did not log in), or use
+  another supplier source. No parser was silently changed to guess around
+  this.
+
