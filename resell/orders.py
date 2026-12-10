@@ -38,6 +38,8 @@ class OrdersRepo:
             if "invoice_item_id" in keys and row["invoice_item_id"] is not None
             else row["item_id"]
         )
+        custom_raw = row["custom_fields"] if "custom_fields" in keys else None
+        custom_fields = json.loads(custom_raw) if custom_raw else None
         return Order(
             id=row["id"],
             invoice_id=row["invoice_id"],
@@ -52,6 +54,7 @@ class OrdersRepo:
             state=OrderState(row["state"]),
             created_at=row["created_at"],
             updated_at=row["updated_at"],
+            custom_fields=custom_fields if isinstance(custom_fields, dict) else None,
         )
 
     def _row_to_purchase(self, row: sqlite3.Row) -> Purchase:
@@ -104,8 +107,9 @@ class OrdersRepo:
                     """
                     INSERT INTO orders (
                         invoice_id, item_id, invoice_item_id, product_id, variant_id, quantity,
-                        email, price_paid_usd, currency, state, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                        email, price_paid_usd, currency, state, created_at, updated_at,
+                        custom_fields
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                     """,
                     (
                         input_data.invoice_id,
@@ -120,6 +124,9 @@ class OrdersRepo:
                         OrderState.RECEIVED.value,
                         now_utc,
                         now_utc,
+                        json.dumps(input_data.custom_fields)
+                        if input_data.custom_fields
+                        else None,
                     ),
                 )
                 order_id = cursor.lastrowid

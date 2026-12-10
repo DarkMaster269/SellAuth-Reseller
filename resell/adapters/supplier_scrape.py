@@ -120,6 +120,45 @@ def parse_supplier_html(html: str) -> list[Variant]:
     return parsed
 
 
+_CUSTOM_FIELD_ID_KEYS = ("id", "name", "key", "field", "label")
+
+
+def field_def_identifiers(field_def: dict[str, Any]) -> list[str]:
+    """Return all candidate identifier values for a supplier custom-field definition."""
+    identifiers: list[str] = []
+    for key in _CUSTOM_FIELD_ID_KEYS:
+        value = field_def.get(key)
+        if value is not None and str(value).strip():
+            identifiers.append(str(value))
+    return identifiers
+
+
+def validate_required_custom_fields(
+    field_defs: Any,
+    answers: dict[str, Any] | None,
+) -> None:
+    """Fail closed when the supplier requires a custom field we have no answer for."""
+    if not isinstance(field_defs, list):
+        return
+    answered = {
+        str(k): v
+        for k, v in (answers or {}).items()
+        if v is not None and not (isinstance(v, str) and not v.strip())
+    }
+    for field_def in field_defs:
+        if not isinstance(field_def, dict):
+            continue
+        is_required = bool(field_def.get("required") or field_def.get("is_required"))
+        if not is_required:
+            continue
+        identifiers = field_def_identifiers(field_def)
+        if identifiers and not any(identifier in answered for identifier in identifiers):
+            raise SupplierParseError(
+                "Missing required supplier custom field(s): "
+                + ", ".join(identifiers)
+            )
+
+
 class SupplierScraper:
     """Supplier adapter implementation fetching storefront pages via curl_cffi."""
 
@@ -185,6 +224,7 @@ class SupplierScraper:
         variant_id: str,
         quantity: int,
         email: str = "test@example.com",
+        custom_fields: dict[str, Any] | None = None,
     ) -> CheckoutRef:
         """Create checkout invoice on supplier store and lock in LTC payment."""
         clean_domain = domain.replace("https://", "").replace("http://", "").strip("/")
@@ -197,6 +237,7 @@ class SupplierScraper:
 
             # 1. Extract product_id (Alpine.js productForm object or fallback regex)
             product_id = 0
+            supplier_custom_field_defs: Any = []
             alpine_prod_match = re.search(
                 r"product\s*:\s*(\{.*?\})\s*,\s*(?:productAddons|activeVariant)",
                 html,
@@ -207,8 +248,13 @@ class SupplierScraper:
                     p_dict = json.loads(alpine_prod_match.group(1))
                     if "id" in p_dict and str(p_dict["id"]).isdigit():
                         product_id = int(p_dict["id"])
+                    supplier_custom_field_defs = p_dict.get("custom_fields") or []
                 except json.JSONDecodeError:
                     pass
+
+            # Fail closed before creating any checkout when the supplier
+            # requires custom-field answers we do not have.
+            validate_required_custom_fields(supplier_custom_field_defs, custom_fields)
 
             if not product_id:
                 # Non-greedy regex matching "id" immediately inside product object
@@ -300,14 +346,17 @@ class SupplierScraper:
             int_or_str_variant_id = (
                 int(clean_variant_id) if clean_variant_id.isdigit() else clean_variant_id
             )
+            cart_item: dict[str, Any] = {
+                "productId": int_product_id,
+                "variantId": int_or_str_variant_id,
+                "quantity": int(quantity),
+            }
+            if custom_fields:
+                cart_item["custom_fields"] = {
+                    str(k): v for k, v in custom_fields.items()
+                }
             checkout_payload: dict[str, Any] = {
-                "cart": [
-                    {
-                        "productId": int_product_id,
-                        "variantId": int_or_str_variant_id,
-                        "quantity": int(quantity),
-                    }
-                ],
+                "cart": [cart_item],
                 "currency": "USD",
                 "shopId": shop_id,
                 "email": email or "buyer@gmail.com",

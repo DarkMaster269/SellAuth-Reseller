@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from resell.models import CheckoutRef, Variant
 
@@ -22,6 +22,7 @@ class SupplierAdapter(Protocol):
         variant_id: str,
         quantity: int,
         email: str = "test@example.com",
+        custom_fields: dict[str, Any] | None = None,
     ) -> CheckoutRef:
         """Create checkout invoice on supplier store and return payment details."""
         ...

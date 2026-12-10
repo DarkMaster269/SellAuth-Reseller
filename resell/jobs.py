@@ -24,6 +24,14 @@ from resell.states import InvalidStateTransitionError, OrderState
 
 logger = logging.getLogger(__name__)
 
+# Buyer-facing completion message for service-mode deliveries (e.g. boosts)
+# where the supplier confirms completion without returning deliverable items.
+SERVICE_COMPLETION_MESSAGE = (
+    "Your order has been completed successfully. "
+    "The service you purchased has been processed. "
+    "If you need any help, please contact support with your invoice ID."
+)
+
 
 @runtime_checkable
 class JobRunnerProtocol(Protocol):
@@ -195,12 +203,16 @@ class JobRunner:
         supplier_email = getattr(
             self.settings, "SUPPLIER_EMAIL", "supplier_orders@example.com"
         )
+        # Raises ValueError before any checkout/payment when a mapped
+        # custom-field answer is missing (fail closed via the caller).
+        translated_fields = variant_map.translate_custom_fields(order.custom_fields)
         checkout_ref = await self.supplier.create_checkout(
             domain=variant_map.supplier_domain,
             product_slug=variant_map.supplier_product_slug,
             variant_id=variant_map.supplier_variant_id,
             quantity=order.quantity,
             email=supplier_email,
+            custom_fields=translated_fields or None,
         )
         logger.info(
             "Order %d checkout created: %s (%d sats)",
@@ -606,28 +618,36 @@ class JobRunner:
             item_cnt = len(items) if items else 0
             logger.info("Order %d fetched %d item(s) from supplier.", order_id, item_cnt)
 
-            # Validate deliverables
-            if not items or len(items) < order.quantity:
-                count = len(items) if items else 0
-                logger.error(
-                    "Order %d incomplete items: received %d, expected %d",
-                    order_id,
-                    count,
-                    order.quantity,
-                )
-                self._safe_transition(
-                    order_id,
-                    OrderState.REFUND_NEEDED,
-                    reason=f"Incomplete supplier delivery ({count}/{order.quantity})",
-                )
-                return
+            # Service-mode suppliers (e.g. boosts) perform work instead of
+            # returning `quantity` item strings: their confirmation text (or
+            # an empty completion) is the deliverable, never a false refund.
+            is_service = getattr(variant_map, "delivery_mode", "items") == "service"
+            if is_service:
+                delivered_items = list(items) if items else [SERVICE_COMPLETION_MESSAGE]
+            else:
+                # Validate deliverables
+                if not items or len(items) < order.quantity:
+                    count = len(items) if items else 0
+                    logger.error(
+                        "Order %d incomplete items: received %d, expected %d",
+                        order_id,
+                        count,
+                        order.quantity,
+                    )
+                    self._safe_transition(
+                        order_id,
+                        OrderState.REFUND_NEEDED,
+                        reason=f"Incomplete supplier delivery ({count}/{order.quantity})",
+                    )
+                    return
+                delivered_items = items
 
             self.repo.update_purchase(order.id, items_delivered=items)
             new_order = self._safe_transition(
                 order_id,
                 OrderState.FETCHED,
                 reason="Supplier delivered items",
-                metadata={"count": len(items)},
+                metadata={"count": len(delivered_items)},
             )
             if not new_order:
                 logger.info(
@@ -652,7 +672,7 @@ class JobRunner:
                 order_id,
                 order.invoice_id,
             )
-            await self.delivery.deliver(order, items)
+            await self.delivery.deliver(order, delivered_items)
             self._safe_transition(
                 order_id,
                 OrderState.DELIVERED,
@@ -671,7 +691,7 @@ class JobRunner:
                     )
                     await self.alerts.send_order_delivered(
                         order=order,
-                        items=items,
+                        items=delivered_items,
                         elapsed_seconds=elapsed,
                         profit_usd=profit,
                         supplier_cost_usd=supplier_cost_usd,

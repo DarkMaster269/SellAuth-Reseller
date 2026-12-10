@@ -36,6 +36,7 @@ class FakeSupplier:
         self.checkouts: dict[str, dict[str, Any]] = {}
         self.created_checkout_count = 0
         self.last_checkout_email: str | None = None
+        self.last_custom_fields: dict[str, Any] | None = None
         self._checkout_seq = 0
 
     async def list_variants(self, domain: str, product_slug: str) -> list[Variant]:
@@ -58,6 +59,7 @@ class FakeSupplier:
         variant_id: str,
         quantity: int,
         email: str = "test@example.com",
+        custom_fields: dict[str, Any] | None = None,
     ) -> CheckoutRef:
         """Create a mock checkout or raise error if failure injected."""
         if self.fail_checkout:
@@ -73,9 +75,11 @@ class FakeSupplier:
             "status": "pending",
             "quantity": quantity,
             "email": email,
+            "custom_fields": dict(custom_fields) if custom_fields else None,
         }
         self.created_checkout_count += 1
         self.last_checkout_email = email
+        self.last_custom_fields = dict(custom_fields) if custom_fields else None
 
         return CheckoutRef(
             supplier_domain=domain,

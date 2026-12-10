@@ -44,6 +44,14 @@ def test_compute_target_stock_table(
     assert result >= 0
 
 
+def test_compute_target_stock_unlimited_sentinel() -> None:
+    """Supplier stock -1 (SellAuth unlimited, e.g. boost services) passes through."""
+    assert compute_target_stock(supplier_stock=-1, safety_margin=1, in_flight=0) == -1
+    assert compute_target_stock(supplier_stock=-1, safety_margin=1, in_flight=5) == -1
+    # Other negative values remain garbage-clamped to 0.
+    assert compute_target_stock(supplier_stock=-2, safety_margin=1, in_flight=0) == 0
+
+
 @pytest.mark.asyncio
 async def test_synchronizer_sync_variant_success() -> None:
     """Synchronizer computes stock and updates store client."""

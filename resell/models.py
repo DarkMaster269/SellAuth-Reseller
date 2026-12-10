@@ -22,6 +22,7 @@ class CreateOrderInput(BaseModel):
     price_paid_usd: Decimal = Field(default=Decimal("0.00"))
     currency: str = "USD"
     invoice_item_id: int | None = None
+    custom_fields: dict[str, Any] | None = None
 
 
 class Order(BaseModel):
@@ -42,6 +43,7 @@ class Order(BaseModel):
     created_at: str
     updated_at: str
     invoice_item_id: int | None = None
+    custom_fields: dict[str, Any] | None = None
 
 
 class CreatePurchaseInput(BaseModel):

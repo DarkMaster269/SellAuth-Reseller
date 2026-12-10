@@ -48,6 +48,39 @@ def verify_hmac(secret: str, raw_body: bytes, signature_header: str | None) -> b
     return hmac.compare_digest(expected.lower(), sig.lower())
 
 
+def normalize_custom_fields(raw: Any) -> dict[str, Any] | None:
+    """Normalize buyer custom-field answers into a plain {key: value} dict.
+
+    SellAuth may send a JSON object, or a list of answer objects. Returns
+    None when there are no answers.
+    """
+    if raw is None:
+        return None
+    if isinstance(raw, dict):
+        normalized = {str(k): v for k, v in raw.items()}
+        return normalized or None
+    if isinstance(raw, list):
+        normalized_list: dict[str, Any] = {}
+        for entry in raw:
+            if not isinstance(entry, dict):
+                continue
+            key = (
+                entry.get("id")
+                or entry.get("name")
+                or entry.get("key")
+                or entry.get("field")
+                or entry.get("label")
+            )
+            if key is None:
+                continue
+            value = entry.get(
+                "value", entry.get("answer", entry.get("input", entry.get("text")))
+            )
+            normalized_list[str(key)] = value
+        return normalized_list or None
+    return None
+
+
 def parse_webhook_payload(raw_body: bytes) -> dict[str, Any]:
     """Parse JSON body bytes and extract domain fields per docs/findings.md."""
     try:
@@ -103,7 +136,9 @@ def parse_webhook_payload(raw_body: bytes) -> dict[str, Any]:
         "email": str(email),
         "price_paid_usd": price_paid_usd,
         "currency": str(currency),
-        "custom_fields": data.get("custom_fields") or item.get("custom_fields"),
+        "custom_fields": normalize_custom_fields(
+            data.get("custom_fields") or item.get("custom_fields")
+        ),
     }
 
 
@@ -160,6 +195,7 @@ def create_webhook_handler(
                 email=fields["email"],
                 price_paid_usd=fields["price_paid_usd"],
                 currency=fields["currency"],
+                custom_fields=fields.get("custom_fields"),
             )
             order, created = repo.create_order_if_new(order_input)
         except Exception as exc:

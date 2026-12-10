@@ -22,7 +22,14 @@ def compute_target_stock(
     safety_margin: int = 1,
     in_flight: int = 0,
 ) -> int:
-    """Compute storefront stock: max(0, supplier_stock - safety_margin - in_flight)."""
+    """Compute storefront stock: max(0, supplier_stock - safety_margin - in_flight).
+
+    Supplier stock of exactly -1 is the SellAuth "unlimited" sentinel and is
+    passed through as -1 (unlimited on our store too). Any other negative
+    value is treated as garbage and clamped to 0.
+    """
+    if supplier_stock == -1:
+        return -1
     effective_supplier = max(0, supplier_stock)
     margin = max(0, safety_margin)
     inflight = max(0, in_flight)

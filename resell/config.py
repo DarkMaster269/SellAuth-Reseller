@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 from pathlib import Path
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, SecretStr, field_validator
@@ -22,6 +23,35 @@ class VariantMapping(BaseModel):
     min_margin_usd: Decimal = Field(default=Decimal("1.50"))
     max_price_usd: Decimal = Field(default=Decimal("10.00"))
     enabled: bool = True
+    # "items": supplier delivers `quantity` item strings (default).
+    # "service": supplier performs a service (e.g. boosts) and may return a
+    # single confirmation (or nothing) on completion.
+    delivery_mode: Literal["items", "service"] = "items"
+    # Relay mapping for buyer custom-field answers: our field key -> supplier
+    # field key. Empty means buyer answers are passed through unchanged.
+    supplier_custom_fields: dict[str, str] = Field(default_factory=dict)
+
+    def translate_custom_fields(
+        self, answers: dict[str, Any] | None
+    ) -> dict[str, Any]:
+        """Translate buyer custom-field answers into supplier field keys.
+
+        Raises ValueError (fail closed, before any supplier checkout or
+        payment) when a mapped field has no answer.
+        """
+        normalized = {str(k): v for k, v in (answers or {}).items()}
+        if not self.supplier_custom_fields:
+            return normalized
+        translated: dict[str, Any] = {}
+        for our_key, supplier_key in self.supplier_custom_fields.items():
+            value = normalized.get(str(our_key))
+            if value is None or (isinstance(value, str) and not value.strip()):
+                raise ValueError(
+                    f"Missing required custom field '{our_key}' for variant "
+                    f"{self.our_variant_id}"
+                )
+            translated[str(supplier_key)] = value
+        return translated
 
     @field_validator("supplier_variant_id", mode="before")
     @classmethod
