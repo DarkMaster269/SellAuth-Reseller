@@ -137,3 +137,85 @@ Per-domain category mention counts (ads can match multiple categories).
 | shearkeykingdom.com | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
 | blikk.mysellauth.com | 2 | 2 | 0 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
 
+## Products by category (auto-canonicalized)
+
+### Server boosts
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| Server boosts — generic/other | matezboost.com (28), holyboosts.mysellauth.com (12), followturk.com (7), explicit.lol (3), jaxxyshop.myshoppex.io (3), jaxxyshop.xyz (3), aumi.mysellauth.com (2), stepboost.cc (2) +9 more | DM-only sellers: 10 ads | 59 | $1.61, $6.30, $0.28, $4.25, $5.99, $1.96 |
+| 14x boosts — 1 month (invite/key) | aqualite-market.mysellauth.com (14), matezboost.com (10), legendboosts.cc (4), jaxxyshop.myshoppex.io (3), jaxxyshop.xyz (3), joinify.cc (2), followturk.com (2), stepboost.cc (2) +3 more | 41 | $1.61, $6.30, $0.60, $0.80, $2.90, $5.60 |
+| 14x boosts — 3 months | matezboost.com (18), joinify.cc (2), blikk.mysellauth.com (2) | 14 | $1.61, $6.30, $0.80, $0.60, $2.90, $5.60 |
+| 14x boosts — 0–3m (+2-week) | matezboost.com (10), jaxxyshop.xyz (6) | 13 | $1.61, $6.30, $0.99 |
+
+### Nitro
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| Tokens/accounts — 1 month (FA) | eclipseboost.net (12), dynamicboostsop.mysellauth.com (11), matezboost.com (7), tokenize.myshoppex.io (7), bytecord.mysellauth.com (4), legendboosts.cc (4), dianhub.vip (3), skyboosts.org (2) +17 more | DM-only sellers: 10 ads | 78 | $1.61, $0.23, $0.22, $0.60, $6.30, $0.21 |
+| 3-month promo codes | holyboosts.mysellauth.com (12), vnastore.digital (10), boosterastore.mysellauth.com (8), ghostcart.cc (3), followturk.com (2), followturk.com... (2), cheapstuff.cc (2), vamptown.mysellauth.com (2) +2 more | 37 | $0.25, $0.28, $1.96, $4.25, $5.99, $3 |
+| Gift links (Nitro / booster) | neomart.mysellauth.com (10), darkboosts.mysellauth.com (8), followturk.com (7), legendboosts.cc (4), talash.store (3), vamptown.mysellauth.com (2), cheapdecors.com (1) | DM-only sellers: 1 ads | 31 | $5.10, $3.85, $0.28, $4.25, $5.99, $1.96 |
+| Tokens/accounts — 3 months (FA) | lootxmart.mysellauth.com (4), legendboosts.cc (4), joinify.cc (2), lukus.in (2), vamptown.mysellauth.com (2), shearkeykingdom.com (2), invictusboost.com (1), swiftshop.biz (1) | 16 | $0.50, $0.60, $0.80, $2.90, $5.60, $0.48 |
+| Nitro account/token — unspecified duration | jaxxyshop.xyz (3), tokenstore.mysellauth.com (2) | 4 | — |
+
+### Discord accounts
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| Fresh EV + FA (custom domain) | artix.mysellauth.com (38), neomart.mysellauth.com (17), dynamicboostsop.mysellauth.com (11), vnastore.digital (10), tokenize.myshoppex.io (7), h4xnz.cheap (6), ashu.mysellauth.com (5), bytecord.mysellauth.com (2) +10 more | DM-only sellers: 2 ads | 79 | $0.03, $0.02, $45.00, $6.50, $2.50, $1.50 |
+| Aged accounts | vamptown.mysellauth.com (2) | 2 | $3, $5.5, $4, $0.5 |
+| Generic Discord accounts | sardarjitrader.mysellauth.com (1) | 1 | $0.06 |
+
+### Members & engagement
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| Offline members | explicit.lol (3), joinify.cc (2), pulse-tokens.mysellauth.com (1), dertheum.mysellauth.com (1) | DM-only sellers: 1 ads | 8 | $0.80, $0.60, $2.90, $5.60, $2, $0.50 |
+| Online members | explicit.lol (3), joinify.cc (2), dertheum.mysellauth.com (1) | DM-only sellers: 1 ads | 7 | $0.80, $0.60, $2.90, $5.60, $1.3 |
+
+### Streaming
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| Netflix (lifetime/keys) | aqualite-market.mysellauth.com (14), holyboosts.mysellauth.com (12), moylermarket.mysellauth.com (5), jaxxyshop.xyz (4), neomart.mysellauth.com (3), jaxxyshop.myshoppex.io (3), blikk.mysellauth.com (2), blikk.mysella... (2) +2 more | DM-only sellers: 2 ads | 46 | $5, $10, $15, $50 |
+| Prime Video / Amazon Prime | aqualite-market.mysellauth.com (14), holyboosts.mysellauth.com (12), vnastore.digital (10), blikk.mysellauth.com (4), neomart.mysellauth.com (3), vamptown.mysellauth.com (2) | 43 | $5, $10, $15, $50, $3, $5.5 |
+| HBO Max | neomart.mysellauth.com (3), blikk.mysellauth.com (2) | 5 | $5, $10, $15, $50 |
+
+### Music & AI
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| ChatGPT Plus | aqualite-market.mysellauth.com (14), holyboosts.mysellauth.com (12), vamptown.mysellauth.com (4), adservices.lol (1) | DM-only sellers: 53 ads | 84 | $3, $5.5, $4, $0.5 |
+| Claude / Gemini / Canva / CapCut | aqualite-market.mysellauth.com (14), holyboosts.mysellauth.com (12), moylermarket.mysellauth.com (5), neomart.mysellauth.com (3), blikk.mysellauth.com (2) | DM-only sellers: 13 ads | 49 | $2, $5, $10, $15, $50 |
+| Spotify Premium | aqualite-market.mysellauth.com (14), holyboosts.mysellauth.com (12), ashu.mysellauth.com (5), moylermarket.mysellauth.com (5), boostkart.mysellauth.com (2), vamptown.mysellauth.com (2), blikk.mysellauth.com (2), jaxxyshop.xyz (1) +2 more | DM-only sellers: 4 ads | 48 | $45.00, $6.50, $2.50, $1.50, $3, $5.5 |
+| YouTube Premium | boostkart.mysellauth.com (2), blikk.mysellauth.com (2) | 3 | $5, $10, $15, $50 |
+| Deezer | neomart.mysellauth.com (3) | 3 | — |
+
+### Badges & usernames
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| Badges / OG usernames | oguser.com (14), mirustock.com (2), moonboosts.mysellauth.com (1) | DM-only sellers: 24 ads | 41 | $30, $45, $15, $10 |
+
+### Games
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| Gambling accounts (Stake lvl2) | jaxxyshop.myshoppex.io (3) | 3 | — |
+| Steam (accounts/rentals) | vamptown.mysellauth.com (2) | 2 | $3, $5.5, $4, $0.5 |
+
+### Tools & software
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| Boost bot | dynamicboostsop.mysellauth.com (11), toolify.myshoppex.io (4) | 13 | — |
+| Token checker | dynamicboostsop.mysellauth.com (11), toolify.myshoppex.io (2) | 13 | — |
+| 2FA tool | dynamicboostsop.mysellauth.com (11) | 11 | — |
+| Promo checker / members bot / fingerprints | toolify.myshoppex.io (4), vnastore.digital (3) | 5 | — |
+| Password changer | toolify.myshoppex.io (4) | 2 | — |
+
+### Gift cards & points
+
+| Product | Providers (shops) | Ad mentions | Price hints in ads |
+|---|---|---|---|
+| Gift cards / reward points | jinx.shop (8), shoprealsports.ca (7) | 8 | $5, $125 |
