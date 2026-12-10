@@ -317,15 +317,13 @@ class SupplierScraper:
                 checkout_payload["captcha"] = altcha_payload
                 checkout_payload["verification_token"] = altcha_payload
 
-            safe_payload = dict(checkout_payload)
-            if "email" in safe_payload:
-                safe_payload["email"] = "[REDACTED_BUYER_EMAIL]"
-            print(
-                f"\n[DEBUG CREATE_CHECKOUT] Product ID: {int_product_id} "
-                f"(type: {type(int_product_id).__name__}), Shop ID: {shop_id}"
+            logger.debug(
+                "Creating checkout: product=%s shop=%s variant=%s qty=%s",
+                int_product_id,
+                shop_id,
+                int_or_str_variant_id,
+                quantity,
             )
-            print(f"[DEBUG CREATE_CHECKOUT] Cart array: {json.dumps(safe_payload.get('cart'))}")
-            print(f"[DEBUG CREATE_CHECKOUT] Outgoing JSON payload: {json.dumps(safe_payload)}")
 
             checkout_endpoint = "https://api-internal-3.sellauth.com/v1/checkout"
             headers = {
@@ -441,7 +439,15 @@ class SupplierScraper:
                     )
 
             if not crypto_address:
-                crypto_address = f"ltc1qplaceholder{checkout_id}"
+                # Never invent a payment address: paying a placeholder loses money.
+                raise SupplierParseError(
+                    f"Supplier checkout {checkout_id} returned no LTC payment address."
+                )
+            if crypto_amount_sats <= 0:
+                raise SupplierParseError(
+                    f"Supplier checkout {checkout_id} returned invalid LTC amount: "
+                    f"{crypto_amount_sats} sats."
+                )
 
             return CheckoutRef(
                 supplier_domain=clean_domain,

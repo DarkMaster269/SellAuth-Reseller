@@ -18,7 +18,7 @@ variants:
     name: "Cheap Test Item"
     supplier_domain: "dnclub.shop"
     supplier_product_slug: "fresh-ev-fa-custom-domain"
-    supplier_variant_id: "2069452  " # <--- See Step 1 below!
+    supplier_variant_id: "2069452"
     min_margin_usd: "0.01"
     max_price_usd: "0.06"
     enabled: true

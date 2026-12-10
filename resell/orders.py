@@ -56,6 +56,7 @@ class OrdersRepo:
 
     def _row_to_purchase(self, row: sqlite3.Row) -> Purchase:
         """Convert a database row into a Purchase domain model."""
+        keys = row.keys()
         items_raw = row["items_delivered"]
         items = json.loads(items_raw) if items_raw else None
         return Purchase(
@@ -68,6 +69,8 @@ class OrdersRepo:
             ltc_address=row["ltc_address"],
             ltc_amount_sats=row["ltc_amount_sats"],
             txid=row["txid"],
+            signed_tx_hex=row["signed_tx_hex"] if "signed_tx_hex" in keys else None,
+            paid_at=row["paid_at"] if "paid_at" in keys else None,
             items_delivered=items,
             created_at=row["created_at"],
             updated_at=row["updated_at"],
@@ -293,8 +296,9 @@ class OrdersRepo:
                     INSERT INTO purchases (
                         order_id, supplier_domain, supplier_product_slug, supplier_variant_id,
                         supplier_checkout_id, ltc_address, ltc_amount_sats, txid,
+                        signed_tx_hex, paid_at,
                         items_delivered, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                     """,
                     (
                         input_data.order_id,
@@ -305,6 +309,8 @@ class OrdersRepo:
                         input_data.ltc_address,
                         input_data.ltc_amount_sats,
                         input_data.txid,
+                        input_data.signed_tx_hex,
+                        input_data.paid_at,
                         items_json,
                         now_utc,
                         now_utc,
@@ -341,6 +347,8 @@ class OrdersRepo:
         """Update fields on an existing purchase."""
         now_utc = datetime.datetime.now(datetime.UTC).isoformat()
         fields["updated_at"] = now_utc
+        if fields.get("txid"):
+            fields.setdefault("paid_at", now_utc)
 
         if "items_delivered" in fields and isinstance(fields["items_delivered"], list):
             fields["items_delivered"] = json.dumps(fields["items_delivered"])
@@ -389,6 +397,23 @@ class OrdersRepo:
             rows = cursor.fetchall()
             cursor.close()
             return [self._row_to_order(r) for r in rows]
+
+    def sum_paid_sats_since(self, cutoff_iso: str) -> int:
+        """Return total sats for purchases broadcast at or after cutoff (persistent daily cap)."""
+        with self.db.connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT COALESCE(SUM(ltc_amount_sats), 0) AS total
+                FROM purchases
+                WHERE txid IS NOT NULL AND txid != ''
+                  AND COALESCE(paid_at, updated_at) >= ?;
+                """,
+                (cutoff_iso,),
+            )
+            row = cursor.fetchone()
+            cursor.close()
+            return int(row["total"]) if row and row["total"] is not None else 0
 
     def count_in_flight(self, variant_id: int) -> int:
         """Return total item quantity of in-flight active orders for a store variant."""

@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from resell.alerts import DiscordAlerts, mask_item, sanitize_ascii
+from resell.alerts import DiscordAlerts, format_duration, mask_item, sanitize_ascii
 from resell.config import Settings
 from resell.models import Order, Purchase
 from resell.states import OrderState
@@ -28,6 +28,10 @@ def assert_embed_ascii(payload: dict[str, Any]) -> None:
             assert is_pure_ascii(embed["title"])
         if "description" in embed:
             assert is_pure_ascii(embed["description"])
+        if "author" in embed:
+            assert is_pure_ascii(embed["author"]["name"])
+        if "footer" in embed:
+            assert is_pure_ascii(embed["footer"]["text"])
         for field in embed.get("fields", []):
             assert is_pure_ascii(field["name"])
             assert is_pure_ascii(field["value"])
@@ -90,9 +94,13 @@ async def test_order_received_routes_to_orders_webhook_and_is_ascii(
     payload = kwargs["json"]
     assert_embed_ascii(payload)
     embed = payload["embeds"][0]
-    assert embed["title"] == "[ORDER RECEIVED]"
-    assert any(f["name"] == "Invoice ID" and f["value"] == "#202401" for f in embed["fields"])
-    assert any(f["name"] == "Price Paid" and "$12.50 USD" in f["value"] for f in embed["fields"])
+    assert embed["title"] == "Order Received"
+    assert embed["author"]["name"] == "RESELLAUTH // ORDERS"
+    assert any(f["name"] == "INVOICE" and "#202401" in f["value"] for f in embed["fields"])
+    assert any(f["name"] == "PAID (USD)" and "$12.50" in f["value"] for f in embed["fields"])
+    assert any(f["name"] == "VARIANT" and f["value"] == "3M Nitro Boost" for f in embed["fields"])
+    # Buyer email must never be posted to Discord.
+    assert "buyer@test.com" not in str(payload)
 
 
 @pytest.mark.asyncio
@@ -139,9 +147,12 @@ async def test_supplier_purchase_routes_to_supplier_webhook_and_is_ascii(
     payload = kwargs["json"]
     assert_embed_ascii(payload)
     embed = payload["embeds"][0]
-    assert embed["title"] == "[SUPPLIER PURCHASE]"
+    assert embed["title"] == "Supplier Payment Sent"
     assert any("vna.mysellauth.com" in f["value"] for f in embed["fields"])
-    assert any("1250000 sats" in f["value"] for f in embed["fields"])
+    assert any("1,250,000 sats" in f["value"] for f in embed["fields"])
+    assert any("0.01250000 LTC" in f["value"] for f in embed["fields"])
+    # Destination LTC address must never be posted to Discord.
+    assert "ltc1qfakecryptoaddress123" not in str(payload)
 
 
 @pytest.mark.asyncio
@@ -182,10 +193,12 @@ async def test_order_delivered_routes_to_delivered_webhook_and_is_ascii(
     payload = kwargs["json"]
     assert_embed_ascii(payload)
     embed = payload["embeds"][0]
-    assert embed["title"] == "[ORDER DELIVERED]"
-    assert any(f["name"] == "Net Profit" and "$3.50" in f["value"] for f in embed["fields"])
+    assert embed["title"] == "Order Delivered"
+    assert any(f["name"] == "NET PROFIT" and "$3.50" in f["value"] for f in embed["fields"])
+    assert any(f["name"] == "TIME" and f["value"] == "14.2s" for f in embed["fields"])
+    assert any(f["name"] == "MARGIN" and f["value"] == "41.2%" for f in embed["fields"])
 
-    delivered_field = next(f for f in embed["fields"] if f["name"] == "Delivered Items")
+    delivered_field = next(f for f in embed["fields"] if f["name"] == "DELIVERED ITEMS")
     # Verify items are masked (neither token is shown in full plain-text)
     assert "secret_nitro_token_1234567890" not in delivered_field["value"]
     assert "..." in delivered_field["value"]
@@ -208,7 +221,9 @@ async def test_critical_alert_pings_admin_role_and_warning_does_not(
     kwargs1 = mock_http.post.call_args[1]["json"]
     assert_embed_ascii(kwargs1)
     assert "content" not in kwargs1
-    assert kwargs1["embeds"][0]["title"] == "[ALERT] High Latency"
+    assert kwargs1["embeds"][0]["title"] == "High Latency"
+    warning_fields = kwargs1["embeds"][0]["fields"]
+    assert any(f["name"] == "SEVERITY" and f["value"] == "WARNING" for f in warning_fields)
 
     # 2. Critical alert
     mock_http.reset_mock()
@@ -220,7 +235,10 @@ async def test_critical_alert_pings_admin_role_and_warning_does_not(
     kwargs2 = mock_http.post.call_args[1]["json"]
     assert_embed_ascii(kwargs2)
     assert kwargs2["content"] == "<@&999888777>"
-    assert kwargs2["embeds"][0]["title"] == "[CRITICAL] Guard Breach"
+    assert kwargs2["embeds"][0]["title"] == "Guard Breach"
+    assert any(
+        f["name"] == "SEVERITY" and f["value"] == "CRITICAL" for f in kwargs2["embeds"][0]["fields"]
+    )
 
 
 @pytest.mark.asyncio
@@ -256,3 +274,72 @@ def test_mask_item_helper() -> None:
     assert sanitize_ascii("Clean ascii message") == "Clean ascii message"
     # Emojis/Unicode stripped cleanly
     assert sanitize_ascii("Alert 🔥 rocket 🚀 test") == "Alert rocket test"
+
+
+def test_format_duration_never_negative() -> None:
+    """Fake-clock skew must never render a negative delivery time like -0.8s."""
+    assert format_duration(-0.8) == "0.0s"
+    assert format_duration(0) == "0.0s"
+    assert format_duration(14.2) == "14.2s"
+    assert format_duration(125) == "2m 5s"
+    assert format_duration(None) == "n/a"
+
+
+@pytest.mark.asyncio
+async def test_order_received_duplicate_suppressed(
+    test_settings: Settings,
+    mock_http: AsyncMock,
+) -> None:
+    """The same order lifecycle notice is posted at most once per process."""
+    alerts = DiscordAlerts(test_settings, http_client=mock_http)
+    order = Order(
+        id=201,
+        invoice_id=303001,
+        item_id=1,
+        product_id=10,
+        variant_id=20,
+        quantity=1,
+        email="buyer@test.com",
+        price_paid_usd=Decimal("5.00"),
+        currency="USD",
+        state=OrderState.RECEIVED,
+        created_at="2026-11-22T00:00:00Z",
+        updated_at="2026-11-22T00:00:00Z",
+    )
+    first = await alerts.send_order_received(order, variant_name="Item")
+    second = await alerts.send_order_received(order, variant_name="Item")
+    assert first is True
+    assert second is False
+    assert mock_http.post.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_alert_does_not_duplicate_error_text(
+    test_settings: Settings,
+    mock_http: AsyncMock,
+) -> None:
+    """When error text already is the message, no second ERROR block is added."""
+    alerts = DiscordAlerts(test_settings, http_client=mock_http)
+    await alerts.send_alert(
+        title="Boom",
+        message="something broke badly",
+        error="something broke badly",
+        is_critical=True,
+    )
+    payload = mock_http.post.call_args[1]["json"]
+    embed = payload["embeds"][0]
+    assert embed["description"] == "something broke badly"
+    assert all(f["name"] != "ERROR" for f in embed["fields"])
+
+
+@pytest.mark.asyncio
+async def test_no_network_send_during_pytest_without_mock_client(
+    test_settings: Settings,
+) -> None:
+    """Without an injected mock client, alerts never post while pytest is running.
+
+    This is the guard that stops the test suite flooding live Discord channels.
+    """
+    alerts = DiscordAlerts(test_settings)
+    sent = await alerts.send_alert(title="Test", message="must not be posted", is_critical=True)
+    assert sent is False

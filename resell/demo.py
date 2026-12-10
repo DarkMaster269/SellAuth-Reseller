@@ -56,6 +56,12 @@ async def run_simulation() -> None:
         MAPPING_FILE=Path("mapping.yaml"),
         DELAYED_THRESHOLD_SECONDS=180,
         GIVEUP_THRESHOLD_SECONDS=1800,
+        # Demo must never post fake orders into live Discord channels.
+        DISCORD_WEBHOOK_ORDERS="https://discord.com/api/webhooks/fake/orders",
+        DISCORD_WEBHOOK_SUPPLIER="https://discord.com/api/webhooks/fake/supplier",
+        DISCORD_WEBHOOK_DELIVERED="https://discord.com/api/webhooks/fake/delivered",
+        DISCORD_WEBHOOK_ALERTS="https://discord.com/api/webhooks/fake/alerts",
+        ALERT_WEBHOOK_URL="https://discord.com/api/webhooks/fake/alert",
     )
 
     runner_normal = JobRunner(

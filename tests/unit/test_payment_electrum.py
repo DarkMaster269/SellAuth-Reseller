@@ -246,6 +246,8 @@ async def test_pay_successful_broadcast_tuple() -> None:
         assert payto_body["params"]["destination"] == "ltc1qfakeaddress987654321"
         assert payto_body["params"]["amount"] == "0.01000000"
         assert payto_body["params"]["wallet"] == "C:\\\\wallets\\\\default"
+        assert payto_body["params"]["minconf"] == 1
+        assert payto_body["params"]["feerate"] == 10000
 
         # Check broadcast payload
         broadcast_call_kwargs = mock_client.post.call_args_list[2][1]
@@ -300,6 +302,11 @@ async def test_pay_broadcast_rejected_raises_error() -> None:
                 amount_sats=500000,
                 order_id=42,
             )
+
+        payto_call_kwargs = mock_client.post.call_args_list[1][1]
+        payto_body = json.loads(payto_call_kwargs["content"])
+        assert payto_body["params"]["minconf"] == 1
+        assert payto_body["params"]["feerate"] == 10000
 
 
 @pytest.mark.asyncio

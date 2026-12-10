@@ -96,12 +96,6 @@ class LateDeliveryAdapter(DeliveryAdapter):
             order_id,
             invoice_id,
         )
-        print(
-            f"[DELIVERY] Initiating {log_desc} for order={order_id} (invoice={invoice_id}): "
-            f"{len(items)} items...",
-            flush=True,
-        )
-
         last_error: Exception | None = None
         for attempt in range(1, self.max_retries + 1):
             try:
@@ -163,10 +157,6 @@ class LateDeliveryAdapter(DeliveryAdapter):
                 "Successfully delivered items for order=%s to invoice=%s",
                 order_id,
                 invoice_id,
-            )
-            print(
-                f"[DELIVERY] Deliver SUCCESS for order={order_id} (invoice={invoice_id})",
-                flush=True,
             )
             return True
 

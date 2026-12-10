@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from resell import __version__
+from resell.alerts import DiscordAlerts
 from resell.config import MappingConfig, Settings, load_mapping, load_settings
 from resell.db import Database
 from resell.jobs import JobRunnerProtocol, StubJobRunner
@@ -29,6 +30,7 @@ def create_app(
     app_db = db or Database(app_settings.SQLITE_PATH)
     app_db.apply_migrations()
     app_repo = repo or OrdersRepo(app_db)
+    app_alerts = DiscordAlerts(app_settings)
     app_mapping: MappingConfig | None = mapping
     if app_mapping is None and app_settings.MAPPING_FILE.is_file():
         try:
@@ -61,6 +63,7 @@ def create_app(
             delivery=delivery,
             mapping=app_mapping,
             settings=app_settings,
+            alerts=app_alerts,
         )
     else:
         app_runner = StubJobRunner()
@@ -70,13 +73,10 @@ def create_app(
         """Lifespan manager to ensure migrations run and active jobs resume on startup."""
         import asyncio
 
-        from resell.alerts import DiscordAlerts
-
         app_db.apply_migrations()
-        alerts = DiscordAlerts(app_settings)
         variant_count = len(app_mapping.variants) if app_mapping else 0
         try:
-            await alerts.send_startup(variant_count=variant_count)
+            await app_alerts.send_startup(variant_count=variant_count)
         except Exception:
             pass
 
@@ -104,7 +104,7 @@ def create_app(
                     store_client=sync_store,
                     supplier=sync_supp,
                     orders_repo=app_repo,
-                    alerts=alerts,
+                    alerts=app_alerts,
                 )
                 sync_task = asyncio.create_task(
                     synchronizer.run_loop(
@@ -133,7 +133,7 @@ def create_app(
                 pass
 
         try:
-            await alerts.send_shutdown()
+            await app_alerts.send_shutdown()
         except Exception:
             pass
 
@@ -159,6 +159,7 @@ def create_app(
         repo=app_repo,
         runner=app_runner,
         mapping=app_mapping,
+        alerts=app_alerts,
     )
     app.include_router(webhook_router)
 

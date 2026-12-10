@@ -55,6 +55,8 @@ class CreatePurchaseInput(BaseModel):
     ltc_address: str | None = None
     ltc_amount_sats: int | None = None
     txid: str | None = None
+    signed_tx_hex: str | None = None
+    paid_at: str | None = None
     items_delivered: list[str] | None = None
 
 
@@ -72,6 +74,8 @@ class Purchase(BaseModel):
     ltc_address: str | None = None
     ltc_amount_sats: int | None = None
     txid: str | None = None
+    signed_tx_hex: str | None = None
+    paid_at: str | None = None
     items_delivered: list[str] | None = None
     created_at: str
     updated_at: str
@@ -99,6 +103,13 @@ class CheckoutRef(BaseModel):
     ltc_address: str
     ltc_amount_sats: int
     expires_at: str | None = None
+
+
+class PreparedPayment(BaseModel):
+    """A signed but not yet broadcast payment transaction."""
+
+    raw_tx_hex: str
+    txid: str
 
 
 class PaymentRequest(BaseModel):

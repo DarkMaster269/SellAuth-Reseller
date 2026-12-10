@@ -66,7 +66,7 @@ uvicorn resell.app:app --reload
   - **Stage 8:** Supplier Checkout Creation, LTC Payment Broadcast, and Kill-and-Resume Drill.
   - **Stage 9:** Customer Fulfillment via Plain-Text Webhook Placeholder and `/replace-delivered`.
   - **Stage 10:** Multi-Webhook Discord Dashboard (ASCII Only), Jittered Auto-Sync, Auto-Disabling Faulty Products, Emergency Killswitch, and Daily Profit Report.
-- **Test Suite:** 135 tests passing (0 failing, 2 opt-in live/money tests skipped).
+- **Test Suite:** 143 tests passing (0 failing, 2 opt-in live/money tests skipped).
 - **Linting:** 100% clean (`ruff check .`).
 
 ## CLI Commands

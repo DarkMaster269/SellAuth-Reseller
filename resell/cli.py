@@ -490,14 +490,16 @@ async def run_report(hours: int = 24) -> tuple[int, Decimal, Decimal, Decimal]:
                     est_usd = Decimal(purchase.ltc_amount_sats) * Decimal("0.000001")
                     total_cost += est_usd
 
-    total_profit = max(Decimal("0.00"), total_revenue - total_cost)
+    # Cost is estimated from the mapping ceiling, so a loss must stay visible
+    # as a negative instead of being clamped to a fake zero.
+    total_profit = total_revenue - total_cost
 
     print("\n" + "=" * 60)
     print(f"DAILY REVENUE & PROFIT REPORT (Last {hours}h)")
     print("=" * 60)
     print(f"Total Orders:              {total_orders}")
     print(f"Total Revenue (USD):       ${total_revenue:.2f}")
-    print(f"Total Supplier Cost (USD): ${total_cost:.2f}")
+    print(f"Est. Supplier Cost (USD):    ${total_cost:.2f}")
     print(f"Total Profit (USD):        ${total_profit:.2f}")
     print("=" * 60)
 

@@ -62,14 +62,16 @@ def setup_logging(level: int = logging.INFO) -> None:
         handler.setFormatter(formatter)
         root_logger.addHandler(handler)
 
-    # 2. Configure resell application logger
+    # 2. Configure resell application logger.
+    # propagate must be False: this logger has its own handler, so propagating
+    # to root (which also has a handler) printed every resell line twice.
     resell_logger = logging.getLogger("resell")
     resell_logger.setLevel(level)
+    resell_logger.propagate = False
     if not any(isinstance(h.formatter, RedactingFormatter) for h in resell_logger.handlers):
         resell_handler = logging.StreamHandler(sys.stdout)
         resell_handler.setFormatter(formatter)
         resell_logger.addHandler(resell_handler)
-        resell_logger.propagate = True
 
     # 3. Configure uvicorn loggers to redact secrets
     for logger_name in ("uvicorn", "uvicorn.error", "uvicorn.access"):

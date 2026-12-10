@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from decimal import Decimal
@@ -11,6 +12,7 @@ import httpx
 from pydantic import SecretStr
 
 from resell.adapters.payment_base import PaymentAdapter
+from resell.models import PreparedPayment
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +31,13 @@ class ElectrumRPCError(ElectrumError):
 
 class PaymentBroadcastError(ElectrumError):
     """Raised when a payment transaction is rejected during broadcast."""
+
+
+def txid_from_raw_hex(raw_tx_hex: str) -> str:
+    """Derive a transaction id (double-SHA256, reversed) from raw transaction hex."""
+    raw = bytes.fromhex(raw_tx_hex.strip())
+    digest = hashlib.sha256(hashlib.sha256(raw).digest()).digest()
+    return digest[::-1].hex()
 
 
 def format_wallet_path(path: str) -> str:
@@ -162,8 +171,10 @@ class ElectrumPaymentAdapter(PaymentAdapter):
 
         return int(val_dec)
 
-    async def pay(self, address: str, amount_sats: int, order_id: int) -> str:
-        """Create, sign, and broadcast a payment of amount_sats to address."""
+    async def create_payment(
+        self, address: str, amount_sats: int, order_id: int
+    ) -> PreparedPayment:
+        """Create and sign a payment transaction without broadcasting it."""
         if not address or not address.strip():
             raise ValueError("Address cannot be empty.")
         if amount_sats <= 0:
@@ -171,31 +182,26 @@ class ElectrumPaymentAdapter(PaymentAdapter):
 
         amount_ltc = f"{Decimal(amount_sats) / Decimal('100000000'):.8f}"
         logger.info(
-            "Initiating payment for order=%s: amount_sats=%s (LTC %s)",
+            "Signing payment for order=%s: amount_sats=%s (LTC %s) to %s",
             order_id,
             amount_sats,
             amount_ltc,
-        )
-        print(
-            f"[PAYMENT] Initiating pay() for order={order_id}: address={address}, "
-            f"amount={amount_sats} sats ({amount_ltc} LTC)...",
-            flush=True,
+            address.strip(),
         )
 
         wallet_path = await self.get_loaded_wallet_path()
-        call_params: dict[str, Any] | list[Any]
+        payto_dict: dict[str, Any] = {
+            "destination": address.strip(),
+            "amount": amount_ltc,
+            "minconf": 1,
+            "feerate": 10000,
+        }
         if wallet_path:
             formatted_path = format_wallet_path(wallet_path)
-            payto_dict: dict[str, Any] = {
-                "destination": address.strip(),
-                "amount": amount_ltc,
-                "wallet": formatted_path,
-            }
-            if self.wallet_password:
-                payto_dict["password"] = self.wallet_password
-            call_params = payto_dict
-        else:
-            call_params = [address.strip(), amount_ltc]
+            payto_dict["wallet"] = formatted_path
+        if self.wallet_password:
+            payto_dict["password"] = self.wallet_password
+        call_params: dict[str, Any] | list[Any] = payto_dict
 
         # 1. Create and sign transaction via payto
         try:
@@ -221,7 +227,22 @@ class ElectrumPaymentAdapter(PaymentAdapter):
         if not raw_tx:
             raise PaymentBroadcastError("Electrum payto returned empty transaction hex.")
 
-        # 2. Broadcast transaction to network
+        try:
+            txid = txid_from_raw_hex(raw_tx)
+        except ValueError as exc:
+            raise PaymentBroadcastError(
+                "Electrum payto returned non-hex transaction data."
+            ) from exc
+
+        logger.info("Payment signed for order=%s: txid=%s", order_id, txid)
+        return PreparedPayment(raw_tx_hex=raw_tx, txid=txid)
+
+    async def broadcast_payment(self, raw_tx_hex: str) -> str:
+        """Broadcast a previously signed raw transaction and return its txid."""
+        raw_tx = (raw_tx_hex or "").strip()
+        if not raw_tx:
+            raise PaymentBroadcastError("Cannot broadcast an empty transaction.")
+
         broadcast_res = await self._call("broadcast", [raw_tx])
         if not broadcast_res:
             raise PaymentBroadcastError("Electrum broadcast returned empty response.")
@@ -241,14 +262,17 @@ class ElectrumPaymentAdapter(PaymentAdapter):
         # Strictly enforce 64-character hexadecimal txid
         if len(txid) != 64 or not all(c in "0123456789abcdefABCDEF" for c in txid):
             logger.error(
-                "Broadcast failed or returned invalid txid for order=%s: %r",
-                order_id,
+                "Broadcast failed or returned invalid txid: %r",
                 broadcast_res,
             )
             raise PaymentBroadcastError(
                 f"Electrum broadcast did not return a valid 64-character hex txid (got: {txid!r})"
             )
 
-        logger.info("Payment broadcast successfully for order=%s: txid=%s", order_id, txid)
-        print(f"[PAYMENT] Broadcast SUCCESS for order={order_id}: txid={txid}", flush=True)
+        logger.info("Payment broadcast successfully: txid=%s", txid)
         return txid
+
+    async def pay(self, address: str, amount_sats: int, order_id: int) -> str:
+        """Create, sign, and broadcast a payment of amount_sats to address."""
+        prepared = await self.create_payment(address, amount_sats, order_id)
+        return await self.broadcast_payment(prepared.raw_tx_hex)

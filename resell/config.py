@@ -6,7 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +22,18 @@ class VariantMapping(BaseModel):
     min_margin_usd: Decimal = Field(default=Decimal("1.50"))
     max_price_usd: Decimal = Field(default=Decimal("10.00"))
     enabled: bool = True
+
+    @field_validator("supplier_variant_id", mode="before")
+    @classmethod
+    def _strip_variant_id(cls, value: object) -> object:
+        """Strip stray whitespace from supplier variant IDs (e.g. '2069452  ')."""
+        return str(value).strip() if value is not None else value
+
+    @field_validator("name", "supplier_domain", "supplier_product_slug", mode="before")
+    @classmethod
+    def _strip_text_fields(cls, value: object) -> object:
+        """Strip stray whitespace from mapping text fields."""
+        return str(value).strip() if isinstance(value, str) else value
 
 
 class MappingConfig(BaseModel):

@@ -9,9 +9,10 @@ import logging
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from fastapi import APIRouter, Header, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request, Response
 from fastapi.responses import PlainTextResponse
 
+from resell.alerts import DiscordAlerts
 from resell.config import MappingConfig, Settings
 from resell.jobs import JobRunnerProtocol
 from resell.models import CreateOrderInput
@@ -111,6 +112,7 @@ def create_webhook_handler(
     repo: OrdersRepo,
     runner: JobRunnerProtocol,
     mapping: MappingConfig | None = None,
+    alerts: DiscordAlerts | None = None,
 ) -> APIRouter:
     """Create a configured webhook router with injected dependencies."""
     webhook_router = APIRouter()
@@ -119,6 +121,7 @@ def create_webhook_handler(
     @webhook_router.post("/deliver")
     async def handle_deliver_webhook(
         request: Request,
+        background_tasks: BackgroundTasks,
         x_signature: str | None = Header(default=None, alias="X-Signature"),
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> Response:
@@ -187,8 +190,29 @@ def create_webhook_handler(
                     to_state=OrderState.REFUND_NEEDED,
                     reason=f"Unmapped variant_id={variant_id}",
                 )
+                if alerts is not None:
+                    background_tasks.add_task(
+                        alerts.send_alert,
+                        title=f"Order #{order.id} Rejected",
+                        message=(
+                            f"Variant {variant_id} is not enabled in mapping.yaml. "
+                            "The order was moved to refund_needed and no supplier "
+                            "purchase was made."
+                        ),
+                        is_critical=True,
+                        action=(
+                            "Add or enable the variant mapping, "
+                            "then refund the buyer if needed."
+                        ),
+                    )
             else:
                 runner.submit(order.id)
+                if alerts is not None:
+                    background_tasks.add_task(
+                        alerts.send_order_received,
+                        order,
+                        variant_map.name if variant_map else None,
+                    )
         elif order is not None:
             logger.info(
                 "Duplicate webhook delivery for invoice_id=%d; existing order returned.",

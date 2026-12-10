@@ -5,16 +5,17 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any, Protocol, runtime_checkable
 
 from resell.adapters.delivery_base import DeliveryAdapter
 from resell.adapters.payment_base import PaymentAdapter
+from resell.adapters.payment_electrum import ElectrumRPCError, PaymentBroadcastError
 from resell.adapters.supplier_base import SupplierAdapter
 from resell.alerts import DiscordAlerts
 from resell.clock import Clock, RealClock
-from resell.config import MappingConfig, Settings
+from resell.config import MappingConfig, Settings, VariantMapping
 from resell.guards import GuardBreachError, validate_guards
 from resell.killswitch import is_killswitch_active
 from resell.models import CreatePurchaseInput, Order
@@ -82,7 +83,6 @@ class JobRunner:
 
         # In-flight task tracking: order_id -> asyncio.Task
         self._tasks: dict[int, asyncio.Task[None]] = {}
-        self._daily_spent_sats: int = 0
 
     def submit(self, order_id: int) -> None:
         """Enqueue order for execution; dedupes if already active."""
@@ -158,6 +158,74 @@ class JobRunner:
             )
             return None
 
+    async def _fail_order(
+        self,
+        order_id: int,
+        *,
+        title: str,
+        message: str,
+        reason: str,
+        action: str | None = None,
+        send_alert: bool = True,
+    ) -> None:
+        """Alert (once) and fail an order closed to REFUND_NEEDED."""
+        if send_alert and self.alerts is not None:
+            try:
+                await self.alerts.send_alert(
+                    title=title,
+                    message=message,
+                    is_critical=True,
+                    action=action,
+                )
+            except Exception as alert_err:
+                logger.warning("Failed to send failure alert for order %d: %s", order_id, alert_err)
+
+        curr = self.repo.get_order(order_id)
+        if curr and curr.state not in (
+            OrderState.REFUND_NEEDED,
+            OrderState.REFUNDED,
+            OrderState.DELIVERED,
+        ):
+            self._safe_transition(order_id, OrderState.REFUND_NEEDED, reason=reason)
+
+    async def _create_supplier_checkout(
+        self, order: Order, variant_map: VariantMapping
+    ) -> Order | None:
+        """Create the supplier checkout, persist the purchase, and transition the order."""
+        supplier_email = getattr(
+            self.settings, "SUPPLIER_EMAIL", "supplier_orders@example.com"
+        )
+        checkout_ref = await self.supplier.create_checkout(
+            domain=variant_map.supplier_domain,
+            product_slug=variant_map.supplier_product_slug,
+            variant_id=variant_map.supplier_variant_id,
+            quantity=order.quantity,
+            email=supplier_email,
+        )
+        logger.info(
+            "Order %d checkout created: %s (%d sats)",
+            order.id,
+            checkout_ref.supplier_checkout_id,
+            checkout_ref.ltc_amount_sats,
+        )
+        self.repo.create_purchase(
+            CreatePurchaseInput(
+                order_id=order.id,
+                supplier_domain=variant_map.supplier_domain,
+                supplier_product_slug=variant_map.supplier_product_slug,
+                supplier_variant_id=variant_map.supplier_variant_id,
+                supplier_checkout_id=checkout_ref.supplier_checkout_id,
+                ltc_address=checkout_ref.ltc_address,
+                ltc_amount_sats=checkout_ref.ltc_amount_sats,
+            )
+        )
+        return self._safe_transition(
+            order.id,
+            OrderState.CHECKOUT_CREATED,
+            reason="Supplier checkout created",
+            metadata={"checkout_id": checkout_ref.supplier_checkout_id},
+        )
+
     async def _process_order(self, order_id: int) -> None:
         """Execute the order state progression with fail-closed semantics."""
         if is_killswitch_active(self.settings):
@@ -180,12 +248,6 @@ class JobRunner:
             order.state.value if order else None,
             allow_money,
         )
-        st_val = order.state.value if order else "None"
-        print(
-            f"[JOB-RUNNER] Order #{order_id} fulfillment started (state: {st_val})",
-            flush=True,
-        )
-
         if not order:
             logger.info("[JOB-RUNNER] Order %d not found in database; exiting early.", order_id)
             return
@@ -197,6 +259,9 @@ class JobRunner:
                 order.state.value,
             )
             return
+
+        supplier_cost_usd: Decimal | None = None
+        low_balance_alerted = False
 
         try:
             # 1. Look up variant mapping
@@ -216,60 +281,34 @@ class JobRunner:
 
             # 2. Step: RECEIVED -> CHECKOUT_CREATED
             if order.state == OrderState.RECEIVED:
-                if self.alerts is not None:
-                    try:
-                        await self.alerts.send_order_received(order, variant_map.name)
-                    except Exception as alert_err:
-                        logger.warning("Failed to send order received alert: %s", alert_err)
-
-                logger.info(
-                    "[JOB-RUNNER] Order %d in RECEIVED state; creating supplier checkout...",
-                    order_id,
-                )
-                print(
-                    f"[JOB-RUNNER] Order #{order_id} creating checkout on "
-                    f"{variant_map.supplier_domain}...",
-                    flush=True,
-                )
-                supplier_email = getattr(
-                    self.settings, "SUPPLIER_EMAIL", "supplier_orders@example.com"
-                )
-                checkout_ref = await self.supplier.create_checkout(
-                    domain=variant_map.supplier_domain,
-                    product_slug=variant_map.supplier_product_slug,
-                    variant_id=variant_map.supplier_variant_id,
-                    quantity=order.quantity,
-                    email=supplier_email,
-                )
-                print(
-                    f"[JOB-RUNNER] Order #{order_id} checkout: {checkout_ref.supplier_checkout_id} "
-                    f"({checkout_ref.ltc_amount_sats} sats -> {checkout_ref.ltc_address})",
-                    flush=True,
-                )
-                self.repo.create_purchase(
-                    CreatePurchaseInput(
-                        order_id=order.id,
-                        supplier_domain=variant_map.supplier_domain,
-                        supplier_product_slug=variant_map.supplier_product_slug,
-                        supplier_variant_id=variant_map.supplier_variant_id,
-                        supplier_checkout_id=checkout_ref.supplier_checkout_id,
-                        ltc_address=checkout_ref.ltc_address,
-                        ltc_amount_sats=checkout_ref.ltc_amount_sats,
-                    )
-                )
-                new_order = self._safe_transition(
-                    order_id,
-                    OrderState.CHECKOUT_CREATED,
-                    reason="Supplier checkout created",
-                    metadata={"checkout_id": checkout_ref.supplier_checkout_id},
-                )
-                if not new_order:
+                existing_purchase = self.repo.get_purchase(order_id)
+                if existing_purchase is not None:
+                    # Crash between create_purchase() and the state transition:
+                    # reuse the persisted checkout instead of creating a second one.
                     logger.info(
-                        "[JOB-RUNNER] Order %d failed transition to CHECKOUT_CREATED; exiting.",
+                        "[JOB-RUNNER] Order %d already has purchase %s; reusing checkout.",
+                        order_id,
+                        existing_purchase.supplier_checkout_id,
+                    )
+                    new_order = self._safe_transition(
+                        order_id,
+                        OrderState.CHECKOUT_CREATED,
+                        reason="Supplier checkout already created (resume)",
+                        metadata={"checkout_id": existing_purchase.supplier_checkout_id},
+                    )
+                    if not new_order:
+                        return
+                    order = new_order
+                    existing_purchase = None
+                else:
+                    logger.info(
+                        "[JOB-RUNNER] Order %d in RECEIVED state; creating supplier checkout...",
                         order_id,
                     )
-                    return
-                order = new_order
+                    created_order = await self._create_supplier_checkout(order, variant_map)
+                    if not created_order:
+                        return
+                    order = created_order
 
             # 3. Step: CHECKOUT_CREATED -> PAID
             purchase = self.repo.get_purchase(order_id)
@@ -284,6 +323,9 @@ class JobRunner:
                 # Run safety guards before payment
                 wallet_bal = await self.payment.balance_sats()
                 if wallet_bal < self.settings.MIN_WALLET_BALANCE_SATS and self.alerts is not None:
+                    # Mark attempted before sending: the guard-breach handler must
+                    # not send a second critical ping for the same root cause.
+                    low_balance_alerted = True
                     try:
                         await self.alerts.send_low_balance_alert(
                             current_balance_sats=wallet_bal,
@@ -292,35 +334,50 @@ class JobRunner:
                     except Exception as bal_err:
                         logger.warning("Failed to send low balance alert: %s", bal_err)
 
-                supplier_cost_usd = Decimal("0.00")
+                # The mapping ceiling is a conservative guard value. The exact
+                # variant price is only used for Discord reporting when found.
+                supplier_cost_for_guard = variant_map.max_price_usd * order.quantity
                 try:
                     supplier_variants = await self.supplier.list_variants(
                         domain=variant_map.supplier_domain,
                         product_slug=variant_map.supplier_product_slug,
                     )
-                    if supplier_variants:
-                        matching = next(
-                            (
-                                v
-                                for v in supplier_variants
-                                if str(v.id) == str(variant_map.supplier_variant_id)
-                            ),
-                            supplier_variants[0],
-                        )
+                    matching = next(
+                        (
+                            v
+                            for v in supplier_variants
+                            if str(v.id).strip() == str(variant_map.supplier_variant_id).strip()
+                        ),
+                        None,
+                    )
+                    if matching is None and len(supplier_variants) == 1:
+                        # A single-variant product has exactly one possible price;
+                        # never guess among multiple variants.
+                        matching = supplier_variants[0]
+                    if matching is not None:
                         supplier_cost_usd = matching.price * order.quantity
+                        supplier_cost_for_guard = supplier_cost_usd
+                    else:
+                        logger.warning(
+                            "Supplier variant %r not found for order %d; using mapping ceiling "
+                            "for guards and reporting cost as unknown.",
+                            variant_map.supplier_variant_id,
+                            order_id,
+                        )
                 except Exception as exc:
                     logger.warning("Could not fetch supplier variants for cost: %s", exc)
-                    supplier_cost_usd = variant_map.max_price_usd * order.quantity
 
                 min_margin = variant_map.min_margin_usd or self.settings.MARGIN_FLOOR_USD
+                daily_cutoff = (self.clock.now() - timedelta(days=1)).isoformat()
+                daily_spent_sats = self.repo.sum_paid_sats_since(daily_cutoff)
                 validate_guards(
                     sale_price_usd=order.price_paid_usd,
-                    supplier_cost_usd=supplier_cost_usd,
+                    supplier_cost_usd=supplier_cost_for_guard,
                     margin_floor_usd=min_margin,
                     wallet_balance_sats=wallet_bal,
                     required_sats=purchase.ltc_amount_sats or 0,
                     min_wallet_floor_sats=self.settings.MIN_WALLET_BALANCE_SATS,
-                    daily_spent_sats=self._daily_spent_sats,
+                    daily_spent_sats=daily_spent_sats,
                     max_spend_per_order_sats=self.settings.MAX_SPEND_PER_ORDER_SATS,
                     max_spend_per_day_sats=self.settings.MAX_SPEND_PER_DAY_SATS,
                 )
@@ -338,32 +395,60 @@ class JobRunner:
                         )
                     else:
                         assert purchase.ltc_address and purchase.ltc_amount_sats
-                        logger.info(
-                            "[JOB-RUNNER] Calling payment.pay(): order_id=%d, address=%s, "
-                            "sats=%d, ALLOW_MONEY_TESTS=%r",
-                            order.id,
-                            purchase.ltc_address,
-                            purchase.ltc_amount_sats,
-                            allow_money,
+                        signed_tx_hex = (
+                            fresh_purchase.signed_tx_hex
+                            if fresh_purchase and fresh_purchase.signed_tx_hex
+                            else purchase.signed_tx_hex
                         )
-                        print(
-                            f"[JOB-RUNNER] Order #{order.id} broadcasting payment: "
-                            f"{purchase.ltc_amount_sats} sats to {purchase.ltc_address}...",
-                            flush=True,
-                        )
-                        txid = await self.payment.pay(
-                            address=purchase.ltc_address,
-                            amount_sats=purchase.ltc_amount_sats,
-                            order_id=order.id,
-                        )
+                        if signed_tx_hex:
+                            # Crash after signing (possibly after broadcast): rebroadcast
+                            # the identical raw transaction, never sign a second one.
+                            logger.info(
+                                "[JOB-RUNNER] Order %d rebroadcasting persisted signed tx "
+                                "(ALLOW_MONEY_TESTS=%r)",
+                                order.id,
+                                allow_money,
+                            )
+                            txid = await self.payment.broadcast_payment(signed_tx_hex)
+                        else:
+                            logger.info(
+                                "[JOB-RUNNER] Signing payment: order_id=%d, sats=%d, "
+                                "ALLOW_MONEY_TESTS=%r",
+                                order.id,
+                                purchase.ltc_amount_sats,
+                                allow_money,
+                            )
+                            prepared = await self.payment.create_payment(
+                                address=purchase.ltc_address,
+                                amount_sats=purchase.ltc_amount_sats,
+                                order_id=order.id,
+                            )
+                            if not prepared.raw_tx_hex or not prepared.raw_tx_hex.strip():
+                                raise RuntimeError(
+                                    f"Order {order_id} payment signing returned empty raw tx"
+                                )
+                            # Persist BEFORE broadcast so a crash can never double-pay.
+                            self.repo.update_purchase(
+                                order.id, signed_tx_hex=prepared.raw_tx_hex.strip()
+                            )
+                            txid = await self.payment.broadcast_payment(
+                                prepared.raw_tx_hex.strip()
+                            )
+                            if (
+                                prepared.txid
+                                and isinstance(txid, str)
+                                and txid.strip().lower() != prepared.txid.strip().lower()
+                            ):
+                                logger.warning(
+                                    "Order %d broadcast txid %r differs from signed txid %r; "
+                                    "trusting the broadcast result.",
+                                    order_id,
+                                    txid,
+                                    prepared.txid,
+                                )
                         logger.info(
                             "[JOB-RUNNER] Payment broadcast returned txid: %r",
                             txid,
-                        )
-                        print(
-                            f"[JOB-RUNNER] Order #{order.id} payment broadcast SUCCESS: "
-                            f"txid={txid}",
-                            flush=True,
                         )
                         # Strictly verify txid is a valid, non-empty string
                         if not txid or not isinstance(txid, str) or not txid.strip():
@@ -371,7 +456,6 @@ class JobRunner:
                                 f"Order {order_id} payment returned empty txid (got {txid!r})"
                             )
                         clean_txid = txid.strip()
-                        self._daily_spent_sats += purchase.ltc_amount_sats
                         self.repo.update_purchase(order.id, txid=clean_txid)
                         txid = clean_txid
                         if self.alerts is not None:
@@ -435,6 +519,19 @@ class JobRunner:
 
                 if status == "completed":
                     break
+
+                if status and status.lower() in ("cancelled", "canceled", "failed", "expired"):
+                    logger.error(
+                        "Order %d supplier checkout ended with status %r; refund needed.",
+                        order_id,
+                        status,
+                    )
+                    self._safe_transition(
+                        order_id,
+                        OrderState.REFUND_NEEDED,
+                        reason=f"Supplier checkout {status}",
+                    )
+                    return
 
                 # Re-check state before evaluating timeouts
                 current_order = self.repo.get_order(order_id)
@@ -507,10 +604,7 @@ class JobRunner:
                 checkout_id=purchase.supplier_checkout_id,
             )
             item_cnt = len(items) if items else 0
-            print(
-                f"[JOB-RUNNER] Order #{order_id} fetched {item_cnt} items from supplier.",
-                flush=True,
-            )
+            logger.info("Order %d fetched %d item(s) from supplier.", order_id, item_cnt)
 
             # Validate deliverables
             if not items or len(items) < order.quantity:
@@ -553,9 +647,10 @@ class JobRunner:
                 )
                 return
 
-            print(
-                f"[JOB-RUNNER] Order #{order_id} delivering to invoice #{order.invoice_id}...",
-                flush=True,
+            logger.info(
+                "Order %d delivering to invoice #%d...",
+                order_id,
+                order.invoice_id,
             )
             await self.delivery.deliver(order, items)
             self._safe_transition(
@@ -564,16 +659,16 @@ class JobRunner:
                 reason="Items delivered to SellAuth invoice",
             )
             logger.info("Order %d delivered successfully.", order_id)
-            print(
-                f"[JOB-RUNNER] Order #{order_id} delivered to invoice #{order.invoice_id}!",
-                flush=True,
-            )
 
             # Send delivery & profit notification to DISCORD_WEBHOOK_DELIVERED
             if self.alerts is not None:
                 try:
                     elapsed = (self.clock.now() - created_dt).total_seconds()
-                    profit = order.price_paid_usd - supplier_cost_usd
+                    profit = (
+                        order.price_paid_usd - supplier_cost_usd
+                        if supplier_cost_usd is not None
+                        else None
+                    )
                     await self.alerts.send_order_delivered(
                         order=order,
                         items=items,
@@ -586,46 +681,75 @@ class JobRunner:
 
         except GuardBreachError as exc:
             logger.error("Order %d failed guard checks: %s", order_id, exc)
-            print(f"[JOB-RUNNER] Order #{order_id} GUARD BREACH: {exc}", flush=True)
-            if self.alerts is not None:
-                try:
-                    await self.alerts.send_alert(
-                        title=f"Guard Breach on Order #{order_id}",
-                        message=str(exc),
-                        is_critical=True,
-                    )
-                except Exception as alert_err:
-                    logger.warning("Failed to send guard breach alert: %s", alert_err)
-
-            curr = self.repo.get_order(order_id)
-            if curr and curr.state not in (
-                OrderState.REFUND_NEEDED,
-                OrderState.REFUNDED,
-                OrderState.DELIVERED,
-            ):
-                self._safe_transition(order_id, OrderState.REFUND_NEEDED, reason=str(exc))
-        except Exception as exc:
-            logger.exception("Order %d unhandled exception in runner: %s", order_id, exc)
-            print(f"[JOB-RUNNER] Order #{order_id} ERROR: {exc}", flush=True)
-            if self.alerts is not None:
-                try:
-                    await self.alerts.send_alert(
-                        title=f"Order #{order_id} Processing Error",
-                        message=str(exc),
-                        error=exc,
-                        is_critical=True,
-                    )
-                except Exception as alert_err:
-                    logger.warning("Failed to send processing error alert: %s", alert_err)
-
-            curr = self.repo.get_order(order_id)
-            if curr and curr.state not in (
-                OrderState.REFUND_NEEDED,
-                OrderState.REFUNDED,
-                OrderState.DELIVERED,
-            ):
-                self._safe_transition(
+            # A low-balance alert already explains an insufficient-balance breach;
+            # sending a second critical ping for the same root cause is pure spam.
+            await self._fail_order(
+                order_id,
+                title=f"Guard Breach on Order #{order_id}",
+                message=str(exc),
+                reason=str(exc),
+                action=(
+                    "Check the wallet balance and spend caps in .env, then refund "
+                    "the buyer if the order cannot be fulfilled."
+                ),
+                send_alert=not low_balance_alerted,
+            )
+        except (ElectrumRPCError, PaymentBroadcastError) as exc:
+            err_msg = str(exc)
+            if "dust outputs" in err_msg.lower():
+                logger.error(
+                    "Order %d payment failed due to dust outputs: %s",
                     order_id,
-                    OrderState.REFUND_NEEDED,
-                    reason=f"Unhandled exception: {exc}",
+                    err_msg,
                 )
+                await self._fail_order(
+                    order_id,
+                    title=f"Dust Outputs Error on Order #{order_id}",
+                    message=(
+                        f"Litecoin transaction could not be broadcast due to dust outputs: "
+                        f"{err_msg}\n"
+                        "Wallet may need UTXO consolidation."
+                    ),
+                    reason=(
+                        "Payment failed due to dust outputs "
+                        "(wallet requires UTXO consolidation)"
+                    ),
+                    action="Consolidate the Electrum-LTC wallet UTXOs, then refund the buyer.",
+                )
+            else:
+                logger.error("Order %d Electrum payment error: %s", order_id, exc)
+                await self._fail_order(
+                    order_id,
+                    title=f"Payment Error on Order #{order_id}",
+                    message=str(exc),
+                    reason=f"Payment error: {exc}",
+                    action="Check the Electrum-LTC daemon, then refund the buyer if needed.",
+                )
+        except Exception as exc:
+            err_msg = str(exc)
+            if "dust outputs" in err_msg.lower():
+                logger.error("Order %d failed due to dust outputs: %s", order_id, err_msg)
+                await self._fail_order(
+                    order_id,
+                    title=f"Dust Outputs Error on Order #{order_id}",
+                    message=(
+                        f"Litecoin transaction could not be broadcast due to dust outputs: "
+                        f"{err_msg}\n"
+                        "Wallet may need UTXO consolidation."
+                    ),
+                    reason=(
+                        "Payment failed due to dust outputs "
+                        "(wallet requires UTXO consolidation)"
+                    ),
+                    action="Consolidate the Electrum-LTC wallet UTXOs, then refund the buyer.",
+                )
+                return
+
+            logger.exception("Order %d unhandled exception in runner: %s", order_id, exc)
+            await self._fail_order(
+                order_id,
+                title=f"Processing Error on Order #{order_id}",
+                message=str(exc) or exc.__class__.__name__,
+                reason=f"Unhandled exception: {exc}",
+                action="Check the service logs for this order, then refund the buyer if needed.",
+            )
