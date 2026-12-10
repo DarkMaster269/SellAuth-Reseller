@@ -79,3 +79,61 @@ Total ad-like messages extracted: 1252
 
 ### orbit-slots (67 text channels)
 `verify`, `📬・gateway`, `📣・notice`, `📌・rules`, `🏷️・events`, `📝・backup`, `♡﹐🐚﹕tickets﹒⏆`, `🌷﹒﹆﹐purchase﹒ᶻ𝗓𐰁`, `📦﹒slot﹑✦`, `💸﹒role﹑✦`, `🪧・middleman`, `ᶻᶻ﹒🧊﹒recovery﹒✶`, `⏰・slot-ping-reset`, `📒・helpful-cmds`, `🪔・chat`, `🪔・vouch`, `⚡・zboost`, `⚡・ashu`, `红﹒🦢﹑staff-apply`, `⚡・deadly`, `🌸𓂃﹒listings`, `🏵️𓂃﹒patron〜⛧`, `🚨・alerts`, `⚡・chinu`, `🥉・hoshino`, `🌱﹐ᯤ﹒report﹒◌`, `⚡・honeybee`, `🎉・giveaway`, `⚡・neo`, `⚡・bacco`, `⚡・acrael`, `⚡・rexxit`, `⚡・jshopp`, `⚡・captain`, `⚡・followturk`, `⚡・knox`, `⚡・kunal`, `⚡・ironman`, `⚡・talash`, `⚡・aqua`, `⚡・alpha`, `⚡・matrixx`, `⚡・joinify`, `🥇・senpai`, `⚡・siddhu`, `⚡・arxx`, `⚡・holy`, `⚡・palatial`, `⚡・ad-services`, `⚡・wtv-stock`, `⚡・moylermarket`, `⚡・wasted`, `⚡・r3nm4rss`, `⚡・cronix`, `⚡・nishan`, `⚡・zeloxx`, `⚡・kalixx`, `⚡・vna`, `⚡・rexo`, `⚡・sol`, `⚡・daawn`, `⚡・maxyvx`, `🥈・kazu`, `⚡・nez`, `⚡・softnova`, `⚡・dertheum`, `⚡・monkey`
+
+## Category matrix (auto-classified)
+
+Per-domain category mention counts (ads can match multiple categories).
+
+| Domain | Total | Server | Nitro | Discord | Members | Streaming | Music | Badges | Games | Tools | Gift | Other |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| mail-login.artixsolver.online | 19 | 0 | 0 | 19 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 |
+| artix.mysellauth.com | 19 | 0 | 0 | 19 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 |
+| artixsolver.online | 19 | 0 | 0 | 19 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 |
+| jinx.shop | 15 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 15 | 0 |
+| aqualite-market.mysellauth.com | 14 | 14 | 0 | 0 | 0 | 14 | 14 | 0 | 0 | 0 | 0 | 0 |
+| oguser.com | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 |
+| holyboosts.mysellauth.com | 12 | 12 | 12 | 12 | 0 | 12 | 12 | 0 | 12 | 0 | 0 | 0 |
+| eclipseboost.net | 12 | 0 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| dynamicboostsop.mysellauth.com | 11 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 |
+| ratherrent.com | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 0 |
+| vnastore.digital | 10 | 0 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| neomart.mysellauth.com | 10 | 0 | 10 | 3 | 10 | 3 | 3 | 0 | 0 | 10 | 0 | 0 |
+| matezboost.com | 10 | 10 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| followturk.com | 7 | 7 | 7 | 0 | 7 | 0 | 0 | 0 | 7 | 0 | 0 | 0 |
+| sol.myshoppex.io | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
+| shoprealsports.ca | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 7 | 0 |
+| tokenize.myshoppex.io | 7 | 0 | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ashu.mysellauth.com | 5 | 0 | 0 | 5 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |
+| alphgayback.shopl.io | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
+| moylermarket.mysellauth.com | 5 | 0 | 0 | 0 | 0 | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
+| jaxxyshop.xyz | 4 | 3 | 4 | 3 | 0 | 4 | 1 | 0 | 0 | 0 | 0 | 0 |
+| talash.store | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
+| legendboosts.cc | 4 | 4 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| boosterastore.mysellauth.com | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| vamptown.mysellauth.com | 4 | 0 | 2 | 2 | 0 | 0 | 4 | 0 | 2 | 0 | 0 | 0 |
+| explicit.lol | 3 | 3 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ghostcart.cc | 3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| dianhub.vip | 3 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| jaxxyshop.myshoppex.io | 3 | 3 | 3 | 3 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| halosupply.lol | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
+| h4xnz.cheap | 3 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| darkboosts.mysellauth.com | 3 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| bbmails.net | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| toolify.myshoppex.io | 2 | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| hoshinostudios.com | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| joinify.cc | 2 | 2 | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| r3nm4rss.xyz | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| lootxmart.mysellauth.com | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| bytecord.mysellauth.com | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| mirustock.com | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| aumi.mysellauth.com | 2 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| followturk.com... | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| stepboost.cc | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| cheapstuff.cc | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| lukus.in | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| deco.lat | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| steelshot.mysellauth.com | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| xventorry.mysellauth.com | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| shearkeykingdom.com | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| blikk.mysellauth.com | 2 | 2 | 0 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+
