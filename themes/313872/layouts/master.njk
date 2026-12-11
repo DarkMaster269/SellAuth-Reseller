@@ -314,35 +314,6 @@
     <script src="{{ 'alpinejs@3.15.12.min.js' | staticAsset }}"></script>
 
     {% render_snippet "script-integrations.njk" %}
-  
-{% if isBuilder %}
-<!-- __SELLAUTH_LIVE_RELOAD__ -->
-<script>
-(function() {
-  let lastTs = 0;
-
-  async function check() {
-    try {
-      const res = await fetch('http://127.0.0.1:3456/__reload', {
-        cache: 'no-store'
-      });
-
-      const data = await res.json();
-
-      if (lastTs && data.ts !== lastTs) {
-        window.location.reload();
-      }
-
-      lastTs = data.ts;
-    } catch (e) {}
-
-    setTimeout(check, 1000);
-  }
-
-  check();
-})();
-</script>
-{% endif %}
 
 </body>
 </html>
