@@ -30,7 +30,7 @@
                             }
                         ],
                         "show_searchbar": false,
-                        "height": "medium",
+                        "height": "tall",
                         "alignment": "center",
                         "media_position": "right",
                         "background_image": null,
@@ -770,10 +770,10 @@
             "shadow_card": "sm",
             "shadow_button": "none",
             "shadow_nav": "none",
-            "section_padding_y": 56,
+            "section_padding_y": 64,
             "section_gap": 0,
             "container_width": "wide",
-            "content_density": "default",
+            "content_density": "spacious",
             "enable_scroll_reveal": false,
             "transition_duration": "200",
             "announcement_scroll_duration": 25,
@@ -818,7 +818,7 @@
                     }
                 ],
                 "animation": "static",
-                "bar_style": "accent"
+                "bar_style": "neutral"
             },
             "navbar": {
                 "variant": "classic",
