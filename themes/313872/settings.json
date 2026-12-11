@@ -37,7 +37,7 @@
                         "side_image": null,
                         "side_video_link": null,
                         "ids": [],
-                        "background_style": "none",
+                        "background_style": "grid",
                         "eyebrow_style": "text",
                         "headline_badge": null,
                         "headline_link": null,
@@ -327,7 +327,7 @@
                     "properties": {
                         "variant": "card",
                         "title": "Secure crypto checkout",
-                        "subtext": "Litecoin and more accepted ? no card details ever touch this shop.",
+                        "subtext": "Litecoin and more accepted — no card details ever touch this shop.",
                         "icons": []
                     }
                 }
@@ -788,7 +788,7 @@
             "transition_duration": "200",
             "announcement_scroll_duration": 25,
             "card_hover_effect": "lift",
-            "button_hover_effect": "none",
+            "button_hover_effect": "shine",
             "cart_mode": "drawer-right",
             "add_to_cart_behavior": "open-cart",
             "group_modal_product_card_type": "grid",

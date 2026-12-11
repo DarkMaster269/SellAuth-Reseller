@@ -28,3 +28,40 @@
  *   .sa-tpl-product .sa-hero-title { font-size: 3rem; }
  * ───────────────────────────────────────────────────────────────────────────
 */
+
+
+/* ------------------------------------------------------------------ */
+/* Living background texture                                           */
+/* Sparse oversized dot lattice drifting behind all content, additive  */
+/* to the theme's own pattern. Uses the text-color channel variable so */
+/* it stays monochrome in both schemes.                                */
+/* ------------------------------------------------------------------ */
+
+.page-fx::after {
+  content: "";
+  position: absolute;
+  inset: -180px;
+  pointer-events: none;
+  background-image: radial-gradient(
+    rgba(var(--cl-t-primary, 255 255 255), 0.04) 1.6px,
+    transparent 1.9px
+  );
+  background-size: 132px 132px;
+  animation: sa-texture-drift 42s linear infinite;
+  will-change: transform;
+}
+
+@keyframes sa-texture-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-132px, -132px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fx::after {
+    animation: none;
+  }
+}
