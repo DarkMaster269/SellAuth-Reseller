@@ -179,3 +179,44 @@ variants:
     min_margin_usd: "0.20"
     max_price_usd: "1.00"
     enabled: true
+
+  # DNClub accounts (items mode; credentials delivered as items)
+  - our_variant_id: 2201733
+    our_product_id: 1023035
+    name: "2023 EV + FA (Custom Domain)"
+    supplier_domain: "dnclub.shop"
+    supplier_product_slug: "2023-ev-fa-custom-domain"
+    supplier_variant_id: "2069280"
+    min_margin_usd: "0.02"
+    max_price_usd: "0.13"
+    enabled: true
+
+  - our_variant_id: 2201731
+    our_product_id: 1023033
+    name: "2~6M Aged EV + FA (Custom)"
+    supplier_domain: "dnclub.shop"
+    supplier_product_slug: "26m-aged-ev-fa-custom"
+    supplier_variant_id: "2069432"
+    min_margin_usd: "0.01"
+    max_price_usd: "0.06"
+    enabled: true
+
+  - our_variant_id: 2201732
+    our_product_id: 1023034
+    name: "2~6M Aged FV + FA (Custom)"
+    supplier_domain: "dnclub.shop"
+    supplier_product_slug: "26m-aged-fv-fa-custom"
+    supplier_variant_id: "2069431"
+    min_margin_usd: "0.01"
+    max_price_usd: "0.09"
+    enabled: true
+
+  - our_variant_id: 2201734
+    our_product_id: 1023036
+    name: "Fresh FV + FA (Custom Domain)"
+    supplier_domain: "dnclub.shop"
+    supplier_product_slug: "fresh-fv-fa-custom-domain"
+    supplier_variant_id: "2069451"
+    min_margin_usd: "0.01"
+    max_price_usd: "0.06"
+    enabled: true
