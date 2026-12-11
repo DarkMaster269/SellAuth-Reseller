@@ -422,6 +422,42 @@ class OrdersRepo:
             cursor.close()
             return int(row["total"]) if row and row["total"] is not None else 0
 
+    def get_supplier_price(self, our_variant_id: int) -> Decimal | None:
+        """Return last-known supplier price for a mapped variant, if recorded."""
+        with self.db.connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT supplier_price_usd FROM supplier_prices WHERE our_variant_id = ?;",
+                (our_variant_id,),
+            )
+            row = cursor.fetchone()
+            cursor.close()
+            return Decimal(row["supplier_price_usd"]) if row else None
+
+    def set_supplier_price(self, our_variant_id: int, price_usd: Decimal) -> None:
+        """Persist the latest supplier price for a mapped variant."""
+        now_utc = datetime.datetime.now(datetime.UTC).isoformat()
+        with self.db.connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE;")
+            try:
+                cursor.execute(
+                    """
+                    INSERT INTO supplier_prices (our_variant_id, supplier_price_usd, updated_at)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(our_variant_id) DO UPDATE SET
+                        supplier_price_usd = excluded.supplier_price_usd,
+                        updated_at = excluded.updated_at;
+                    """,
+                    (our_variant_id, str(price_usd), now_utc),
+                )
+                cursor.execute("COMMIT;")
+            except Exception:
+                cursor.execute("ROLLBACK;")
+                raise
+            finally:
+                cursor.close()
+
     def count_in_flight(self, variant_id: int) -> int:
         """Return total item quantity of in-flight active orders for a store variant."""
         in_flight_states = (

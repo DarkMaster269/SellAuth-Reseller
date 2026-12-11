@@ -180,3 +180,80 @@ async def test_synchronizer_auth_error_not_swallowed() -> None:
 
     with pytest.raises(StoreAuthError):
         await sync_service.sync_variant(variant_map)
+
+
+@pytest.mark.asyncio
+async def test_price_monitor_alerts_and_zeroes_stock_on_margin_breach(tmp_path) -> None:
+    """Supplier price rise past margin floor: stock 0 + one critical alert (deduped)."""
+    from resell.db import Database
+    from resell.orders import OrdersRepo
+
+    db = Database(tmp_path / "price_monitor.db")
+    db.apply_migrations()
+    repo = OrdersRepo(db)
+
+    variant_map = VariantMapping(
+        our_variant_id=2092559,
+        our_product_id=996063,
+        name="Test Variant",
+        supplier_domain="supplier.example",
+        supplier_product_slug="test",
+        supplier_variant_id="var_1",
+        min_margin_usd=Decimal("1.50"),
+    )
+    mapping = MappingConfig(variants=[variant_map])
+
+    mock_supplier = MagicMock()
+    mock_store = MagicMock()
+    mock_store.update_stock = AsyncMock(return_value=True)
+    mock_store.get_product = AsyncMock(
+        return_value={"variants": [{"id": 2092559, "price": 5.00}]}
+    )
+    mock_alerts = MagicMock()
+    mock_alerts.send_alert = AsyncMock(return_value=True)
+
+    synchronizer = StockSynchronizer(
+        mapping=mapping,
+        store_client=mock_store,
+        supplier=mock_supplier,
+        orders_repo=repo,
+        alerts=mock_alerts,
+        safety_margin=1,
+    )
+
+    def supplier_at(price: str) -> None:
+        mock_supplier.list_variants = AsyncMock(
+            return_value=[
+                Variant(
+                    id="var_1",
+                    name="Default",
+                    price=Decimal(price),
+                    stock=10,
+                    min_quantity=1,
+                    max_quantity=None,
+                )
+            ]
+        )
+
+    # Baseline sighting: stored silently, stock synced normally (10 - 1 = 9).
+    supplier_at("3.00")
+    assert await synchronizer.sync_variant(variant_map) == 9
+    mock_alerts.send_alert.assert_not_called()
+    assert repo.get_supplier_price(2092559) == Decimal("3.00")
+
+    # Price rise breaches margin (5.00 - 4.00 = 1.00 < 1.50): stock 0 + alert.
+    supplier_at("4.00")
+    assert await synchronizer.sync_variant(variant_map) == 0
+    mock_alerts.send_alert.assert_called_once()
+    assert mock_alerts.send_alert.call_args.kwargs["is_critical"] is True
+
+    # Same price again: still zeroed, but no duplicate alert.
+    mock_alerts.send_alert.reset_mock()
+    assert await synchronizer.sync_variant(variant_map) == 0
+    mock_alerts.send_alert.assert_not_called()
+
+    # Price falls back within margin: stock restored, change alert is a warning.
+    supplier_at("3.00")
+    assert await synchronizer.sync_variant(variant_map) == 9
+    mock_alerts.send_alert.assert_called_once()
+    assert mock_alerts.send_alert.call_args.kwargs["is_critical"] is False

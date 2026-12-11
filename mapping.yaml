@@ -22,3 +22,139 @@ variants:
     min_margin_usd: "0.01"
     max_price_usd: "0.06"
     enabled: true
+
+  # MacBoosts server boosts (service mode; invite-link relay via custom_fields).
+  # Our custom field key is assigned by SellAuth when the field is created in
+  # the dashboard — after the first test order, set supplier_custom_fields:
+  #   {"<our_field_key>": "7293"}   (7293 = supplier "Permanent Invite Link")
+  - our_variant_id: 2201603
+    our_product_id: 1022970
+    name: "Discord Server Boosts 2x [1 Month]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "2x1m"
+    supplier_variant_id: "935704"
+    min_margin_usd: "0.07"
+    max_price_usd: "0.23"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201604
+    our_product_id: 1022970
+    name: "Discord Server Boosts 4x [1 Month]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "4x1m"
+    supplier_variant_id: "935706"
+    min_margin_usd: "0.15"
+    max_price_usd: "0.45"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201605
+    our_product_id: 1022970
+    name: "Discord Server Boosts 6x [1 Month]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "6x1m"
+    supplier_variant_id: "935707"
+    min_margin_usd: "0.22"
+    max_price_usd: "0.68"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201606
+    our_product_id: 1022970
+    name: "Discord Server Boosts 14x [1 Month]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "1m-server-boosts"
+    supplier_variant_id: "335387"
+    min_margin_usd: "0.52"
+    max_price_usd: "1.58"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201607
+    our_product_id: 1022970
+    name: "Discord Server Boosts 20x [1 Month]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "20x1m"
+    supplier_variant_id: "935708"
+    min_margin_usd: "0.75"
+    max_price_usd: "2.25"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201608
+    our_product_id: 1022970
+    name: "Discord Server Boosts 30x [1 Month]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "30x1m"
+    supplier_variant_id: "935709"
+    min_margin_usd: "1.12"
+    max_price_usd: "3.38"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201597
+    our_product_id: 1022969
+    name: "Discord Server Boosts 2x [3 Months]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "2x3m"
+    supplier_variant_id: "937723"
+    min_margin_usd: "0.25"
+    max_price_usd: "0.75"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201598
+    our_product_id: 1022969
+    name: "Discord Server Boosts 4x [3 Months]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "4x3m"
+    supplier_variant_id: "937724"
+    min_margin_usd: "0.50"
+    max_price_usd: "1.50"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201599
+    our_product_id: 1022969
+    name: "Discord Server Boosts 6x [3 Months]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "6x3m"
+    supplier_variant_id: "937725"
+    min_margin_usd: "0.75"
+    max_price_usd: "2.25"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201600
+    our_product_id: 1022969
+    name: "Discord Server Boosts 14x [3 Months]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "3m-server-boosts"
+    supplier_variant_id: "393219"
+    min_margin_usd: "1.75"
+    max_price_usd: "5.25"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201601
+    our_product_id: 1022969
+    name: "Discord Server Boosts 20x [3 Months]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "20x3m"
+    supplier_variant_id: "937726"
+    min_margin_usd: "2.50"
+    max_price_usd: "7.50"
+    enabled: true
+    delivery_mode: "service"
+
+  - our_variant_id: 2201602
+    our_product_id: 1022969
+    name: "Discord Server Boosts 30x [3 Months]"
+    supplier_domain: "macboosts.cc"
+    supplier_product_slug: "30x3m"
+    supplier_variant_id: "937727"
+    min_margin_usd: "3.75"
+    max_price_usd: "11.25"
+    enabled: true
+    delivery_mode: "service"

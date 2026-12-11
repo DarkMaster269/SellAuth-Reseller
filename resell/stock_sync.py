@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
-from typing import TYPE_CHECKING
+from decimal import Decimal
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from resell.adapters.store_client import SellAuthStoreClient
@@ -56,6 +57,101 @@ class StockSynchronizer:
         self.safety_margin = safety_margin
         self.consecutive_failures: dict[int, int] = {}
 
+    async def _fetch_sale_price(
+        self, product_id: int, variant_id: int
+    ) -> Decimal | None:
+        """Read our current sale price for a variant (None when unavailable)."""
+        try:
+            data = await self.store_client.get_product(product_id)
+        except Exception as exc:
+            logger.warning("Could not fetch sale price for variant %s: %s", variant_id, exc)
+            return None
+        if not isinstance(data, dict):
+            return None
+        variants = data.get("variants") or []
+        for v in variants:
+            if isinstance(v, dict) and str(v.get("id")) == str(variant_id):
+                price = v.get("price")
+                return Decimal(str(price)) if price is not None else None
+        if len(variants) <= 1 and data.get("price") is not None:
+            return Decimal(str(data["price"]))
+        return None
+
+    async def _apply_price_monitor(
+        self,
+        variant_map: VariantMapping,
+        supplier_price: Decimal,
+        target_stock: int,
+    ) -> int:
+        """Alert on supplier price changes; zero stock when margin is breached."""
+        repo = self.orders_repo
+        prev_price: Decimal | None = None
+        if repo is not None:
+            try:
+                stored = repo.get_supplier_price(variant_map.our_variant_id)
+                if isinstance(stored, Decimal):
+                    prev_price = stored
+            except Exception as exc:
+                logger.warning("Could not read stored supplier price: %s", exc)
+
+        price_changed = prev_price is not None and prev_price != supplier_price
+
+        if repo is not None:
+            try:
+                repo.set_supplier_price(variant_map.our_variant_id, supplier_price)
+            except Exception as exc:
+                logger.warning("Could not store supplier price: %s", exc)
+
+        sale_price = await self._fetch_sale_price(
+            variant_map.our_product_id, variant_map.our_variant_id
+        )
+        margin_breached = False
+        if sale_price is not None:
+            margin_breached = (sale_price - supplier_price) < variant_map.min_margin_usd
+
+        if self.alerts is not None and (price_changed or prev_price is None):
+            if margin_breached:
+                await self.alerts.send_alert(
+                    title=f"Margin Breach: {variant_map.name}",
+                    message=(
+                        f"Supplier price ${supplier_price:.2f} vs your sale price "
+                        f"${sale_price:.2f} breaks the ${variant_map.min_margin_usd:.2f} "
+                        "minimum margin. Store stock has been set to 0."
+                    ),
+                    is_critical=True,
+                    action=(
+                        "Raise your sale price on SellAuth or switch supplier, "
+                        "then run sync again."
+                    ),
+                )
+            elif price_changed:
+                direction = "increased" if prev_price is not None and supplier_price > prev_price else "decreased"
+                await self.alerts.send_alert(
+                    title=f"Supplier Price {direction}: {variant_map.name}",
+                    message=(
+                        f"Supplier price changed from ${prev_price:.2f} to "
+                        f"${supplier_price:.2f} for '{variant_map.name}'."
+                        + (
+                            f" Your sale price is ${sale_price:.2f}."
+                            if sale_price is not None
+                            else ""
+                        )
+                    ),
+                    is_critical=direction == "increased",
+                    action="Review your sale price on SellAuth.",
+                )
+
+        if margin_breached:
+            logger.error(
+                "Margin breach for variant %s: sale=%s supplier=%s min_margin=%s — stock 0",
+                variant_map.our_variant_id,
+                sale_price,
+                supplier_price,
+                variant_map.min_margin_usd,
+            )
+            return 0
+        return target_stock
+
     async def sync_variant(self, variant_map: VariantMapping) -> int:
         """Sync a single mapped variant from supplier to store (fails closed to 0)."""
         logger.info(
@@ -66,10 +162,19 @@ class StockSynchronizer:
         )
 
         try:
-            supplier_variants = await self.supplier.list_variants(
-                domain=variant_map.supplier_domain,
-                product_slug=variant_map.supplier_product_slug,
-            )
+            # One retry absorbs transient DNS/timeout flakes (seen live on
+            # macboosts.cc) so a single blip doesn't zero a healthy variant.
+            try:
+                supplier_variants = await self.supplier.list_variants(
+                    domain=variant_map.supplier_domain,
+                    product_slug=variant_map.supplier_product_slug,
+                )
+            except Exception:
+                await asyncio.sleep(1)
+                supplier_variants = await self.supplier.list_variants(
+                    domain=variant_map.supplier_domain,
+                    product_slug=variant_map.supplier_product_slug,
+                )
 
             matched_variant = None
             for v in supplier_variants:
@@ -97,6 +202,12 @@ class StockSynchronizer:
                 supplier_stock=matched_variant.stock,
                 safety_margin=self.safety_margin,
                 in_flight=in_flight,
+            )
+
+            # Price monitor: alert on supplier price changes vs last-known,
+            # and fail stock closed when the margin no longer works.
+            target_stock = await self._apply_price_monitor(
+                variant_map, matched_variant.price, target_stock
             )
 
             await self.store_client.update_stock(
