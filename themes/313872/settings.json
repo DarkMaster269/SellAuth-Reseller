@@ -733,9 +733,9 @@
     },
     "global": {
         "properties": {
-            "color_scheme_default": "light",
-            "accent_color": "#111113",
-            "on_accent_color": "#FFFFFF",
+            "color_scheme_default": "dark",
+            "accent_color": "#F5F5F4",
+            "on_accent_color": "#111113",
             "success_color": "#15803D",
             "warning_color": "#B45309",
             "error_color": "#DC2626",
@@ -754,7 +754,7 @@
             "dark_text_primary_color": "#F5F5F4",
             "dark_text_muted_color": "#A1A1AA",
             "dark_border_color": "#FFFFFF",
-            "dark_border_opacity": "0.16",
+            "dark_border_opacity": "0.18",
             "font_heading": "Inter",
             "font_body": "Inter",
             "heading_weight": "700",
@@ -796,8 +796,8 @@
             "breadcrumbs_enabled": true,
             "breadcrumbs_separator": "chevron",
             "background_pattern": "dots",
-            "background_pattern_fade": "top",
-            "background_glow": "none",
+            "background_pattern_fade": "uniform",
+            "background_glow": "corners",
             "background_glow_strength": "soft",
             "background_attachment": "scroll",
             "snow": false,
@@ -818,7 +818,7 @@
                     }
                 ],
                 "animation": "static",
-                "bar_style": "neutral"
+                "bar_style": "accent"
             },
             "navbar": {
                 "variant": "classic",
