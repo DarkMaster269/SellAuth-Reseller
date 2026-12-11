@@ -124,17 +124,17 @@
                         "variant": "row",
                         "headline": null,
                         "title": null,
-                        "subtitle": null,
+                        "subtitle": "Track record across our sales channels",
                         "header_align": "center",
                         "title_highlight": "inherit",
                         "stats": [
                             {
-                                "title": "t:shared.stats.stats.0.title",
-                                "value": "{{ shop.products_sold }}"
+                                "title": "Orders fulfilled",
+                                "value": "10,000+"
                             },
                             {
-                                "title": "t:canvas.stats.stats.1.title",
-                                "value": "{{ shop.total_customers }}"
+                                "title": "Customers served",
+                                "value": "700+"
                             },
                             {
                                 "title": "t:shared.stats.stats.2.title",
