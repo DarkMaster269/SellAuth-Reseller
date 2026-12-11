@@ -607,6 +607,59 @@ class SupplierScraper:
                 return "cancelled"
             return "pending"
 
+    @staticmethod
+    def _deliverable_to_text(item: Any) -> str | None:
+        """Convert one delivered entry to buyer-visible text.
+
+        Suppliers may deliver plain strings, download URLs (e.g. .txt files),
+        or structured objects ({"url": ..., "filename": ...}). Unwrap objects
+        to their URL/text value; return None for unparseable objects instead
+        of leaking a Python repr to the buyer.
+        """
+        if item is None:
+            return None
+        if isinstance(item, str):
+            return item if item.strip() else None
+        if isinstance(item, dict):
+            text_keys = (
+                "url", "link", "href", "download_url", "file_url",
+                "text", "content", "value", "code", "key",
+            )
+            for key in text_keys:
+                val = item.get(key)
+                if isinstance(val, str) and val.strip():
+                    return val.strip()
+            for key in ("file", "data", "item"):
+                nested = item.get(key)
+                if isinstance(nested, (dict, str)):
+                    text = SupplierScraper._deliverable_to_text(nested)
+                    if text:
+                        return text
+            logger.warning(
+                "Skipping unparseable deliverable object (keys=%s) — supplier "
+                "delivery format may have changed.",
+                sorted(item.keys()),
+            )
+            return None
+        return str(item)
+
+    @staticmethod
+    def _collect_deliverables(value: Any) -> list[str]:
+        """Flatten a delivered payload (str/list/dict) into deliverable strings."""
+        if value is None:
+            return []
+        if isinstance(value, str):
+            return [line.strip() for line in value.splitlines() if line.strip()]
+        if isinstance(value, list):
+            results = []
+            for entry in value:
+                text = SupplierScraper._deliverable_to_text(entry)
+                if text:
+                    results.append(text)
+            return results
+        text = SupplierScraper._deliverable_to_text(value)
+        return [text] if text else []
+
     async def fetch_items(self, domain: str, checkout_id: str) -> list[str]:
         """Retrieve delivered items/codes once checkout is completed."""
         headers = {"Accept": "application/json"}
@@ -634,38 +687,20 @@ class SupplierScraper:
                     f"Failed to fetch deliverables for {checkout_id}: HTTP {resp.status_code}"
                 )
 
-            # 1. Direct delivered array
-            if "delivered" in data and isinstance(data["delivered"], list):
-                return [str(item) for item in data["delivered"] if item]
+            # Deliverables may be plain strings, a .txt download URL, or
+            # structured objects — collect_deliverables unwraps all shapes.
+            results = self._collect_deliverables(data.get("delivered"))
+            if results:
+                return results
 
-            # 2. String delivered (lines)
-            if (
-                "delivered" in data
-                and isinstance(data["delivered"], str)
-                and data["delivered"].strip()
-            ):
-                return [line.strip() for line in data["delivered"].splitlines() if line.strip()]
-
-            # 3. Inside item or items list
-            if "items" in data and isinstance(data["items"], list):
-                results = []
+            if isinstance(data.get("items"), list):
                 for itm in data["items"]:
-                    if isinstance(itm, dict) and "delivered" in itm and itm["delivered"]:
-                        deliv = itm["delivered"]
-                        if isinstance(deliv, list):
-                            results.extend([str(x) for x in deliv if x])
-                        else:
-                            results.extend(
-                                [line.strip() for line in str(deliv).splitlines() if line.strip()]
-                            )
+                    if isinstance(itm, dict):
+                        results.extend(self._collect_deliverables(itm.get("delivered")))
                 if results:
                     return results
 
-            if "item" in data and isinstance(data["item"], dict):
-                deliv = data["item"].get("delivered")
-                if deliv:
-                    if isinstance(deliv, list):
-                        return [str(x) for x in deliv if x]
-                    return [line.strip() for line in str(deliv).splitlines() if line.strip()]
+            if isinstance(data.get("item"), dict):
+                return self._collect_deliverables(data["item"].get("delivered"))
 
             return []

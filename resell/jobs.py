@@ -697,10 +697,22 @@ class JobRunner:
                         count,
                         order.quantity,
                     )
-                    self._safe_transition(
+                    await self._fail_order(
                         order_id,
-                        OrderState.REFUND_NEEDED,
+                        title=f"Incomplete Delivery on Order #{order_id}",
+                        message=(
+                            f"Supplier delivered {count}/{order.quantity} item(s) "
+                            f"for invoice #{order.invoice_id} on "
+                            f"{variant_map.supplier_domain}. The supplier's delivery "
+                            "format may have changed (e.g. file downloads), or the "
+                            "delivery is still pending at the supplier."
+                        ),
                         reason=f"Incomplete supplier delivery ({count}/{order.quantity})",
+                        action=(
+                            "Check the supplier order page manually: if the item was "
+                            "delivered there, deliver it to the buyer from the SellAuth "
+                            "dashboard; otherwise refund the buyer."
+                        ),
                     )
                     return
                 delivered_items = items

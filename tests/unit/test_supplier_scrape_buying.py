@@ -448,3 +448,48 @@ async def test_create_checkout_extracts_correct_product_id_not_category() -> Non
         assert cart[0]["productId"] == 992462
         assert isinstance(cart[0]["productId"], int)
         assert cart[0]["productId"] != 32295
+
+
+@pytest.mark.asyncio
+async def test_fetch_items_dict_deliverables_unwrapped() -> None:
+    """Supplier switching to structured/file deliverables unwraps to URLs/text."""
+    resp_invoice = MagicMock()
+    resp_invoice.status_code = 200
+    resp_invoice.json.return_value = {
+        "status": "completed",
+        "delivered": [
+            {"url": "https://files.example.com/keys.txt", "filename": "keys.txt"},
+            {"file": {"download_url": "https://files.example.com/accounts.txt"}},
+            {"weird": "unparseable"},
+            "PLAIN-TOKEN-123",
+        ],
+    }
+    mock_session = MagicMock()
+    mock_session.get = AsyncMock(return_value=resp_invoice)
+    with patch("resell.adapters.supplier_scrape.AsyncSession") as mock_session_cls:
+        mock_session_cls.return_value.__aenter__.return_value = mock_session
+        items = await SupplierScraper().fetch_items("supplier.example", "inv_1")
+    assert items == [
+        "https://files.example.com/keys.txt",
+        "https://files.example.com/accounts.txt",
+        "PLAIN-TOKEN-123",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_fetch_items_txt_url_string_deliverable() -> None:
+    """A .txt download URL delivered as a plain string passes through as-is."""
+    resp_invoice = MagicMock()
+    resp_invoice.status_code = 200
+    resp_invoice.json.return_value = {
+        "status": "completed",
+        "items": [
+            {"delivered": "https://files.example.com/order-123.txt"},
+        ],
+    }
+    mock_session = MagicMock()
+    mock_session.get = AsyncMock(return_value=resp_invoice)
+    with patch("resell.adapters.supplier_scrape.AsyncSession") as mock_session_cls:
+        mock_session_cls.return_value.__aenter__.return_value = mock_session
+        items = await SupplierScraper().fetch_items("supplier.example", "inv_2")
+    assert items == ["https://files.example.com/order-123.txt"]
