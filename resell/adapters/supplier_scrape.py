@@ -173,7 +173,13 @@ class SupplierScraper:
         }
         resp = await session.get(url, timeout=15, headers=headers)
 
-        if resp.status_code == 503:
+        # Some shops redirect (.cc custom domain -> *.mysellauth.com) after the
+        # first PoW cookie, and the final host issues its OWN challenge. Loop:
+        # solve each round's challenge and retry at the final URL until the
+        # page loads or attempts run out.
+        for _attempt in range(3):
+            if resp.status_code != 503:
+                break
             logger.info("Supplier returned 503 challenge at %s; solving PoW challenge...", url)
             try:
                 pow_cookie_str = solve_sellauth_503(resp.text)
@@ -191,8 +197,9 @@ class SupplierScraper:
             if hasattr(session, "cookies") and hasattr(session.cookies, "set"):
                 session.cookies.set(cookie_name, cookie_val)
 
+            target_url = str(getattr(resp, "url", url) or url)
             resp = await session.get(
-                url,
+                target_url,
                 timeout=15,
                 cookies={cookie_name: cookie_val},
                 headers=headers,

@@ -327,3 +327,129 @@ async def test_scraper_checkout_missing_required_field_raises_before_post() -> N
             )
 
     session.post.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_service_mode_fetch_retry_waits_for_tracking_text(tmp_path: Path) -> None:
+    """Pending window: empty fetches retry until the tracking text appears."""
+    supplier = FakeSupplier()
+    mapping = _mapping(delivery_mode="service")
+    repo, _payment, delivery, runner = _runner(tmp_path, "fetch_retry.db", mapping, supplier)
+    order, _ = repo.create_order_if_new(
+        CreateOrderInput(
+            invoice_id=9205,
+            item_id=1,
+            product_id=1,
+            variant_id=1,
+            quantity=1,
+            email="buyer@test.com",
+            price_paid_usd=Decimal("5.00"),
+            currency="USD",
+        )
+    )
+    tracking = "Your Order has been processed please track it here: https://autodeliver.app/api/status?orderid=abc"
+    calls = {"n": 0}
+
+    async def flaky_fetch(domain: str, checkout_id: str) -> list[str]:
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return []
+        return [tracking]
+
+    supplier.fetch_items = flaky_fetch  # type: ignore[method-assign]
+
+    runner.submit(order.id)
+    await runner.process_all_pending(timeout_seconds=10.0)
+
+    final = repo.get_order(order.id)
+    assert final is not None
+    assert final.state == OrderState.DELIVERED
+    assert delivery.deliveries[0]["items"] == [tracking]
+    assert calls["n"] >= 3
+
+
+@pytest.mark.asyncio
+async def test_per_variant_giveup_override(tmp_path: Path) -> None:
+    """Mapping-level giveup_seconds overrides the global settings threshold."""
+    supplier = FakeSupplier()
+    supplier.never_confirms = True
+    mapping = _mapping(giveup_seconds=60, delayed_seconds=10)
+    repo, _payment, _delivery, runner = _runner(tmp_path, "giveup_override.db", mapping, supplier)
+    order, _ = repo.create_order_if_new(
+        CreateOrderInput(
+            invoice_id=9206,
+            item_id=1,
+            product_id=1,
+            variant_id=1,
+            quantity=1,
+            email="buyer@test.com",
+            price_paid_usd=Decimal("5.00"),
+            currency="USD",
+        )
+    )
+
+    runner.submit(order.id)
+    runner.clock.advance(seconds=120)  # type: ignore[attr-defined]
+    await runner.process_all_pending(timeout_seconds=10.0)
+
+    final = repo.get_order(order.id)
+    assert final is not None
+    assert final.state == OrderState.REFUND_NEEDED
+
+
+class _FakeResp:
+    """Minimal response stub for _fetch_page loop tests."""
+
+    def __init__(self, status_code: int, text: str, url: str) -> None:
+        self.status_code = status_code
+        self.text = text
+        self.url = url
+
+
+class _FakeCookies:
+    """Cookie jar stub recording set() calls."""
+
+    def __init__(self) -> None:
+        self.jar: dict[str, str] = {}
+
+    def set(self, name: str, value: str) -> None:
+        self.jar[name] = value
+
+
+class _FakeSession:
+    """Session stub returning queued responses and recording requested URLs."""
+
+    def __init__(self, responses: list[_FakeResp]) -> None:
+        self._responses = list(responses)
+        self.calls: list[str] = []
+        self.cookies = _FakeCookies()
+
+    async def get(self, url: str, timeout: float = 15, headers=None, cookies=None) -> _FakeResp:
+        self.calls.append(url)
+        return self._responses.pop(0)
+
+
+_CHALLENGE_HTML = """
+<script>
+const a0_0x2a54=['EE07FA7B62FB8A3B6AC5F484F39A8BC9999B9A73','yX3=','array'];
+(function(a0_0x41abf3,a0_0x2a548e){}(a0_0x2a54,0x178));
+</script>
+"""
+
+
+@pytest.mark.asyncio
+async def test_fetch_page_solves_pow_across_redirect_rounds() -> None:
+    """Custom-domain redirect to mysellauth subdomain needs a second PoW round."""
+    cc_url = "https://macboosts.cc/product/20x1m"
+    sub_url = "https://macboosts.mysellauth.com/product/20x1m"
+    session = _FakeSession(
+        [
+            _FakeResp(503, _CHALLENGE_HTML, cc_url),
+            _FakeResp(503, _CHALLENGE_HTML, sub_url),
+            _FakeResp(200, "OK PAGE", sub_url),
+        ]
+    )
+    scraper = SupplierScraper()
+    html = await scraper._fetch_page(session, cc_url)  # type: ignore[arg-type]
+    assert html == "OK PAGE"
+    assert session.calls == [cc_url, cc_url, sub_url]

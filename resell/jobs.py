@@ -238,6 +238,58 @@ class JobRunner:
             metadata={"checkout_id": checkout_ref.supplier_checkout_id},
         )
 
+    @staticmethod
+    def _items_ready(items: list[str] | None, quantity: int, is_service: bool) -> bool:
+        """True when fetched items are real deliverables, not pending placeholders.
+
+        Some suppliers flip the invoice to "completed" while dynamic delivery
+        is still pending (e.g. boosts processing for 1-2 minutes); their
+        deliverable appears only after a short delay.
+        """
+        real = []
+        for item in items or []:
+            text = str(item).strip().lower()
+            if not text or text in ("pending", "loading...", "processing"):
+                continue
+            if "being delivered" in text and len(text) < 80:
+                continue
+            real.append(item)
+        if is_service:
+            return len(real) > 0
+        return len(real) >= quantity
+
+    async def _fetch_items_with_retry(
+        self,
+        variant_map: VariantMapping,
+        checkout_id: str,
+        order: Order,
+    ) -> list[str]:
+        """Fetch deliverables, retrying briefly while the supplier is pending."""
+        is_service = getattr(variant_map, "delivery_mode", "items") == "service"
+        delay = min(5.0, max(0.05, self.poll_interval_seconds * 10))
+        last_exc: Exception | None = None
+        items: list[str] = []
+        for attempt in range(24):
+            try:
+                items = await self.supplier.fetch_items(
+                    domain=variant_map.supplier_domain,
+                    checkout_id=checkout_id,
+                )
+                last_exc = None
+            except Exception as exc:
+                last_exc = exc
+                items = []
+                logger.warning(
+                    "Fetch attempt %d failed for order %d: %s", attempt + 1, order.id, exc
+                )
+            if self._items_ready(items, order.quantity, is_service):
+                return items
+            if attempt < 23:
+                await asyncio.sleep(delay)
+        if last_exc is not None and not items:
+            raise last_exc
+        return items or []
+
     async def _process_order(self, order_id: int) -> None:
         """Execute the order state progression with fail-closed semantics."""
         if is_killswitch_active(self.settings):
@@ -555,10 +607,20 @@ class JobRunner:
                     )
                     return
 
-                # Evaluate timeouts using clock
+                # Evaluate timeouts using clock (per-variant overrides win)
                 elapsed = (self.clock.now() - created_dt).total_seconds()
+                giveup_threshold = (
+                    variant_map.giveup_seconds
+                    if variant_map.giveup_seconds is not None
+                    else self.settings.GIVEUP_THRESHOLD_SECONDS
+                )
+                delayed_threshold = (
+                    variant_map.delayed_seconds
+                    if variant_map.delayed_seconds is not None
+                    else self.settings.DELAYED_THRESHOLD_SECONDS
+                )
 
-                if elapsed > self.settings.GIVEUP_THRESHOLD_SECONDS:
+                if elapsed > giveup_threshold:
                     logger.error(
                         "Order %d exceeded give-up threshold (%.1fs).",
                         order_id,
@@ -571,7 +633,7 @@ class JobRunner:
                     )
                     return
 
-                is_delayed = elapsed > self.settings.DELAYED_THRESHOLD_SECONDS
+                is_delayed = elapsed > delayed_threshold
                 if is_delayed and current_order.state != OrderState.DELAYED:
                     # Abort delayed timer if order entered refund_needed or refunded
                     fresh_order = self.repo.get_order(order_id)
@@ -591,7 +653,7 @@ class JobRunner:
                     new_order = self._safe_transition(
                         order_id,
                         OrderState.DELAYED,
-                        reason=f"Delayed past {self.settings.DELAYED_THRESHOLD_SECONDS}s",
+                        reason=f"Delayed past {delayed_threshold}s",
                     )
                     if new_order:
                         order = new_order
@@ -611,9 +673,11 @@ class JobRunner:
                 )
                 return
 
-            items = await self.supplier.fetch_items(
-                domain=variant_map.supplier_domain,
-                checkout_id=purchase.supplier_checkout_id,
+            is_service = getattr(variant_map, "delivery_mode", "items") == "service"
+            items = await self._fetch_items_with_retry(
+                variant_map,
+                purchase.supplier_checkout_id,
+                order,
             )
             item_cnt = len(items) if items else 0
             logger.info("Order %d fetched %d item(s) from supplier.", order_id, item_cnt)
@@ -621,7 +685,6 @@ class JobRunner:
             # Service-mode suppliers (e.g. boosts) perform work instead of
             # returning `quantity` item strings: their confirmation text (or
             # an empty completion) is the deliverable, never a false refund.
-            is_service = getattr(variant_map, "delivery_mode", "items") == "service"
             if is_service:
                 delivered_items = list(items) if items else [SERVICE_COMPLETION_MESSAGE]
             else:

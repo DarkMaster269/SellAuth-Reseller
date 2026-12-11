@@ -27,6 +27,10 @@ class VariantMapping(BaseModel):
     # "service": supplier performs a service (e.g. boosts) and may return a
     # single confirmation (or nothing) on completion.
     delivery_mode: Literal["items", "service"] = "items"
+    # Optional per-variant overrides for slow service suppliers (e.g. boosts
+    # taking longer than the global thresholds). None = use global settings.
+    delayed_seconds: int | None = None
+    giveup_seconds: int | None = None
     # Relay mapping for buyer custom-field answers: our field key -> supplier
     # field key. Empty means buyer answers are passed through unchanged.
     supplier_custom_fields: dict[str, str] = Field(default_factory=dict)
