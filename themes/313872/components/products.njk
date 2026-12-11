@@ -1,7 +1,21 @@
 {% set _layout = properties.layout if properties.layout else 'grid' %}
 {% set _columns = properties.columns if properties.columns else 3 %}
 {% set _cardStyle = properties.card_style if properties.card_style else 'flat-divider' %}
-{% set _items = helpers.components.products.getItemsByIds(sortedItems, properties.ids) if properties.ids | length else sortedItems %}
+{# Filter by explicit product ids (helper's expected ids format is opaque; direct match is deterministic). #}
+{% set _wantedIds = [] %}
+{% for _entry in properties.ids or [] %}
+  {% set _candidateId = _entry.id if _entry.id else _entry %}
+  {% set _wantedIds = _wantedIds.concat([_candidateId | string]) %}
+{% endfor %}
+{% set _items = sortedItems %}
+{% if _wantedIds | length %}
+  {% set _items = [] %}
+  {% for _item in sortedItems %}
+    {% if _item.id | string in _wantedIds %}
+      {% set _items = _items.concat([_item]) %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
 {% set _colClass = {'2': 'sm:grid-cols-2', '3': 'sm:grid-cols-2 lg:grid-cols-3', '4': 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}[_columns] or 'sm:grid-cols-2 lg:grid-cols-3' %}
 
 <section
