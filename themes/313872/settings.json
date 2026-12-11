@@ -8,9 +8,9 @@
                     "properties": {
                         "variant": "centered",
                         "headline": "Nitro · Boosts · Accounts · Subscriptions",
-                        "title": "Digital goods, delivered in minutes.",
+                        "title": "Digital goods, delivered in *minutes*.",
                         "subtitle": "Discord Nitro, server boosts, verified accounts and premium subscriptions. Pay with crypto and your order is processed automatically — most items arrive within 5-10 minutes.",
-                        "title_highlight": "inherit",
+                        "title_highlight": "underline",
                         "buttons": [
                             {
                                 "text": "Browse products",
@@ -115,7 +115,7 @@
                                 "icon": "fas fa-headset"
                             }
                         ],
-                        "bg_effect": "none"
+                        "bg_effect": "grid"
                     }
                 },
                 "stats": {
@@ -321,10 +321,20 @@
                         "card_subtext": null,
                         "price_format": "range"
                     }
+                },
+                "trust-badges": {
+                    "type": "trust-badges",
+                    "properties": {
+                        "variant": "card",
+                        "title": "Secure crypto checkout",
+                        "subtext": "Litecoin and more accepted ? no card details ever touch this shop.",
+                        "icons": []
+                    }
                 }
             },
             "components_order": [
                 "hero",
+                "trust-badges",
                 "products",
                 "products-nitro",
                 "products-accounts",
@@ -818,7 +828,7 @@
                     }
                 ],
                 "animation": "static",
-                "bar_style": "neutral"
+                "bar_style": "accent"
             },
             "navbar": {
                 "variant": "classic",
