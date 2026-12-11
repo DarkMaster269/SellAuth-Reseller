@@ -7,9 +7,9 @@ variants:
     name: "Discord Nitro 3 Months"
     supplier_domain: "vnastore.digital"
     supplier_product_slug: "3m-nitro-promos"
-    supplier_variant_id: "variant_vna_nitro_3m"
-    min_margin_usd: "0.20"
-    max_price_usd: "0.80"
+    supplier_variant_id: "1087829"
+    min_margin_usd: "0.09"
+    max_price_usd: "0.31"
     enabled: true
 
   # THE NEW CHEAP MAPPING (Corrected to match the schema)
@@ -158,3 +158,24 @@ variants:
     max_price_usd: "11.25"
     enabled: true
     delivery_mode: "service"
+
+  # VNA Store Amazon Prime (full-access accounts, delivered as items)
+  - our_variant_id: 2201642
+    our_product_id: 1022985
+    name: "Amazon Prime Video 1 Month"
+    supplier_domain: "vnastore.digital"
+    supplier_product_slug: "amazon-prime-full-access"
+    supplier_variant_id: "1325209"
+    min_margin_usd: "0.11"
+    max_price_usd: "0.54"
+    enabled: true
+
+  - our_variant_id: 2201643
+    our_product_id: 1022986
+    name: "Amazon Prime Video 6 Months"
+    supplier_domain: "vnastore.digital"
+    supplier_product_slug: "amazon-prime-full-access"
+    supplier_variant_id: "1325240"
+    min_margin_usd: "0.20"
+    max_price_usd: "1.00"
+    enabled: true
