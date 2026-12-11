@@ -6,7 +6,7 @@ import asyncio
 import logging
 import random
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from resell.adapters.store_client import SellAuthStoreClient
@@ -125,7 +125,8 @@ class StockSynchronizer:
                     ),
                 )
             elif price_changed:
-                direction = "increased" if prev_price is not None and supplier_price > prev_price else "decreased"
+                increased = prev_price is not None and supplier_price > prev_price
+                direction = "increased" if increased else "decreased"
                 await self.alerts.send_alert(
                     title=f"Supplier Price {direction}: {variant_map.name}",
                     message=(
