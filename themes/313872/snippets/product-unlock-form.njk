@@ -1,0 +1,30 @@
+<div x-init="appUnlocks.resume({{ product.id }}, '{{ product.path | jsEscape }}')" @keydown.enter.prevent="appUnlocks.submit({{ product.id }}, '{{ product.path | jsEscape }}')" class="sa-product-unlock-form flex flex-col gap-3 mt-4">
+  <label for="product-unlock-password" class="block text-sm font-medium text-t-primary">
+    {{ 'common.password' | t }}
+  </label>
+  <input
+    id="product-unlock-password"
+    type="password"
+    autocomplete="off"
+    x-model="appUnlocks.password"
+    placeholder="{{ 'product.unlock_placeholder' | t }}"
+    class="input"
+  />
+  <p x-cloak x-show="appUnlocks.error === 'invalid'" class="text-error text-sm">{{ 'product.unlock_invalid' | t }}</p>
+  <p x-cloak x-show="appUnlocks.error === 'throttled'" class="text-error text-sm">{{ 'product.unlock_throttled' | t }}</p>
+  <p x-cloak x-show="appUnlocks.error === 'network'" class="text-error text-sm">{{ 'common.unexpected_error' | t }}</p>
+  <button
+    type="button"
+    @click="appUnlocks.submit({{ product.id }}, '{{ product.path | jsEscape }}')"
+    class="px-5 py-2.5 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none shadow-btn"
+    :disabled="appUnlocks.loading"
+  >
+    <span>{{ 'product.unlock' | t }}</span>
+    <template x-if="!appUnlocks.loading">
+      <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+    </template>
+    <template x-if="appUnlocks.loading">
+      <svg xmlns="http://www.w3.org/2000/svg" class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+    </template>
+  </button>
+</div>

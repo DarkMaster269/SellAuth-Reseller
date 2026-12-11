@@ -1,0 +1,40 @@
+{#
+  To show different content based on the custom page, you can use the following code snippet.
+  Replace 'about-us' and 'contact' with the actual paths of your custom pages defined in the Visual Editor.
+
+  {% if custom_page.path == 'about-us' %}
+    Your code here
+  {% elif custom_page.path == 'contact' %}
+    Your code here
+  {% else %}
+    Default code here
+  {% endif %}
+
+  A page set to "Logged-in customers" or "Approved resellers" in the Visual Editor is served at
+  /customer/<path> and renders inside the account layout below, next to the dashboard sidebar.
+#}
+
+{% if custom_page.customer_shell %}
+  <section class="py-section">
+    <div class="wrap">
+      <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 items-start">
+        {% render_snippet "customer-sidebar.njk" %}
+
+        <div class="min-w-0">
+          {% render_snippet "customer-header.njk", ch_title=custom_page.name %}
+          <div class="components">
+            {% for componentId in components_order %}
+              {% render_component componentId %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% else %}
+  <div class="components">
+    {% for componentId in components_order %}
+      {% render_component componentId %}
+    {% endfor %}
+  </div>
+{% endif %}

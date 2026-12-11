@@ -1,0 +1,39 @@
+{% set ann = global.components.announcement %}
+{% if ann.announcements | length %}
+  {% set _annStyle = ann.bar_style if ann.bar_style else 'accent' %}
+  {% set _annAnimation = ann.animation if ann.animation else 'scroll' %}
+  {% set _annClass = 'bg-accent-500 text-on-accent' if _annStyle == 'accent' else 'bg-surface text-t-primary border-b border-theme' %}
+
+  <div class="announcement component sa-announcement sa-announcement--{{ _annStyle }} {{ _annClass }} text-sm font-medium overflow-hidden" data-component-id="announcement" id="announcement">
+    {% if _annAnimation == 'scroll' and ann.announcements | length %}
+      <div class="relative flex overflow-hidden py-2">
+        <div class="flex shrink-0 min-w-full justify-around gap-12 animate-announcement-scroll">
+          {% for announcement in ann.announcements %}
+            {% render_snippet "announcement-item.njk", announcement=announcement %}
+          {% endfor %}
+        </div>
+        <div class="flex shrink-0 min-w-full justify-around gap-12 animate-announcement-scroll" aria-hidden="true">
+          {% for announcement in ann.announcements %}
+            {% render_snippet "announcement-item.njk", announcement=announcement %}
+          {% endfor %}
+        </div>
+      </div>
+    {% elif _annAnimation == 'fade' %}
+      <div
+        x-data="{ activeIndex: 0, count: {{ ann.announcements | length }} }"
+        x-init="if (count > 1) setInterval(() => activeIndex = (activeIndex + 1) % count, 4000)"
+        class="relative py-2"
+      >
+        {% for announcement in ann.announcements %}
+          <div x-show="activeIndex === {{ loop.index0 }}" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="text-center px-4 {{ 'absolute inset-0 py-2' if not loop.first }}">
+            {% render_snippet "announcement-item.njk", announcement=announcement %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="wrap py-2 text-center">
+        {% render_snippet "announcement-item.njk", announcement=ann.announcements[0] %}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

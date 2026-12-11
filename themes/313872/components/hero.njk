@@ -1,0 +1,149 @@
+{% set _hVariant = properties.variant if properties.variant else 'centered' %}
+{% set _hHeight = properties.height if properties.height else 'medium' %}
+{% set _hPad = {'short': 'py-12 lg:py-16', 'medium': 'py-16 lg:py-24', 'tall': 'py-24 lg:py-36'}[_hHeight] or 'py-16 lg:py-24' %}
+{% set _hBg = properties.background_style if properties.background_style else 'none' %}
+
+{% macro heroEyebrow(align='left') %}
+  {% set _eyebrowStyle = properties.eyebrow_style if properties.eyebrow_style else 'text' %}
+  {% if properties.headline and not (properties.headline | hasEmptyStat) %}
+    {% if _eyebrowStyle == 'pill' %}
+      {% set _eyebrowLink = properties.headline_link | renderString if properties.headline_link %}
+      <{{ 'a' if _eyebrowLink else 'div' }}
+        {% if _eyebrowLink %}href="{{ _eyebrowLink | shopUrl }}"{% endif %}
+        class="sa-hero-eyebrow inline-flex items-center gap-2.5 mb-6 pl-1 pr-3 py-1 rounded-badge border border-theme bg-t-primary/[0.03] text-sm text-t-muted transition-colors duration-theme {{ 'hover:border-t-primary/25 hover:text-t-primary' if _eyebrowLink }}"
+        data-dsr
+      >
+        {% if properties.headline_badge %}
+          <span class="px-2 py-0.5 rounded-badge bg-accent-500 text-on-accent text-[11px] font-semibold uppercase tracking-wide">{{ properties.headline_badge | renderString }}</span>
+        {% endif %}
+        <span>{{ properties.headline | renderString }}</span>
+        {% if _eyebrowLink %}
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 -ml-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        {% endif %}
+      </{{ 'a' if _eyebrowLink else 'div' }}>
+    {% else %}
+      <p class="sa-hero-eyebrow text-sm font-semibold text-accent-500 mb-3" data-dsr>{{ properties.headline | renderString }}</p>
+    {% endif %}
+  {% endif %}
+{% endmacro %}
+
+{% macro heroText(align='left') %}
+  <div class="{{ 'text-center flex flex-col items-center' if align == 'center' else 'text-left' }} max-w-2xl {{ 'mx-auto' if align == 'center' }}">
+    {{ heroEyebrow(align) }}
+    {% if properties.title %}
+      {% set _hlInner = properties.title_highlight if (properties.title_highlight and properties.title_highlight != 'inherit') else (global.properties.title_highlight if global.properties.title_highlight else 'accent') %}
+      <h1 class="sa-hero-title text-display font-heading text-t-primary text-balance {% if _hlInner != 'none' %}hl-{{ _hlInner }}{% endif %}" data-dsr>{{ properties.title | renderString | markup }}</h1>
+    {% endif %}
+    {% if properties.subtitle and not (properties.subtitle | hasEmptyStat) %}
+      <p class="sa-hero-subtitle mt-4 text-lg text-t-muted" data-dsr>{{ properties.subtitle | renderString }}</p>
+    {% endif %}
+    {% if properties.buttons | length %}
+      <div class="sa-hero-actions mt-7" data-dsr>
+        {% render_snippet "buttons.njk", buttons=properties.buttons, buttons_align=align, buttons_size='lg' %}
+      </div>
+    {% endif %}
+    {% if properties.show_searchbar %}
+      <div class="mt-7 w-full {{ 'flex justify-center' if align == 'center' }}" data-dsr>
+        {% render_snippet "searchbar.njk", searchbar_placeholder=('products.search_placeholder' | t) %}
+      </div>
+    {% endif %}
+    {% if properties.trust_items | length %}
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-t-muted {{ 'justify-center' if align == 'center' }}" data-dsr>
+        {% for item in properties.trust_items %}
+          {% if not (item.text | hasEmptyStat) %}
+            <span class="inline-flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 text-accent-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              {{ item.text | renderString }}
+            </span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if properties.chips | length %}
+      <div class="mt-5 flex flex-wrap gap-2 {{ 'justify-center' if align == 'center' }}" data-dsr>
+        {% for chip in properties.chips %}
+          {% if not (chip.text | hasEmptyStat) %}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-badge border border-theme bg-t-primary/[0.03] text-xs text-t-muted">
+              {% if chip.icon %}<i class="{{ chip.icon }} text-accent-500" aria-hidden="true"></i>{% endif %}
+              {{ chip.text | renderString }}
+            </span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro heroMedia() %}
+  {% if properties.side_video_link %}
+    <lite-youtube videoid="{{ properties.side_video_link | ytEmbedVideoId }}" class="rounded-card border border-theme overflow-hidden w-full"></lite-youtube>
+  {% elif properties.side_image %}
+    <img src="{{ properties.side_image | imageUrl }}" alt="" class="rounded-card border border-theme w-full object-cover" />
+  {% endif %}
+{% endmacro %}
+
+<section id="{{ componentId }}" class="component sa-hero sa-hero--{{ _hVariant }} relative overflow-hidden" data-component-id="{{ componentId }}">
+  {% if _hVariant != 'background-image' and _hBg != 'none' %}
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+      {% if _hBg == 'glow' or _hBg == 'grid-glow' %}
+        <div class="hero-bg-glow"></div>
+      {% endif %}
+      {% if _hBg == 'grid' or _hBg == 'grid-glow' %}
+        <div class="hero-bg-grid"></div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if _hVariant == 'background-image' %}
+    {% if properties.background_image %}
+      <img src="{{ properties.background_image | imageUrl }}" alt="" class="absolute inset-0 size-full object-cover" aria-hidden="true" />
+    {% endif %}
+    <div class="absolute inset-0" style="background-color: var(--cl-overlay);" aria-hidden="true"></div>
+    <div class="wrap relative {{ _hPad }}">
+      {% set _bgAlign = properties.alignment if properties.alignment else 'center' %}
+      <div class="[&_h1]:!text-white [&_p]:!text-white/80 [&_.text-t-muted]:!text-white/80">
+        {{ heroText(_bgAlign) }}
+      </div>
+    </div>
+  {% elif _hVariant == 'split-media' %}
+    <div class="wrap relative {{ _hPad }}">
+      <div class="flex flex-col lg:flex-row items-center gap-10 {{ 'lg:flex-row-reverse' if properties.media_position == 'left' }}">
+        <div class="w-full lg:w-1/2">
+          {{ heroText('left') }}
+        </div>
+        <div class="sa-hero-media w-full lg:w-1/2" data-dsr>
+          {{ heroMedia() }}
+        </div>
+      </div>
+    </div>
+  {% elif _hVariant == 'product-spotlight' %}
+    <div class="wrap relative {{ _hPad }}">
+      <div class="flex flex-col lg:flex-row items-center gap-10">
+        <div class="w-full lg:w-1/2">
+          {{ heroText('left') }}
+        </div>
+        <div class="w-full lg:w-1/2 lg:max-w-md lg:ml-auto" data-dsr x-data="{ openGroupModalId: null, openGroupModal(id) { window.location.href = '/products'; }, closeGroupModal() {} }">
+          {% if properties.ids | length %}
+            {% set _spotItems = helpers.components.products.getItemsByIds(sortedItems, properties.ids) %}
+          {% else %}
+            {# First renderable entry: groups and standalone products qualify;
+               top-level items with group_id are old-flat-model dupes. #}
+            {% set _spotItems = [] %}
+            {% for item in sortedItems %}
+              {% if not (_spotItems | length) and (item.type == 'group' or not item.group_id) %}
+                {% if _spotItems.push(item) %}{% endif %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% if _spotItems | length %}
+            {% render_snippet "product-card.njk", product=_spotItems[0], card_style='padded-detail', badge_position='top-right' %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="wrap relative {{ _hPad }}">
+      {{ heroText('center') }}
+    </div>
+  {% endif %}
+</section>

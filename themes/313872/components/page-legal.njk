@@ -1,0 +1,33 @@
+{% set _legalTitle = legal_page.title if legal_page.title else (('legal.' ~ legal_page.type ~ '.title') | t) %}
+<section id="{{ componentId }}" class="component sa-page-terms py-section" data-component-id="{{ componentId }}">
+  <div class="wrap">
+    {% render_snippet "section-header.njk",
+      header_headline=properties.headline,
+      header_title=_legalTitle,
+      header_subtitle=properties.subtitle,
+      header_align=properties.header_align,
+      header_size='h1'
+    %}
+    <div class="relative max-w-3xl {{ 'mx-auto' if (properties.header_align if properties.header_align else 'center') == 'center' }} {{ 'rounded-card border border-theme bg-surface shadow-card p-card sm:p-8' if properties.card_background != false }}" data-dsr>
+      {% if properties.show_toc != false %}
+        <nav class="sa-page-terms-toc post-toc hidden" aria-label="{{ 'common.on_this_page' | t }}">
+          <div class="post-toc-inner">
+            <div class="post-progress" aria-hidden="true"><span class="post-progress-fill"></span></div>
+            <details class="post-toc-box">
+              <summary class="post-toc-summary text-xs font-semibold uppercase tracking-wider text-t-muted">
+                <span>{{ 'common.on_this_page' | t }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="post-toc-chevron size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="post-toc-scroll">
+                <ol class="post-toc-list"></ol>
+              </div>
+            </details>
+          </div>
+        </nav>
+      {% endif %}
+      <div class="sa-page-terms-body editor text-t-primary leading-relaxed">
+        {{ legal_page.content | safe }}
+      </div>
+    </div>
+  </div>
+</section>

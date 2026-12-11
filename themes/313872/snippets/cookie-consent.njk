@@ -1,0 +1,127 @@
+{# Cookie consent banner. Runtime contract: /assets/themes/sa-consent@1.0.0.js (window.saConsent). #}
+{% set _cc = shop.settings.cookie_consent %}
+{% if _cc and _cc.enabled and not isBuilder and not isPreview %}
+  {% set _ccPolicyPaths = [] %}
+  {% for page in shop.legal_pages %}{% if page.type == 'cookie_policy' %}{% set _ = _ccPolicyPaths.push(page.path) %}{% endif %}{% endfor %}
+  {% for page in shop.legal_pages %}{% if page.type == 'privacy_policy' %}{% set _ = _ccPolicyPaths.push(page.path) %}{% endif %}{% endfor %}
+  {% set _ccPolicy = _ccPolicyPaths[0] %}
+  {% set _ccModal = _cc.position == 'modal' %}
+  {% set _ccHasChat = shop.crisp_website_id or shop.tawkto_id %}
+  {% set _ccHasMarketing = shop.meta_pixel_id or shop.gtm_id or shop.settings.affiliate.enabled %}
+
+  <script>
+    window.saConsentConfig = {{ {
+      mode: _cc.mode,
+      position: _cc.position,
+      policyVersion: _cc.policy_version,
+      lifetimeDays: _cc.lifetime_days,
+      hasGoogle: (true if (shop.gtag_id or shop.gtm_id) else false)
+    } | json }};
+  </script>
+  <script src="{{ 'sa-consent@1.0.0.js' | staticAsset }}"></script>
+
+  <div
+    class="sa-cc"
+    x-data="saConsent"
+    x-cloak
+    x-show="open"
+    data-pos="{{ _cc.position }}"
+    data-layer="banner"
+    role="dialog"
+    {% if _ccModal %}aria-modal="true"{% endif %}
+    aria-labelledby="sa-cc-title"
+    aria-describedby="sa-cc-msg"
+    @keydown="onKeydown($event)"
+    {% if _ccModal %}
+    x-transition:enter="sa-cc-fade" x-transition:enter-start="sa-cc-fade-from" x-transition:enter-end="sa-cc-fade-to"
+    x-transition:leave="sa-cc-fade" x-transition:leave-start="sa-cc-fade-to" x-transition:leave-end="sa-cc-fade-from"
+    {% else %}
+    x-transition:enter="sa-cc-t" x-transition:enter-start="sa-cc-from" x-transition:enter-end="sa-cc-to"
+    x-transition:leave="sa-cc-t" x-transition:leave-start="sa-cc-to" x-transition:leave-end="sa-cc-from"
+    {% endif %}
+  >
+    {% if _ccModal %}<div class="sa-cc-backdrop" aria-hidden="true"></div>{% endif %}
+    <div class="sa-cc-box"
+      {% if _ccModal %}
+      x-show="open"
+      x-transition:enter="sa-cc-t" x-transition:enter-start="sa-cc-from" x-transition:enter-end="sa-cc-to"
+      x-transition:leave="sa-cc-t" x-transition:leave-start="sa-cc-to" x-transition:leave-end="sa-cc-from"
+      {% endif %}
+    >
+      <div class="sa-cc-inner">
+
+        <div class="sa-cc-banner sa-cc-text" data-sa-layer="banner" x-show="layer === 'banner'"
+          x-transition:enter="sa-cc-fade" x-transition:enter-start="sa-cc-fade-from" x-transition:enter-end="sa-cc-fade-to">
+          <p class="sa-cc-title" id="sa-cc-title">
+            <span>{{ _cc.title if _cc.title else ('cookie_consent.title' | t) }}</span>
+            <button type="button" class="sa-cc-x" x-show="mode() === 'opt_out'" data-sa-mode="opt_out" data-sa-act="dismiss" @click="dismiss()" aria-label="{{ 'cookie_consent.close_keep' | t }}">&times;</button>
+          </p>
+          <p class="sa-cc-msg" id="sa-cc-msg">
+            {% if _cc.message %}
+              <span>{{ _cc.message }}</span>
+            {% else %}
+              <span x-show="mode() !== 'opt_out'" data-sa-mode="opt_in">{{ 'cookie_consent.message' | t }}</span>
+              <span x-show="mode() === 'opt_out'" data-sa-mode="opt_out">{{ 'cookie_consent.message_opt_out' | t }}</span>
+            {% endif %}
+            {% if _ccPolicy %}<a href="{{ _ccPolicy | shopUrl }}">{{ 'cookie_consent.policy_link' | t }}</a>{% endif %}
+          </p>
+        </div>
+
+        <div class="sa-cc-banner sa-cc-actions" data-sa-layer="banner" x-show="layer === 'banner'">
+          <button type="button" class="sa-cc-btn sa-cc-solid" data-sa-act="acceptAll" @click="acceptAll()">{{ 'cookie_consent.accept_all' | t }}</button>
+          <button type="button" class="sa-cc-btn" data-sa-act="rejectAll" @click="rejectAll()">{{ 'cookie_consent.reject_non_essential' | t }}</button>
+          <button type="button" class="sa-cc-btn sa-cc-ghost" data-sa-act="showPrefs" @click="showPrefs()">{{ 'cookie_consent.preferences' | t }}</button>
+        </div>
+
+        <div class="sa-cc-prefs" data-sa-layer="prefs" x-show="layer === 'prefs'"
+          x-transition:enter="sa-cc-t" x-transition:enter-start="sa-cc-from" x-transition:enter-end="sa-cc-to">
+          <p class="sa-cc-title">
+            <span>{{ 'cookie_consent.preferences_title' | t }}</span>
+            <button type="button" class="sa-cc-x" data-sa-act="back" @click="back()" aria-label="{{ 'common.close' | t }}">&times;</button>
+          </p>
+
+          <div class="sa-cc-cat">
+            <b>{{ 'cookie_consent.necessary_title' | t }}</b>
+            <span class="sa-cc-always">{{ 'cookie_consent.always_on' | t }}</span>
+            <p>{{ 'cookie_consent.necessary_desc' | t }}</p>
+          </div>
+
+          <div class="sa-cc-cat">
+            <b>{{ 'cookie_consent.functional_title' | t }}</b>
+            <input type="checkbox" role="switch" class="sa-cc-switch" x-model="prefs.functional" data-sa-cat="functional" aria-label="{{ 'cookie_consent.functional_title' | t }}">
+            <p>{{ 'cookie_consent.functional_desc' | t }}{% if _ccHasChat %} {{ 'cookie_consent.functional_chat' | t }}{% endif %}</p>
+          </div>
+
+          <div class="sa-cc-cat">
+            <b>{{ 'cookie_consent.analytics_title' | t }}</b>
+            <input type="checkbox" role="switch" class="sa-cc-switch" x-model="prefs.analytics" data-sa-cat="analytics" aria-label="{{ 'cookie_consent.analytics_title' | t }}">
+            <p>{{ 'cookie_consent.analytics_desc' | t }}{% if shop.gtag_id %} {{ 'cookie_consent.analytics_google' | t }}{% endif %}</p>
+          </div>
+
+          {% if _ccHasMarketing %}
+          <div class="sa-cc-cat">
+            <b>{{ 'cookie_consent.marketing_title' | t }}</b>
+            <input type="checkbox" role="switch" class="sa-cc-switch" x-model="prefs.marketing" data-sa-cat="marketing" aria-label="{{ 'cookie_consent.marketing_title' | t }}">
+            <p>
+              {% if shop.meta_pixel_id or shop.gtm_id %}
+                {{ 'cookie_consent.marketing_desc' | t }}
+                {% if shop.meta_pixel_id and shop.gtm_id %}{{ 'cookie_consent.marketing_providers_both' | t }}
+                {% elif shop.meta_pixel_id %}{{ 'cookie_consent.marketing_providers_meta' | t }}
+                {% else %}{{ 'cookie_consent.marketing_providers_google' | t }}{% endif %}
+              {% endif %}
+              {% if shop.settings.affiliate.enabled %}{{ 'cookie_consent.marketing_affiliate' | t }}{% endif %}
+            </p>
+          </div>
+          {% endif %}
+
+          <div class="sa-cc-actions">
+            <button type="button" class="sa-cc-btn sa-cc-solid" data-sa-act="save" @click="save()">{{ 'cookie_consent.save' | t }}</button>
+            <button type="button" class="sa-cc-btn" data-sa-act="acceptAll" @click="acceptAll()">{{ 'cookie_consent.accept_all' | t }}</button>
+            <button type="button" class="sa-cc-btn" data-sa-act="rejectAll" @click="rejectAll()">{{ 'cookie_consent.reject_all' | t }}</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+{% endif %}

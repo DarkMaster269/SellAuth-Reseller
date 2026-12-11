@@ -1,0 +1,88 @@
+{% set _fVariant = properties.variant if properties.variant else 'icon-grid' %}
+{% set _fColumns = properties.columns if properties.columns else 4 %}
+{% set _fColClass = {'2': 'sm:grid-cols-2', '3': 'sm:grid-cols-2 lg:grid-cols-3', '4': 'sm:grid-cols-2 lg:grid-cols-4'}[_fColumns] or 'sm:grid-cols-2 lg:grid-cols-4' %}
+
+<section id="{{ componentId }}" class="component sa-features sa-features--{{ _fVariant }} py-section {{ 'relative' if properties.bg_effect and properties.bg_effect != 'none' }}" data-component-id="{{ componentId }}">
+  {% render_snippet "section-fx.njk", sfx_effect=properties.bg_effect %}
+  <div class="wrap">
+    {% if _fVariant == 'split-highlights' %}
+      <div class="flex flex-col lg:flex-row gap-10 rounded-card border border-theme bg-surface shadow-card p-card sm:p-8">
+        <div class="lg:w-2/5" data-dsr>
+          {% render_snippet "section-header.njk",
+            header_headline=properties.headline,
+            header_title=properties.title,
+            header_subtitle=null,
+            header_align='left',
+            header_highlight=properties.title_highlight
+          %}
+          {% if properties.text %}
+            <p class="text-t-muted -mt-5">{{ properties.text | renderString }}</p>
+          {% endif %}
+        </div>
+        <div class="sa-features-items lg:w-3/5 grid sm:grid-cols-2 gap-6">
+          {% for item in properties.items %}
+            <div class="sa-features-item flex items-start gap-3" data-dsr>
+              {% if item.icon %}
+                <span class="size-9 shrink-0 rounded-input bg-accent-500/10 text-accent-500 flex items-center justify-center">
+                  <i class="{{ item.icon }}" aria-hidden="true"></i>
+                </span>
+              {% endif %}
+              <div>
+                <h3 class="font-medium text-t-primary">{{ item.title }}</h3>
+                {% if item.description %}
+                  <p class="text-sm text-t-muted mt-1">{{ item.description | renderString }}</p>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% elif _fVariant == 'checklist' %}
+      {% render_snippet "section-header.njk",
+        header_headline=properties.headline,
+        header_title=properties.title,
+        header_subtitle=properties.text,
+        header_align=properties.header_align,
+        header_highlight=properties.title_highlight
+      %}
+      <div class="max-w-2xl {{ 'mx-auto' if (properties.header_align if properties.header_align else 'center') == 'center' }}">
+        <div class="sa-features-items flex flex-col gap-3">
+          {% for item in properties.items %}
+            <div class="sa-features-item flex items-start gap-3 rounded-card border border-theme bg-surface p-4" data-dsr>
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-5 text-success shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <div>
+                <h3 class="font-medium text-t-primary">{{ item.title }}</h3>
+                {% if item.description %}
+                  <p class="text-sm text-t-muted mt-0.5">{{ item.description | renderString }}</p>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      {% render_snippet "section-header.njk",
+        header_headline=properties.headline,
+        header_title=properties.title,
+        header_subtitle=properties.text,
+        header_align=properties.header_align,
+        header_highlight=properties.title_highlight
+      %}
+      <div class="sa-features-items grid grid-cols-1 {{ _fColClass }} gap-grid-gap">
+        {% for item in properties.items %}
+          <div class="sa-features-item rounded-card border border-theme bg-surface shadow-card p-card text-{{ properties.item_align if properties.item_align else 'left' }}" data-dsr>
+            {% if item.icon %}
+              <span class="size-10 rounded-input bg-accent-500/10 text-accent-500 inline-flex items-center justify-center mb-3">
+                <i class="{{ item.icon }}" aria-hidden="true"></i>
+              </span>
+            {% endif %}
+            <h3 class="font-medium text-t-primary">{{ item.title }}</h3>
+            {% if item.description %}
+              <p class="text-sm text-t-muted mt-1.5">{{ item.description | renderString }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,40 @@
+{% set _soVariant = properties.variant if properties.variant else 'chips' %}
+{% set _soItems = [] %}
+{% for social in properties.socials %}
+  {% set _link = social.link | renderString %}
+  {% if _link | length %}{% set _ = _soItems.push({ name: social.name, icon: social.icon, url: _link }) %}{% endif %}
+{% endfor %}
+{% set _soItems = _soItems if _soItems | length else (shop.socials or []) %}
+
+<section id="{{ componentId }}" class="component sa-socials sa-socials--{{ _soVariant }} py-section" data-component-id="{{ componentId }}">
+  <div class="wrap">
+    {% render_snippet "section-header.njk",
+      header_headline=properties.headline,
+      header_title=properties.title,
+      header_subtitle=properties.subtitle,
+      header_align=properties.header_align,
+      header_highlight=properties.title_highlight
+    %}
+
+    {% set _soAlign = properties.header_align if properties.header_align else 'center' %}
+    <div class="sa-socials-items flex flex-wrap gap-3 {{ 'justify-center' if _soAlign == 'center' else ('justify-end' if _soAlign == 'right') }}">
+      {% for social in _soItems %}
+        {% if _soVariant == 'buttons' %}
+          <a href="{{ social.url }}" target="_blank" rel="noopener" class="sa-socials-link inline-flex items-center gap-2.5 px-5 py-2.5 rounded-btn bg-accent-500 text-on-accent text-sm font-medium hover:bg-accent-600 transition-colors duration-theme shadow-btn">
+            <i class="{{ social.icon }}" aria-hidden="true"></i>
+            {{ social.name }}
+          </a>
+        {% elif _soVariant == 'icons' %}
+          <a href="{{ social.url }}" target="_blank" rel="noopener" aria-label="{{ social.name }}" class="sa-socials-link size-11 rounded-btn border border-theme bg-surface text-t-muted flex items-center justify-center text-lg hover:text-accent-500 hover:border-accent-500/60 transition-colors duration-theme shadow-btn">
+            <i class="{{ social.icon }}" aria-hidden="true"></i>
+          </a>
+        {% else %}
+          <a href="{{ social.url }}" target="_blank" rel="noopener" class="sa-socials-link inline-flex items-center gap-2.5 px-4 py-2.5 rounded-badge border border-theme bg-surface text-sm font-medium text-t-primary hover:border-accent-500/60 hover:text-accent-500 transition-colors duration-theme shadow-btn">
+            <i class="{{ social.icon }} text-accent-500" aria-hidden="true"></i>
+            {{ social.name }}
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>

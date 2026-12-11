@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+{%- set schemeDefault = global.properties.color_scheme_default if global.properties.color_scheme_default else 'system' -%}
+<html lang="{{ lang }}" dir="{{ dir }}" class="scroll-smooth" data-scheme-default="{{ schemeDefault }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+    {% set _lightBg = global.properties.light_background_color if global.properties.light_background_color else '#F7F8FA' %}
+    {% set _darkBg = global.properties.dark_background_color if global.properties.dark_background_color else '#0C0E12' %}
+
+    <meta
+      name="theme-color"
+      content="{{ _darkBg if schemeDefault == 'dark' else _lightBg }}"
+      data-sa-tc
+      data-sa-tc-light="{{ _lightBg }}"
+      data-sa-tc-dark="{{ _darkBg }}"
+    />
+
+    <script>
+      (function () {
+        var d = {{ schemeDefault | json }};
+        var s = null;
+        {% if not isBuilder %}
+        try { s = localStorage.getItem('scheme'); } catch (e) {}
+        {% endif %}
+        if (s !== 'light' && s !== 'dark') {
+          s = d === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : d;
+        }
+        document.documentElement.setAttribute('data-scheme', s);
+        var tc = document.querySelector('meta[data-sa-tc]');
+        if (tc) tc.setAttribute('content', tc.getAttribute('data-sa-tc-' + s));
+      })();
+    </script>
+
+    {# Paints the scheme background before built.css loads, so navigation doesn't
+       flash the browser's white default. Skipped when a shop background image is
+       set, so body's background keeps propagating and the image layer stays visible. #}
+    {% set _rootBg = not shop.background_image_url %}
+    <style id="scheme-styles">
+      {% if schemeDefault == 'dark' %}
+        html { color-scheme: dark;{% if _rootBg %} background-color: {{ _darkBg }};{% endif %} }
+      {% else %}
+        html { color-scheme: light;{% if _rootBg %} background-color: {{ _lightBg }};{% endif %} }
+        {% if schemeDefault == 'system' %}
+          @media (prefers-color-scheme: dark) {
+            html { color-scheme: dark;{% if _rootBg %} background-color: {{ _darkBg }};{% endif %} }
+          }
+        {% endif %}
+      {% endif %}
+      html[data-scheme="light"] { color-scheme: light;{% if _rootBg %} background-color: {{ _lightBg }};{% endif %} }
+      html[data-scheme="dark"] { color-scheme: dark;{% if _rootBg %} background-color: {{ _darkBg }};{% endif %} }
+    </style>
+
+    {% render_snippet "meta-tags.njk" %}
+
+    {% if global.properties.enable_scroll_reveal and not isBuilder %}
+      <style>[data-dsr] { visibility: hidden; }</style>
+    {% endif %}
+
+    <link href="{{ 'built.css' | assetUrl }}" rel="stylesheet"/>
+    <link href="{{ 'custom.css' | assetUrl }}" rel="stylesheet"/>
+
+    <style id="theme-styles">
+      :root {
+        --cl-accent: {{ (global.properties.accent_color if global.properties.accent_color else '#2B5FE3') | hex_to_rgb }};
+        --cl-on-accent: {{ (global.properties.on_accent_color if global.properties.on_accent_color else '#FFFFFF') | hex_to_rgb }};
+        --cl-success: {{ (global.properties.success_color if global.properties.success_color else '#16A34A') | hex_to_rgb }};
+        --cl-warning: {{ (global.properties.warning_color if global.properties.warning_color else '#D97706') | hex_to_rgb }};
+        --cl-error: {{ (global.properties.error_color if global.properties.error_color else '#DC2626') | hex_to_rgb }};
+        --cl-overlay: rgba({{ (global.properties.overlay_color if global.properties.overlay_color else '#05070B') | hex_to_rgb }}, {{ global.properties.overlay_opacity if global.properties.overlay_opacity else '0.6' }});
+
+        {% set fontHeading = global.properties.font_heading if global.properties.font_heading else 'Geist' %}
+        {% set fontBody = global.properties.font_body if global.properties.font_body else 'Geist' %}
+        --ff-heading: '{{ fontHeading }}', ui-sans-serif, system-ui, sans-serif;
+        --ff-body: '{{ fontBody }}', ui-sans-serif, system-ui, sans-serif;
+        --fw-heading: {{ global.properties.heading_weight if global.properties.heading_weight else 600 }};
+        --fw-body: {{ global.properties.body_weight if global.properties.body_weight else 400 }};
+        {% set headingScale = global.properties.heading_scale if global.properties.heading_scale else 'md' %}
+        --heading-scale: {{ {'sm': '0.875', 'md': '1', 'lg': '1.125'}[headingScale] or '1' }};
+
+        --radius-card: {{ global.properties.radius_card if global.properties.radius_card is not none else 10 }}px;
+        --radius-input: {{ global.properties.radius_input if global.properties.radius_input is not none else 8 }}px;
+        --radius-badge: {{ global.properties.radius_badge if global.properties.radius_badge is not none else 9999 }}px;
+        {% set buttonShape = global.properties.button_shape if global.properties.button_shape else 'rounded' %}
+        --radius-button: {{ {'sharp': '0px', 'rounded': 'var(--radius-input)', 'pill': '9999px'}[buttonShape] or 'var(--radius-input)' }};
+
+        --border-w: {{ global.properties.border_width if global.properties.border_width is not none else 1 }}px;
+        --shadow-card: var(--shadow-preset-{{ global.properties.shadow_card if global.properties.shadow_card else 'none' }});
+        --shadow-button: var(--shadow-preset-{{ global.properties.shadow_button if global.properties.shadow_button else 'none' }});
+        --shadow-nav: var(--shadow-preset-{{ global.properties.shadow_nav if global.properties.shadow_nav else 'none' }});
+        --shadow-modal: var(--shadow-preset-{{ global.properties.shadow_modal if global.properties.shadow_modal else 'md' }});
+
+        --section-py: {{ global.properties.section_padding_y if global.properties.section_padding_y is not none else 72 }}px;
+        --section-gap: {{ global.properties.section_gap if global.properties.section_gap is not none else 0 }}px;
+        {% set containerWidth = global.properties.container_width if global.properties.container_width else 'default' %}
+        --container-max: {{ {'narrow': '1080px', 'default': '1200px', 'wide': '1360px', 'full': '100%'}[containerWidth] or '1200px' }};
+        {% set density = global.properties.content_density if global.properties.content_density else 'default' %}
+        --density: {{ {'compact': '0.8', 'default': '1', 'spacious': '1.2'}[density] or '1' }};
+        --card-pad: calc(1.25rem * var(--density));
+        --grid-gap: calc(1.25rem * var(--density));
+
+        --dur: {{ global.properties.transition_duration if global.properties.transition_duration is not none else 200 }}ms;
+        --announcement-duration: {{ global.properties.announcement_scroll_duration if global.properties.announcement_scroll_duration is not none else 25 }}s;
+
+        --product-card-image-aspect-ratio: {{ global.properties.product_card_image_aspect_ratio if global.properties.product_card_image_aspect_ratio else '16/9' }};
+        --product-page-image-aspect-ratio: {{ global.properties.product_page_image_aspect_ratio if global.properties.product_page_image_aspect_ratio else '16/9' }};
+        --group-card-image-aspect-ratio: {{ global.properties.group_card_image_aspect_ratio if global.properties.group_card_image_aspect_ratio else '16/9' }};
+        --blog-card-image-aspect-ratio: {{ global.properties.blog_card_image_aspect_ratio if global.properties.blog_card_image_aspect_ratio else '16/9' }};
+        --product-image-fit: {{ global.properties.product_image_fit if global.properties.product_image_fit else 'cover' }};
+        --group-image-fit: {{ global.properties.group_image_fit if global.properties.group_image_fit else 'cover' }};
+      }
+
+      [data-scheme="light"] {
+        color-scheme: light;
+        --cl-background: {{ (global.properties.light_background_color if global.properties.light_background_color else '#F7F8FA') | hex_to_rgb }};
+        --cl-surface: {{ (global.properties.light_surface_color if global.properties.light_surface_color else '#FFFFFF') | hex_to_rgb }};
+        --cl-surface-raised: {{ (global.properties.light_surface_raised_color if global.properties.light_surface_raised_color else '#FFFFFF') | hex_to_rgb }};
+        --cl-t-primary: {{ (global.properties.light_text_primary_color if global.properties.light_text_primary_color else '#16181D') | hex_to_rgb }};
+        --cl-t-muted: {{ (global.properties.light_text_muted_color if global.properties.light_text_muted_color else '#5B6472') | hex_to_rgb }};
+        --cl-border: rgba({{ (global.properties.light_border_color if global.properties.light_border_color else '#101319') | hex_to_rgb }}, {{ global.properties.light_border_opacity if global.properties.light_border_opacity else '0.1' }});
+      }
+
+      [data-scheme="dark"] {
+        color-scheme: dark;
+        --cl-background: {{ (global.properties.dark_background_color if global.properties.dark_background_color else '#0C0E12') | hex_to_rgb }};
+        --cl-surface: {{ (global.properties.dark_surface_color if global.properties.dark_surface_color else '#14171D') | hex_to_rgb }};
+        --cl-surface-raised: {{ (global.properties.dark_surface_raised_color if global.properties.dark_surface_raised_color else '#1B1F27') | hex_to_rgb }};
+        --cl-t-primary: {{ (global.properties.dark_text_primary_color if global.properties.dark_text_primary_color else '#F3F4F6') | hex_to_rgb }};
+        --cl-t-muted: {{ (global.properties.dark_text_muted_color if global.properties.dark_text_muted_color else '#9AA3B0') | hex_to_rgb }};
+        --cl-border: rgba({{ (global.properties.dark_border_color if global.properties.dark_border_color else '#FFFFFF') | hex_to_rgb }}, {{ global.properties.dark_border_opacity if global.properties.dark_border_opacity else '0.09' }});
+      }
+
+      html {
+        font-size: {{ global.properties.base_font_size if global.properties.base_font_size is not none else 16 }}px;
+      }
+
+      body {
+        font-family: var(--ff-body);
+        font-weight: var(--fw-body);
+      }
+
+      h1, h2, h3, h4, h5, h6 {
+        font-family: var(--ff-heading);
+        font-weight: var(--fw-heading);
+      }
+    </style>
+
+    {% if global.properties.enable_scroll_reveal and not isBuilder %}
+      <script src="{{ 'scrollreveal@1.3.0.min.js' | staticAsset }}" type="module"></script>
+      <script type="module">
+        const dSR = window.DataroseScrollReveal({
+          origin: 'bottom',
+          distance: '0px',
+          duration: 600,
+          delay: 0,
+          rotate: { x: 0, y: 0, z: 0 },
+          opacity: 0,
+          scale: 1,
+          easing: 'cubic-bezier(0.5, 0, 0, 1)',
+          container: window.document.documentElement,
+          mobile: true,
+          reset: false,
+          useDelay: 'always',
+          viewFactor: 0.0,
+          viewOffset: { top: 0, right: 0, bottom: 0, left: 0 },
+          beforeReveal: function (domEl) {},
+          beforeReset: function (domEl) {},
+          afterReveal: function (domEl) {},
+          afterReset: function (domEl) {}
+        });
+
+        if (dSR.isSupported()) {
+          const scrollRevealElements = document.querySelectorAll('[data-dsr]');
+
+          if (scrollRevealElements.length) {
+            scrollRevealElements.forEach((element) => {
+              dSR.reveal(element);
+            });
+          }
+        }
+      </script>
+    {% endif %}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+    {# media="print" + onload keeps these two off the render-blocking path. #}
+    {% set _fontsHref %}https://fonts.googleapis.com/css2?family={{ fontHeading | replace(" ", "+") }}:wght@100;200;300;400;500;600;700;800;900{% if fontBody != fontHeading %}&family={{ fontBody | replace(" ", "+") }}:wght@100;200;300;400;500;600;700;800;900{% endif %}&display=swap{% endset %}
+    {% set _faHref = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css' %}
+    <link href="{{ _fontsHref }}" rel="stylesheet" id="theme-font" media="print" onload="this.media='all'">
+    <link href="{{ _faHref }}" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+      <link href="{{ _fontsHref }}" rel="stylesheet">
+      <link href="{{ _faHref }}" rel="stylesheet">
+    </noscript>
+    <style>:root { --fa-width: auto; }</style>
+
+    <link href="{{ 'splide@4.1.4.min.css' | staticAsset }}" rel="stylesheet" />
+    <link href="{{ 'lite-yt-embed@0.3.4.min.css' | staticAsset }}" rel="stylesheet" />
+  </head>
+  <body class="sa-tpl-{{ templateName }} bg-background text-t-primary dSR relative{{ (' sa-no-product-images' if global.properties.show_product_images == false else '') ~ (' sa-no-category-images' if global.properties.show_category_images == false else '') }}">
+    {% if shop.background_image_url %}
+      <div class="fixed inset-0 z-[-1] bg-center bg-cover pointer-events-none" style="background-image: url({{ shop.background_image_url }});"></div>
+    {% endif %}
+
+    {% set _bgPattern = global.properties.background_pattern if global.properties.background_pattern else 'none' %}
+    {% set _bgGlow = global.properties.background_glow if global.properties.background_glow else 'none' %}
+    {% if _bgPattern != 'none' or _bgGlow != 'none' %}
+      {% set _bgAttach = global.properties.background_attachment if global.properties.background_attachment else 'scroll' %}
+      <div class="page-fx {{ 'page-fx-scroll' if _bgAttach == 'scroll' }}" aria-hidden="true">
+        {% if _bgGlow != 'none' %}
+          <div class="pfx-glows pfx-glows-{{ _bgGlow }} pfx-gs-{{ global.properties.background_glow_strength or 'soft' }}"></div>
+        {% endif %}
+        {% if _bgPattern != 'none' %}
+          {% set _bgFade = global.properties.background_pattern_fade if global.properties.background_pattern_fade else 'top' %}
+          <div class="pfx-pattern pfx-pattern-{{ _bgPattern }} {{ 'pfx-fade-' ~ _bgFade if _bgFade != 'uniform' }}"></div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="flex flex-col justify-between min-h-screen relative z-[1]" id="app" x-data="app">
+      {% if global.properties.snow %}
+        <canvas class="sa-snow fixed inset-0 w-full h-full z-[35] pointer-events-none text-t-muted dark:text-white" data-amount="{{ global.properties.snow_amount or 'light' }}" aria-hidden="true"></canvas>
+      {% endif %}
+      <div>
+        {% if templateName != 'maintenance' %}
+          <header class="sa-header {{ 'sticky top-0' if global.components.navbar.sticky != false else 'relative' }} z-[5]">
+            {% render_component "announcement" %}
+            {% render_component "navbar" %}
+          </header>
+        {% endif %}
+
+        {% if templateName != 'maintenance' %}
+          {% render_snippet "breadcrumbs.njk" %}
+        {% endif %}
+
+        {{ templateContent | safe }}
+      </div>
+
+      {% if templateName != 'maintenance' %}
+        {% render_component "footer" %}
+        {% render_component "coupon" %}
+        {% render_component "social-proof" %}
+        {% render_snippet "customer-login-modal.njk" %}
+        {% render_snippet "cart-panel.njk" %}
+        {% render_snippet "search-modal.njk" %}
+        {% render_snippet "locale-picker.njk", lp_mode='modal' %}
+        {% render_snippet "toasts.njk" %}
+      {% endif %}
+    </div>
+
+    <script>
+      window.shopId = {{ shop.id | json }};
+      window.apiBaseUrl = {{ '' | apiInternalUrl | json }}.replace(/\/$/, '');
+      window.currencyRatesUsd = {{ currency_rates_usd | json }};
+      window.currencySymbols = {{ currency_symbols | json }};
+      window.defaultCurrency = {{ currency | json }};
+      window.shopCustomer = {{ shop_customer | omit('metadata') | json }};
+      window.affiliateAttributionWindowDays = {{ shop.settings.affiliate.attribution_window_days | json }};
+      window.themeConfig = {
+        cartMode: {{ (global.properties.cart_mode if global.properties.cart_mode else 'drawer-right') | json }},
+        addToCartBehavior: {{ (global.properties.add_to_cart_behavior if global.properties.add_to_cart_behavior else 'open-cart') | json }},
+        schemeDefault: {{ schemeDefault | json }}
+      };
+    </script>
+
+    {% if isBuilder %}
+      {% render_snippet "script-builder.njk" %}
+    {% endif %}
+
+    {% if altcha_enabled %}
+      <script src="{{ 'altcha@2.3.0.min.js' | staticAsset }}" type="module"></script>
+      <script>
+        window.solveAltcha = () => new Promise((resolve, reject) => {
+          const widget = document.createElement('altcha-widget');
+          const timeout = setTimeout(() => {
+            widget.remove();
+            reject(new Error('Captcha timed out'));
+          }, 15000);
+
+          widget.setAttribute('challengeurl', {{ ('/v1/altcha' | apiInternalUrl) | json }});
+          widget.setAttribute('auto', 'onload');
+          widget.style.display = 'none';
+          widget.addEventListener('statechange', (event) => {
+            const { state, payload } = event.detail;
+
+            if (state === 'verified' || state === 'error') {
+              clearTimeout(timeout);
+              widget.remove();
+              state === 'verified' ? resolve(payload) : reject(new Error('Captcha failed'));
+            }
+          });
+
+          document.body.appendChild(widget);
+        });
+      </script>
+    {% elif shop.recaptcha_key %}
+      <script src="https://www.google.com/recaptcha/api.js?render={{ shop.recaptcha_key }}"></script>
+    {% endif %}
+
+    {% render_snippet "cookie-consent.njk" %}
+    <script src="{{ 'js.cookie@3.0.8.min.js' | staticAsset }}"></script>
+    {% render_snippet "lightbox.njk" %}
+    <script src="{{ 'splide@4.1.4.min.js' | staticAsset }}"></script>
+    <script src="{{ 'lite-yt-embed@0.3.4.min.js' | staticAsset }}"></script>
+    <script>window.saI18n = {{ 'js.' | translationsFor | json }};</script>
+    <script
+      src="{{ 'script.js' | assetUrl }}"
+      crossorigin="anonymous"
+    ></script>
+    <script src="{{ 'custom.js' | assetUrl }}"></script>
+    <script src="{{ 'masonry@1.0.16.min.js' | staticAsset }}"></script>
+    <script src="{{ 'alpinejs@3.15.12.min.js' | staticAsset }}"></script>
+
+    {% render_snippet "script-integrations.njk" %}
+  
+{% if isBuilder %}
+<!-- __SELLAUTH_LIVE_RELOAD__ -->
+<script>
+(function() {
+  let lastTs = 0;
+
+  async function check() {
+    try {
+      const res = await fetch('http://127.0.0.1:3456/__reload', {
+        cache: 'no-store'
+      });
+
+      const data = await res.json();
+
+      if (lastTs && data.ts !== lastTs) {
+        window.location.reload();
+      }
+
+      lastTs = data.ts;
+    } catch (e) {}
+
+    setTimeout(check, 1000);
+  }
+
+  check();
+})();
+</script>
+{% endif %}
+
+</body>
+</html>

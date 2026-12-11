@@ -1,0 +1,281 @@
+{% set nb = global.components.navbar %}
+{% set _variant = nb.variant if nb.variant else 'classic' %}
+{% set _cartMode = global.properties.cart_mode if global.properties.cart_mode else 'drawer-right' %}
+
+{% macro navLink(link, extraClass='') %}
+  {% set _routeMap = {'/': 'shop', '/products': 'products', '/cart': 'cart', '/feedback': 'feedback', '/status': 'status', '/faq': 'faq', '/blog': 'blog'} %}
+  {% set _active = _routeMap[link.link] == templateName or (templateName == 'legal-page' and legal_page and link.link == legal_page.path) %}
+  <a
+    href="{{ link.link | shopUrl }}"
+    {% if link.new_tab %}target="_blank" rel="noopener"{% endif %}
+    class="sa-navbar-link px-3 py-2 rounded-btn text-sm font-medium transition-colors duration-theme {{ 'text-t-primary bg-t-primary/5' if _active else 'text-t-muted hover:text-t-primary hover:bg-t-primary/5' }} {{ extraClass }}"
+  >
+    {{ link.text }}
+  </a>
+{% endmacro %}
+
+{% macro brand() %}
+  <a href="{{ '/' | shopUrl }}" class="sa-navbar-logo flex items-center gap-2.5 min-w-0 shrink-0">
+    {% if global.components.navbar.show_logo and shop.image_url %}
+      <img src="{{ shop.image_url }}" alt="{{ shop.name }}" class="h-8 w-auto rounded" />
+    {% endif %}
+    {% if global.components.navbar.show_shop_name %}
+      <span class="font-heading font-semibold text-t-primary truncate">{{ shop.name }}</span>
+    {% endif %}
+  </a>
+{% endmacro %}
+
+{% macro currencySelector(size='lg') %}
+  {% set _curFilterRaw = (global.components.navbar.currencies or '') | lower | replace(' ', '') %}
+  {% set _curCodes = _curFilterRaw.split(',') if _curFilterRaw else null %}
+  {% set _visibleCurrencies = [] %}
+  {% for code, rate in currency_rates_usd %}
+    {% if (not _curCodes) or (code in _curCodes) or (code.toUpperCase() == currency) %}
+      {% if _visibleCurrencies.push(code) %}{% endif %}
+    {% endif %}
+  {% endfor %}
+  {% if not global.components.navbar.hide_currency_selector and _visibleCurrencies | length > 1 %}
+    <div class="currency-selector relative" x-data="{ currencyOpen: false }" @click.outside="currencyOpen = false" @keydown.escape.window="currencyOpen = false">
+      <button
+        type="button"
+        @click="currencyOpen = !currencyOpen"
+        :aria-expanded="currencyOpen"
+        aria-haspopup="listbox"
+        aria-label="{{ 'header.change_currency' | t }}"
+        class="flex items-center font-medium text-t-primary rounded-btn border border-theme bg-t-primary/5 hover:bg-t-primary/10 transition-colors duration-theme {{ 'gap-1.5 h-9 px-3 text-sm' if size == 'lg' else 'gap-1.5 h-8 px-2.5 text-sm' }}"
+      >
+        <span x-text="(window.currencySymbols || {})[appCurrency.currency] || appCurrency.currency.toUpperCase()">{{ currency_symbols[currency.toLowerCase()] or currency }}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 text-t-muted transition-transform duration-theme" :class="currencyOpen && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div
+        x-show="currencyOpen"
+        x-cloak
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0 {{ '-translate-y-1' if size == 'lg' else 'translate-y-1' }}"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-100"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        role="listbox"
+        aria-label="{{ 'common.currency' | t }}"
+        class="absolute right-0 {{ 'top-full mt-2' if size == 'lg' else 'bottom-full mb-2' }} z-40 w-48 max-h-72 overflow-y-auto hide-scrollbar rounded-card border border-theme bg-surface-raised shadow-modal p-1"
+      >
+        {% for code in _visibleCurrencies %}
+          <button
+            type="button"
+            role="option"
+            :aria-selected="appCurrency.currency == '{{ code }}'"
+            @click="appCurrency.set('{{ code }}'); currencyOpen = false"
+            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-input text-sm text-left transition-colors duration-theme"
+            :class="appCurrency.currency == '{{ code }}' ? 'bg-accent-500/10 text-accent-500 font-medium' : 'text-t-primary hover:bg-t-primary/5'"
+          >
+            <span class="inline-flex items-center justify-center min-w-9 px-1.5 py-px rounded bg-t-primary/5 text-xs text-t-muted shrink-0">{{ currency_symbols[code] }}</span>
+            <span class="uppercase truncate">{{ code }}</span>
+            {% if code.toUpperCase() == currency %}
+              <span class="ml-auto text-xs font-normal text-t-muted shrink-0">{{ 'common.default' | t }}</span>
+            {% else %}
+              <svg x-show="appCurrency.currency == '{{ code }}'" x-cloak xmlns="http://www.w3.org/2000/svg" class="ml-auto size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            {% endif %}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro languageSelector(size='lg') %}
+  {% if not global.components.navbar.hide_language_selector %}
+    {% render_snippet "language-selector.njk", ls_size=size, ls_drop=('down' if size == 'lg' else 'up') %}
+  {% endif %}
+{% endmacro %}
+
+{% macro cartButton() %}
+  {% if not global.components.navbar.hide_cart %}
+    {% if (global.properties.cart_mode if global.properties.cart_mode else 'drawer-right') == 'page' %}
+      <a href="{{ '/cart' | shopUrl }}" class="sa-navbar-cart relative p-2 rounded-btn text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme" aria-label="{{ 'cart.title' | t }}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span x-cloak x-show="appCart.countWithQuantities > 0" x-text="appCart.countWithQuantities > 9 ? '9+' : appCart.countWithQuantities" class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-0.5 rounded-badge bg-accent-500 text-on-accent text-[10px] leading-4 text-center font-semibold"></span>
+      </a>
+    {% else %}
+      <button type="button" @click="appCartUi.open()" class="sa-navbar-cart relative p-2 rounded-btn text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme" aria-label="{{ 'cart.open' | t }}">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span x-cloak x-show="appCart.countWithQuantities > 0" x-text="appCart.countWithQuantities > 9 ? '9+' : appCart.countWithQuantities" class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-0.5 rounded-badge bg-accent-500 text-on-accent text-[10px] leading-4 text-center font-semibold"></span>
+      </button>
+    {% endif %}
+  {% endif %}
+{% endmacro %}
+
+{% macro accountButton() %}
+  {% if not global.components.navbar.hide_customer_dashboard %}
+    {% if shop_customer %}
+      <a href="{{ '/customer/dashboard' | shopUrl }}" class="hidden sm:inline-flex items-center px-4 py-2 rounded-btn text-sm font-medium border border-theme text-t-primary hover:bg-t-primary/5 transition-colors duration-theme">
+        {{ 'header.my_account' | t }}
+      </a>
+    {% else %}
+      <button type="button" @click="appCustomer.loginOrRedirect()" class="hidden sm:inline-flex items-center px-4 py-2 rounded-btn text-sm font-medium border border-theme text-t-primary hover:bg-t-primary/5 transition-colors duration-theme">
+        {{ 'login.submit' | t }}
+      </button>
+    {% endif %}
+  {% endif %}
+{% endmacro %}
+
+{% macro searchButton() %}
+  {# two-row places its own search trigger in the links row instead #}
+  {% if global.components.navbar.show_search and (global.components.navbar.variant if global.components.navbar.variant else 'classic') != 'two-row' %}
+    <button type="button" @click="window.dispatchEvent(new CustomEvent('search:open'))" class="p-2 rounded-btn text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme" aria-label="{{ 'products.search_short_placeholder' | t }}">
+      <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </button>
+  {% endif %}
+{% endmacro %}
+
+{% macro actions() %}
+  {{ searchButton() }}
+  {% if global.components.navbar.show_scheme_toggle %}
+    {% render_snippet "scheme-toggle.njk" %}
+  {% endif %}
+  {% if (global.components.navbar.locale_picker or 'combined') == 'separate' %}
+    <span class="hidden lg:inline-flex">{{ currencySelector('lg') }}</span>
+    <span class="hidden lg:inline-flex">{{ languageSelector('lg') }}</span>
+  {% else %}
+    <span class="hidden lg:inline-flex">{% render_snippet "locale-picker.njk", lp_mode='lg' %}</span>
+  {% endif %}
+  {{ accountButton() }}
+  {{ cartButton() }}
+{% endmacro %}
+
+{% macro hamburger() %}
+  <button @click="toggleMobileMenu" x-ref="mobileMenuBtn" class="lg:hidden p-2 rounded-btn text-t-primary hover:bg-t-primary/5 transition-colors duration-theme" aria-label="{{ 'header.menu' | t }}">
+    <svg x-show="!showMobileMenu" xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <svg x-cloak x-show="showMobileMenu" xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+{% endmacro %}
+
+<nav class="navbar component sa-navbar sa-navbar--{{ _variant }} relative" data-component-id="navbar" id="navbar" x-data="navbar">
+  {% if _variant == 'floating-pill' %}
+    <div class="px-4 pt-3">
+      <div class="mx-auto max-w-container rounded-full border border-theme bg-background/85 backdrop-blur shadow-nav">
+        <div class="flex items-center justify-between gap-4 h-14 px-5 relative">
+          {{ brand() }}
+          <div class="hidden lg:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+            {% for link in nb.links %}{{ navLink(link) }}{% endfor %}
+          </div>
+          <div class="flex items-center gap-1.5">
+            {{ actions() }}
+            {{ hamburger() }}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% elif _variant == 'centered-logo' %}
+    <div class="bg-background/85 backdrop-blur border-b border-theme shadow-nav">
+      <div class="wrap grid grid-cols-[1fr_auto_1fr] items-center gap-4 h-16">
+        <div class="hidden lg:flex items-center gap-1 justify-start">
+          {% for link in nb.links %}{{ navLink(link) }}{% endfor %}
+        </div>
+        <div class="lg:hidden justify-self-start">{{ hamburger() }}</div>
+        <div class="justify-self-center">{{ brand() }}</div>
+        <div class="flex items-center gap-1.5 justify-end">
+          {{ actions() }}
+        </div>
+      </div>
+    </div>
+  {% elif _variant == 'two-row' %}
+    <div class="bg-background/85 backdrop-blur border-b border-theme shadow-nav">
+      <div class="wrap flex items-center justify-between gap-4 h-16">
+        {{ brand() }}
+        <div class="flex items-center gap-1.5">
+          {{ actions() }}
+          {{ hamburger() }}
+        </div>
+      </div>
+      <div class="border-t border-theme hidden lg:block">
+        <div class="wrap flex items-center justify-between gap-4 h-12">
+          <div class="flex items-center gap-1 overflow-x-auto hide-scrollbar">
+            {% for link in nb.links %}{{ navLink(link) }}{% endfor %}
+          </div>
+          {% if nb.show_search %}
+            <button
+              type="button"
+              @click="window.dispatchEvent(new CustomEvent('search:open'))"
+              class="shrink-0 w-56 inline-flex items-center gap-2.5 px-3.5 py-2 text-sm text-left rounded-input border border-theme bg-transparent text-t-muted hover:text-t-primary hover:border-t-primary/25 transition-colors duration-theme"
+              aria-label="{{ 'products.search_placeholder' | t }}"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span class="flex-1 truncate">{{ 'products.search_placeholder' | t }}</span>
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="bg-background/85 backdrop-blur border-b border-theme shadow-nav">
+      <div class="wrap flex items-center gap-6 h-16">
+        {{ brand() }}
+        <div class="hidden lg:flex items-center gap-1 ml-auto">
+          {% for link in nb.links %}{{ navLink(link) }}{% endfor %}
+        </div>
+        <div class="flex items-center gap-1.5 ml-auto lg:ml-0">
+          {{ actions() }}
+          {{ hamburger() }}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div
+    x-cloak
+    x-ref="mobileMenu"
+    x-show="showMobileMenu"
+    x-transition:enter="transition ease-out duration-200"
+    x-transition:enter-start="opacity-0 -translate-y-1"
+    x-transition:enter-end="opacity-100 translate-y-0"
+    x-transition:leave="transition ease-in duration-150"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    class="absolute top-full left-4 right-4 z-20 mt-2 rounded-card border border-theme bg-surface-raised shadow-modal p-3 lg:hidden"
+  >
+    <div class="flex flex-col">
+      {% for link in nb.links %}
+        {{ navLink(link, 'block w-full') }}
+      {% endfor %}
+    </div>
+    <div class="flex items-center justify-between gap-3 border-t border-theme mt-3 pt-3">
+      {% if not nb.hide_customer_dashboard %}
+        {% if shop_customer %}
+          <a href="{{ '/customer/dashboard' | shopUrl }}" class="px-3 py-2 rounded-btn text-sm font-medium text-t-primary hover:bg-t-primary/5 transition-colors duration-theme">{{ 'header.my_account' | t }}</a>
+        {% else %}
+          <button type="button" @click="appCustomer.loginOrRedirect()" class="px-3 py-2 rounded-btn text-sm font-medium text-t-primary hover:bg-t-primary/5 transition-colors duration-theme text-left">{{ 'login.submit' | t }}</button>
+        {% endif %}
+      {% endif %}
+      {% if (nb.locale_picker or 'combined') == 'separate' %}
+        {{ currencySelector('xs') }}
+        {{ languageSelector('xs') }}
+      {% else %}
+        {% render_snippet "locale-picker.njk", lp_mode='xs' %}
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('navbar', () => ({
+      showMobileMenu: false,
+
+      toggleMobileMenu() {
+        this.showMobileMenu = !this.showMobileMenu;
+      },
+
+      init() {
+        document.addEventListener('click', (event) => {
+          if (!this.$refs.mobileMenuBtn) return;
+          if (!this.showMobileMenu) return;
+          if (this.$refs.mobileMenuBtn.contains(event.target)) return;
+          if (this.$refs.mobileMenu && this.$refs.mobileMenu.contains(event.target) && event.target.closest('select, .currency-selector, .language-selector')) return;
+
+          this.showMobileMenu = false;
+        });
+      },
+    }));
+  });
+</script>

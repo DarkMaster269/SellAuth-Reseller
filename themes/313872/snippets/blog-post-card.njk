@@ -1,0 +1,22 @@
+{# Blog post card. Args: post. #}
+{% set _bpHfx = global.properties.card_hover_effect if global.properties.card_hover_effect else 'lift' %}
+<a href="{{ ('/blog/' + post.path) | shopUrl }}" class="sa-blog-post-card group block rounded-card border border-theme bg-surface shadow-card overflow-hidden {{ ('hfx-' + _bpHfx) if _bpHfx != 'none' else '' }}">
+  <div class="border-b border-theme">
+    {% if post.image_url %}
+      <img src="{{ post.image_url }}" alt="{{ post.title }}" class="w-full aspect-blog-card-image object-cover" loading="lazy" />
+    {% else %}
+      <div class="flex justify-center items-center bg-accent-500/5 aspect-blog-card-image">
+        <span class="flex items-center justify-center size-14 rounded-input bg-accent-500/10 text-accent-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+        </span>
+      </div>
+    {% endif %}
+  </div>
+  <div class="p-4">
+    <p class="text-xs text-t-muted">{{ post.created_at | formatDate }}</p>
+    <h3 class="font-medium text-t-primary mt-1 line-clamp-2 group-hover:text-accent-500 transition-colors duration-theme">{{ post.title }}</h3>
+    {% if post.summary %}
+      <p class="text-sm text-t-muted mt-1.5 line-clamp-2">{{ post.summary }}</p>
+    {% endif %}
+  </div>
+</a>

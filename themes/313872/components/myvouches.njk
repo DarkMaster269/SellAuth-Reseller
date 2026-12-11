@@ -1,0 +1,15 @@
+<section id="{{ componentId }}" class="component sa-myvouches py-section" data-component-id="{{ componentId }}">
+  <div class="wrap">
+    {% render_snippet "section-header.njk",
+      header_headline=properties.headline,
+      header_title=properties.title,
+      header_subtitle=properties.subtitle,
+      header_align=properties.header_align,
+      header_highlight=properties.title_highlight
+    %}
+
+    <div data-dsr>
+      <iframe src="https://myvouch.es/api/{{ properties.username }}/vouches/embed" title="{{ 'feedback.myvouches' | t }}" loading="lazy" class="w-full rounded-card" style="height: 300px;" frameborder="0" scrolling="no"></iframe>
+    </div>
+  </div>
+</section>

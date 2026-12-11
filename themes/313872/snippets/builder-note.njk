@@ -1,0 +1,7 @@
+{#
+  Editor-only placeholder for content the live shop hides.
+  Args: bn_text
+#}
+{% if isBuilder %}
+  <div class="sa-builder-note rounded-card border border-dashed border-theme px-5 py-8 text-center text-sm text-t-muted">{{ bn_text }}</div>
+{% endif %}

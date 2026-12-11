@@ -1,0 +1,33 @@
+{% set _bpAmount = properties.amount if properties.amount else 4 %}
+{% set _bpItems = latest_blog_posts.slice(0, _bpAmount) if latest_blog_posts else [] %}
+
+{% if _bpItems | length %}
+  <section id="{{ componentId }}" class="component sa-blog-posts py-section" data-component-id="{{ componentId }}">
+    <div class="wrap">
+      {% render_snippet "section-header.njk",
+        header_headline=properties.headline,
+        header_title=properties.title,
+        header_subtitle=properties.subtitle,
+        header_align=properties.header_align,
+        header_highlight=properties.title_highlight
+      %}
+
+      <div class="sa-blog-posts-items grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-grid-gap">
+        {% for post in _bpItems %}
+          <div class="sa-blog-posts-item" data-dsr>
+            {% render_snippet "blog-post-card.njk", post=post %}
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if properties.show_view_all != false %}
+        <div class="flex justify-center mt-8" data-dsr>
+          <a href="{{ '/blog' | shopUrl }}" class="sa-blog-posts-link inline-flex items-center gap-2 text-sm text-accent-500 hover:underline underline-offset-2">
+            {{ 'blog.view_all' | t }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}

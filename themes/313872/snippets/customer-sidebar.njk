@@ -1,0 +1,850 @@
+{#
+  Customer area navigation. Desktop: sticky sidebar card with account block + kebab menu.
+  Mobile: horizontal pill nav + kebab menu. Active state derives from templateName.
+  Also renders the delete-account modal (menu is available on every customer page).
+#}
+{% set _custNav = [
+  { key: 'customer-dashboard', href: '/customer/dashboard', label: 'customer.dashboard' | t },
+  { key: 'customer-invoices', href: '/customer/invoices', label: 'customer.orders' | t },
+  { key: 'customer-subscriptions', href: '/customer/subscriptions', label: 'subscription.plural' | t },
+  { key: 'customer-tickets', href: '/customer/tickets', label: 'ticket.plural' | t },
+  { key: 'customer-balance', href: '/customer/balance', label: 'common.balance' | t },
+  { key: 'customer-reseller', href: '/customer/reseller', label: 'reseller.title' | t },
+  { key: 'customer-affiliate', href: '/customer/affiliate', label: 'affiliate.title' | t }
+] %}
+
+{# The merchant's own customer pages, in theme-settings order. #}
+{% for page in customer_nav_pages %}
+  {% if _custNav.push({ key: page.key, href: page.path, label: page.label }) %}{% endif %}
+{% endfor %}
+
+{% macro navIcon(key, extraClass='size-4 shrink-0') %}
+  {% if key == 'customer-dashboard' %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="{{ extraClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+  {% elif key == 'customer-invoices' %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="{{ extraClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></svg>
+  {% elif key == 'customer-subscriptions' %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="{{ extraClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+  {% elif key == 'customer-tickets' %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="{{ extraClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+  {% elif key == 'customer-balance' %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="{{ extraClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+  {% elif key == 'customer-reseller' %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="{{ extraClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>
+  {% elif key == 'customer-affiliate' %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="{{ extraClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+  {% else %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="{{ extraClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+  {% endif %}
+{% endmacro %}
+
+{% macro acctMenu(includeLogout=false, discrete=false) %}
+  <div class="relative shrink-0" x-data="{ menuOpen: false }" @click.outside="menuOpen = false" @keydown.escape.window="menuOpen = false">
+    <button
+      type="button"
+      @click="menuOpen = !menuOpen"
+      class="inline-flex items-center justify-center rounded-btn transition-colors duration-theme {{ 'size-7 text-t-muted/60 hover:text-t-primary hover:bg-t-primary/5' if discrete else 'size-8 border border-theme bg-surface text-t-muted hover:text-t-primary hover:bg-t-primary/5' }}"
+      aria-label="{{ 'header.account_options' | t }}"
+      :aria-expanded="menuOpen"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="size-4 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+    </button>
+    <div
+      x-show="menuOpen"
+      x-cloak
+      x-transition
+      class="absolute end-0 top-full mt-1 z-30 w-max min-w-52 max-w-60 rounded-card border border-theme bg-surface-raised shadow-modal p-1"
+    >
+      {% if includeLogout %}
+        <button type="button" @click="appCustomer.logout()" class="w-full flex items-start gap-2 rounded-btn px-2.5 py-2 text-sm font-medium text-start text-t-muted hover:text-t-primary hover:bg-t-primary/[0.04] transition-colors duration-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          {{ 'customer.logout' | t }}
+        </button>
+      {% endif %}
+      {% if shop_customer.has_multiple_sessions %}
+        <button type="button" @click="appCustomer.logoutOtherSessions()" class="w-full flex items-start gap-2 rounded-btn px-2.5 py-2 text-sm font-medium text-start text-t-muted hover:text-t-primary hover:bg-t-primary/[0.04] transition-colors duration-theme">
+          <template x-if="!appCustomer.loggingOutOtherSessions">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+          </template>
+          <template x-if="appCustomer.loggingOutOtherSessions">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 animate-spin mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          </template>
+          {{ 'customer.logout_other_devices' | t }}
+        </button>
+      {% endif %}
+      {% if shop.settings.feedback.enabled != false %}
+        <button type="button" @click="menuOpen = false; appSecurity.openProfileModal()" class="w-full flex items-start gap-2 rounded-btn px-2.5 py-2 text-sm font-medium text-start text-t-muted hover:text-t-primary hover:bg-t-primary/[0.04] transition-colors duration-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+          {{ 'customer.username' | t }}
+        </button>
+      {% endif %}
+      <button type="button" @click="menuOpen = false; appSecurity.openPasswordModal()" class="w-full flex items-start gap-2 rounded-btn px-2.5 py-2 text-sm font-medium text-start text-t-muted hover:text-t-primary hover:bg-t-primary/[0.04] transition-colors duration-theme">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+        {{ ('customer.change_password' if shop_customer.has_password else 'customer.set_password') | t }}
+      </button>
+      <button type="button" @click="menuOpen = false; appSecurity.openTfaModal()" class="w-full flex items-start gap-2 rounded-btn px-2.5 py-2 text-sm font-medium text-start text-t-muted hover:text-t-primary hover:bg-t-primary/[0.04] transition-colors duration-theme">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+        {{ ('customer.disable_2fa' if shop_customer.tfa_enabled else 'customer.enable_2fa') | t }}
+      </button>
+      {% if shop_customer.discord_linked or (shop.discord_login_enabled and not isBuilder) %}
+        <button type="button" @click="menuOpen = false; appSecurity.openDiscordModal()" class="w-full flex items-start gap-2 rounded-btn px-2.5 py-2 text-sm font-medium text-start text-t-muted hover:text-t-primary hover:bg-t-primary/[0.04] transition-colors duration-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.1.1 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.1 16.1 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02M8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12m6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12"/></svg>
+          {{ ('customer.disconnect_discord' if shop_customer.discord_linked else 'customer.connect_discord') | t }}
+        </button>
+      {% endif %}
+      {% if shop_customer.google_linked or (shop.google_login_enabled and not isBuilder) %}
+        <button type="button" @click="menuOpen = false; appSecurity.openGoogleModal()" class="w-full flex items-start gap-2 rounded-btn px-2.5 py-2 text-sm font-medium text-start text-t-muted hover:text-t-primary hover:bg-t-primary/[0.04] transition-colors duration-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+          {{ ('customer.disconnect_google' if shop_customer.google_linked else 'customer.connect_google') | t }}
+        </button>
+      {% endif %}
+      <button type="button" @click="menuOpen = false; appCustomer.openDeleteModal()" class="w-full flex items-start gap-2 rounded-btn px-2.5 py-2 text-sm font-medium text-start text-error hover:bg-error/10 transition-colors duration-theme">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+        {{ 'customer.delete_account' | t }}
+      </button>
+    </div>
+  </div>
+{% endmacro %}
+
+<div class="sa-customer-sidebar">
+  {# Desktop sidebar #}
+  <aside class="hidden lg:block lg:sticky lg:top-24">
+    <div class="rounded-card border border-theme bg-surface shadow-card p-3">
+      <div class="flex items-center gap-3 p-2">
+        <span class="size-9 shrink-0 rounded-full bg-accent-500/10 text-accent-500 flex items-center justify-center text-sm font-semibold uppercase">{{ shop_customer.email | first }}</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-t-primary break-words">{{ 'header.my_account' | t }}</p>
+          <p class="text-xs text-t-muted truncate">{{ shop_customer.email }}</p>
+        </div>
+        {{ acctMenu(false, true) }}
+      </div>
+
+      <div class="border-t border-theme my-2"></div>
+
+      <nav class="flex flex-col gap-0.5">
+        {% for item in _custNav %}
+          {% set _visible = (shop.subscriptions_enabled if item.key == 'customer-subscriptions' else (shop.settings.tickets.enabled if item.key == 'customer-tickets' else (shop.customer_balance_enabled if item.key == 'customer-balance' else (shop.settings.affiliate.enabled if item.key == 'customer-affiliate' else (shop.settings.reseller.enabled if item.key == 'customer-reseller' else true))))) %}
+          {% if _visible %}
+            {% set _active = templateName == item.key or (item.key == 'customer-tickets' and templateName == 'customer-ticket') %}
+            <a
+              href="{{ item.href | shopUrl }}"
+              class="sa-customer-sidebar-link flex items-center gap-2.5 rounded-btn px-2.5 py-2 text-sm font-medium transition-colors duration-theme {{ 'bg-accent-500/10 text-accent-500' if _active else 'text-t-muted hover:text-t-primary hover:bg-t-primary/[0.04]' }}"
+              {% if _active %}aria-current="page"{% endif %}
+            >
+              {{ navIcon(item.key) }}
+              <span class="min-w-0 break-words">{{ item.label }}</span>
+              {% if item.key == 'customer-balance' %}
+                <span class="ml-auto text-xs {{ 'text-accent-500/80' if _active else 'text-t-muted' }}" x-text="appCurrency.format({{ shop_customer.balance }}, 'USD')">{{ formatPrice(shop_customer.balance, 'USD') }}</span>
+              {% endif %}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+
+      <div class="border-t border-theme my-2"></div>
+
+      <button type="button" @click="appCustomer.logout()" class="w-full flex items-center gap-2.5 rounded-btn px-2.5 py-2 text-sm font-medium text-t-muted hover:text-error hover:bg-error/10 transition-colors duration-theme">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        <span>{{ 'customer.logout' | t }}</span>
+      </button>
+    </div>
+  </aside>
+
+  {# Mobile pill nav #}
+  <div class="lg:hidden flex items-center gap-2">
+    <nav class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto hide-scrollbar -mx-4 px-4">
+      {% for item in _custNav %}
+        {% set _visible = (shop.subscriptions_enabled if item.key == 'customer-subscriptions' else (shop.settings.tickets.enabled if item.key == 'customer-tickets' else (shop.customer_balance_enabled if item.key == 'customer-balance' else (shop.settings.affiliate.enabled if item.key == 'customer-affiliate' else (shop.settings.reseller.enabled if item.key == 'customer-reseller' else true))))) %}
+        {% if _visible %}
+          {% set _active = templateName == item.key or (item.key == 'customer-tickets' and templateName == 'customer-ticket') %}
+          <a
+            href="{{ item.href | shopUrl }}"
+            class="sa-customer-sidebar-link inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-badge border text-sm font-medium whitespace-nowrap transition-colors duration-theme {{ 'border-accent-500/40 bg-accent-500/10 text-accent-500' if _active else 'border-theme bg-surface text-t-muted' }}"
+            {% if _active %}aria-current="page"{% endif %}
+          >
+            {{ navIcon(item.key, 'size-3.5 shrink-0') }}
+            {{ item.label }}
+          </a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    {{ acctMenu(true) }}
+  </div>
+</div>
+
+{# Delete account modal — opened from the account menu on any customer page #}
+<div
+  x-show="appCustomer.deleteModalIsOpen"
+  x-cloak
+  class="fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="delete-modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 text-center">
+    <div
+      x-show="appCustomer.deleteModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      @click="appCustomer.closeDeleteModal()"
+      class="fixed inset-0 transition-opacity" style="background-color: var(--cl-overlay);"
+      aria-hidden="true"
+    ></div>
+    <div
+      x-show="appCustomer.deleteModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform border border-theme rounded-card bg-surface-raised shadow-modal text-t-primary"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="delete-modal-title" class="text-h4 font-heading">
+          {{ 'customer.delete_account' | t }}
+        </h3>
+        <button @click="appCustomer.closeDeleteModal()" class="text-t-muted focus:outline-none hover:text-t-primary transition-colors duration-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-sm text-t-muted mb-6">
+        {{ 'customer.delete_account_warning' | t }}
+      </p>
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
+        <button
+          type="button"
+          @click="appCustomer.closeDeleteModal()"
+          class="px-5 py-2.5 rounded-btn sm:flex-1 sm:min-w-fit flex justify-center items-center gap-2 text-sm font-medium bg-t-primary/5 border border-theme text-t-primary hover:bg-t-primary/10 transition-colors duration-theme"
+        >
+          {{ 'common.cancel' | t }}
+        </button>
+        <button
+          type="button"
+          @click="appCustomer.deleteAccount()"
+          class="px-5 py-2.5 rounded-btn sm:flex-1 sm:min-w-fit flex justify-center items-center gap-2 text-sm font-medium bg-error text-white hover:enabled:opacity-90 transition-opacity duration-theme disabled:opacity-50 disabled:pointer-events-none"
+          :disabled="appCustomer.deleteModalLoading"
+        >
+          <span>{{ 'customer.delete_account' | t }}</span>
+          <template x-if="appCustomer.deleteModalLoading">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          </template>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Password modal — opened from the account menu #}
+<div
+  x-show="appSecurity.passwordModalIsOpen"
+  x-cloak
+  class="sa-customer-password-modal fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="password-modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 text-center">
+    <div
+      x-show="appSecurity.passwordModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      @click="appSecurity.closePasswordModal()"
+      class="fixed inset-0 transition-opacity" style="background-color: var(--cl-overlay);"
+      aria-hidden="true"
+    ></div>
+    <div
+      x-show="appSecurity.passwordModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform border border-theme rounded-card bg-surface-raised shadow-modal text-t-primary"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="password-modal-title" class="text-h4 font-heading">
+          {{ ('customer.change_password' if shop_customer.has_password else 'customer.set_password') | t }}
+        </h3>
+        <button @click="appSecurity.closePasswordModal()" class="text-t-muted focus:outline-none hover:text-t-primary transition-colors duration-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-sm text-t-muted mb-4">
+        {% if shop_customer.has_password %}
+          {{ 'customer.password_set_hint' | t }}
+        {% else %}
+          {{ 'customer.password_unset_hint' | t }}
+        {% endif %}
+      </p>
+      <form class="flex flex-col gap-2" x-show="!appSecurity.passwordSuccess" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" @submit.prevent="appSecurity.savePassword()">
+        {% if shop_customer.has_password %}
+          <div class="flex flex-col gap-1" x-show="!appSecurity.codeMode">
+            <input type="password" autocomplete="current-password" placeholder="{{ 'customer.current_password' | t }}" x-model="appSecurity.currentPassword" class="input w-full">
+            <div class="flex justify-end">
+              <button type="button" class="text-xs text-accent-500 hover:text-accent-600 transition-colors duration-theme" @click="appSecurity.useEmailCode()">{{ 'customer.forgot_current_password' | t }}</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 p-3 rounded-input border border-theme bg-t-primary/[0.02]" x-show="appSecurity.codeMode" x-cloak>
+            <p class="text-sm text-t-muted" x-show="!appSecurity.codeSent">{{ 'customer.email_code_hint' | t }}</p>
+            <p class="text-sm text-t-muted" x-show="appSecurity.codeSent">{{ 'customer.email_code_sent' | t({ email: shop_customer.email }) }}</p>
+            <div class="flex gap-2">
+              <input type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="{{ 'customer.email_code_placeholder' | t }}" x-model="appSecurity.code" class="input min-w-0 flex-1">
+              <button type="button" class="shrink-0 inline-flex items-center justify-center px-3 text-sm font-medium rounded-btn border border-theme text-t-primary hover:enabled:bg-t-primary/5 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none" :disabled="appSecurity.codeLoading || appSecurity.codeCooldown > 0" @click="appSecurity.sendEmailCode()">
+                <span x-show="!appSecurity.codeSent">{{ 'customer.send_code' | t }}</span>
+                <span x-show="appSecurity.codeSent && appSecurity.codeCooldown <= 0">{{ 'login.resend_code' | t }}</span>
+                <span x-show="appSecurity.codeCooldown > 0" x-text="'{{ 'customer.resend_in' | t | jsEscape }}'.replace('{seconds}', appSecurity.codeCooldown)"></span>
+              </button>
+            </div>
+            <p class="text-sm text-error" x-show="appSecurity.codeError" x-text="appSecurity.codeError"></p>
+            <div>
+              <button type="button" class="text-xs text-t-muted underline hover:text-t-primary transition-colors duration-theme" @click="appSecurity.useCurrentPassword()">{{ 'customer.use_current_password' | t }}</button>
+            </div>
+          </div>
+        {% endif %}
+        <input type="password" autocomplete="new-password" placeholder="{{ 'customer.new_password_placeholder' | t }}" x-model="appSecurity.password" class="input w-full">
+        {% if shop_customer.tfa_enabled %}
+          <input type="text" maxlength="8" inputmode="numeric" autocomplete="one-time-code" placeholder="{{ 'login.authenticator_code' | t }}" x-model="appSecurity.tfaCodeForPassword" class="input w-full">
+        {% endif %}
+        <div x-show="appSecurity.passwordError" x-cloak class="flex items-start gap-2 rounded-input border border-error/30 bg-error/5 px-3 py-2 text-sm text-error">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+          <span x-text="appSecurity.passwordError"></span>
+        </div>
+        <button
+          type="submit"
+          class="px-5 py-2.5 mt-2 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme shadow-btn disabled:opacity-50 disabled:pointer-events-none"
+          :disabled="appSecurity.passwordLoading"
+        >
+          <span>{{ ('customer.change_password' if shop_customer.has_password else 'customer.set_password') | t }}</span>
+          <template x-if="appSecurity.passwordLoading">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          </template>
+        </button>
+        {% if shop_customer.has_password %}
+          <div
+            x-show="!appSecurity.passwordRemoveConfirm"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+          >
+            <button
+              type="button"
+              class="block mx-auto mt-1 text-sm text-t-muted underline hover:text-error transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none"
+              @click="appSecurity.startRemovePassword()"
+              :disabled="appSecurity.passwordLoading"
+            >
+              {{ 'customer.remove_password' | t }}
+            </button>
+          </div>
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 mt-1 rounded-input border border-error/30 bg-error/5 px-3 py-2"
+            x-show="appSecurity.passwordRemoveConfirm"
+            x-cloak
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+          >
+            <p class="text-sm text-t-primary min-w-0">{{ "customer.remove_password_confirm" | t }}</p>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-btn border border-theme text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme"
+                @click="appSecurity.passwordRemoveConfirm = false"
+                :disabled="appSecurity.passwordLoading"
+              >
+                {{ 'common.cancel' | t }}
+              </button>
+              <button
+                type="button"
+                class="relative inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-btn bg-error text-white hover:enabled:opacity-90 transition-opacity duration-theme disabled:opacity-50 disabled:pointer-events-none"
+                @click="appSecurity.removePassword()"
+                :disabled="appSecurity.passwordLoading"
+              >
+                <span :class="appSecurity.passwordLoading ? 'opacity-0' : 'opacity-100'">{{ 'common.remove' | t }}</span>
+                <template x-if="appSecurity.passwordLoading">
+                  <span class="absolute inset-0 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                  </span>
+                </template>
+              </button>
+            </div>
+          </div>
+        {% endif %}
+      </form>
+
+      {# Saved state: inputs are hidden, only confirmation + Done remain #}
+      <div class="flex flex-col gap-2" x-show="appSecurity.passwordSuccess" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0">
+        <div class="flex items-start gap-2 rounded-input border border-success/30 bg-success/5 px-3 py-2 text-sm text-success">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+          <span x-text="appSecurity.passwordSuccess"></span>
+        </div>
+        <button
+          type="button"
+          class="px-5 py-2.5 mt-2 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme shadow-btn"
+          @click="appSecurity.closePasswordModal()"
+        >
+          {{ 'common.done' | t }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if shop.settings.feedback.enabled != false %}
+{# Username modal — opened from the account menu #}
+<div
+  x-show="appSecurity.profileModalIsOpen"
+  x-cloak
+  class="sa-customer-profile-modal fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="profile-modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 text-center">
+    <div
+      x-show="appSecurity.profileModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      @click="appSecurity.closeProfileModal()"
+      class="fixed inset-0 transition-opacity" style="background-color: var(--cl-overlay);"
+      aria-hidden="true"
+    ></div>
+    <div
+      x-show="appSecurity.profileModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform border border-theme rounded-card bg-surface-raised shadow-modal text-t-primary"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="profile-modal-title" class="text-h4 font-heading">
+          {{ 'customer.username' | t }}
+        </h3>
+        <button @click="appSecurity.closeProfileModal()" class="text-t-muted focus:outline-none hover:text-t-primary transition-colors duration-theme" aria-label="{{ 'common.close' | t }}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-sm text-t-muted mb-4">
+        {{ 'customer.username_hint' | t }}
+      </p>
+      <form class="flex flex-col gap-2" @submit.prevent="appSecurity.saveProfile('{{ 'customer.username_saved' | t | jsEscape }}')">
+        <input
+          type="text"
+          maxlength="20"
+          autocomplete="nickname"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="{{ 'customer.username_placeholder' | t }}"
+          aria-label="{{ 'customer.username' | t }}"
+          x-model="appSecurity.profileUsername"
+          :readonly="appSecurity.profileLocked"
+          :class="appSecurity.profileLocked && 'opacity-60'"
+          class="input w-full"
+        >
+        <p x-show="appSecurity.profileLocked" x-cloak class="text-xs text-t-muted">{{ 'customer.username_locked' | t }}</p>
+        <label class="flex items-start gap-2.5 mt-2 cursor-pointer select-none">
+          <input type="checkbox" x-model="appSecurity.profileAnonymous" class="peer sr-only">
+          <span class="size-4 shrink-0 mt-0.5 rounded-[5px] border border-theme bg-transparent flex items-center justify-center text-on-accent transition-colors duration-theme peer-checked:bg-accent-500 peer-checked:border-accent-500 peer-focus-visible:ring-2 peer-focus-visible:ring-accent-500/30 [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-3 transition-opacity duration-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+          <span class="flex flex-col">
+            <span class="text-sm font-medium text-t-primary">{{ 'customer.anonymous_feedback' | t }}</span>
+            <span class="text-xs text-t-muted">{{ 'customer.anonymous_feedback_hint' | t }}</span>
+          </span>
+        </label>
+        <div x-show="appSecurity.profileError" x-cloak class="flex items-start gap-2 rounded-input border border-error/30 bg-error/5 px-3 py-2 text-sm text-error">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+          <span x-text="appSecurity.profileError"></span>
+        </div>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 mt-2">
+          <button
+            type="button"
+            @click="appSecurity.closeProfileModal()"
+            class="px-5 py-2.5 rounded-btn flex justify-center items-center gap-2 text-sm font-medium bg-t-primary/5 border border-theme text-t-primary hover:bg-t-primary/10 transition-colors duration-theme"
+          >
+            {{ 'common.cancel' | t }}
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-btn flex justify-center items-center gap-2 text-sm font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme shadow-btn disabled:opacity-50 disabled:pointer-events-none"
+            :disabled="appSecurity.profileLoading"
+          >
+            <span>{{ 'common.save' | t }}</span>
+            <template x-if="appSecurity.profileLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            </template>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# Two-factor authentication modal — opened from the account menu #}
+<div
+  x-show="appSecurity.tfaModalIsOpen"
+  x-cloak
+  class="sa-customer-tfa-modal fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="tfa-modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 text-center">
+    <div
+      x-show="appSecurity.tfaModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      @click="appSecurity.closeTfaModal()"
+      class="fixed inset-0 transition-opacity" style="background-color: var(--cl-overlay);"
+      aria-hidden="true"
+    ></div>
+    <div
+      x-show="appSecurity.tfaModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform border border-theme rounded-card bg-surface-raised shadow-modal text-t-primary"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="tfa-modal-title" class="text-h4 font-heading">
+          {{ 'login.two_factor' | t }}
+        </h3>
+        <button @click="appSecurity.closeTfaModal()" class="text-t-muted focus:outline-none hover:text-t-primary transition-colors duration-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      {% if shop_customer.tfa_enabled %}
+        <p class="text-sm text-t-muted mb-4">{{ 'customer.tfa_enabled_hint' | t | safe }}</p>
+        <form class="flex flex-col gap-2" @submit.prevent="appSecurity.tfaDisable()">
+          <input type="text" maxlength="8" autocomplete="one-time-code" placeholder="{{ 'customer.recovery_code_placeholder' | t }}" x-model="appSecurity.tfaCode" class="input w-full">
+          <div x-show="appSecurity.tfaError" x-cloak class="flex items-start gap-2 rounded-input border border-error/30 bg-error/5 px-3 py-2 text-sm text-error">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            <span x-text="appSecurity.tfaError"></span>
+          </div>
+          <button
+            type="submit"
+            class="px-5 py-2.5 mt-2 rounded-btn w-full flex justify-center items-center gap-2 text-sm font-medium border border-error/50 text-error hover:enabled:bg-error/10 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none"
+            :disabled="appSecurity.tfaLoading"
+          >
+            <span>{{ 'customer.disable_2fa' | t }}</span>
+            <template x-if="appSecurity.tfaLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            </template>
+          </button>
+        </form>
+      {% else %}
+        <p class="text-sm text-t-muted mb-4">{{ 'customer.2fa_hint' | t }}</p>
+        <div class="flex flex-col gap-2">
+          <template x-if="appSecurity.tfaRecoveryCodes">
+            <div x-data="{ codesCopied: false }">
+              <div class="flex items-start gap-2 rounded-input border border-success/30 bg-success/5 px-3 py-2 text-sm text-success">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+                <span>{{ 'customer.tfa_codes_warning' | t }}</span>
+              </div>
+              <code class="block mt-2 p-3 text-sm text-center tracking-wide text-t-primary rounded-input border border-theme bg-t-primary/[0.02] whitespace-pre-wrap" x-text="appSecurity.tfaRecoveryCodes.join('\n')"></code>
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                <button
+                  type="button"
+                  @click="navigator.clipboard.writeText(appSecurity.tfaRecoveryCodes.join('\n')).then(() => { codesCopied = true; setTimeout(() => codesCopied = false, 2000) })"
+                  class="px-4 py-2 rounded-btn flex justify-center items-center gap-2 text-sm font-medium border border-theme text-t-primary hover:bg-t-primary/5 transition-colors duration-theme"
+                >
+                  <template x-if="!codesCopied">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  </template>
+                  <template x-if="codesCopied">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  </template>
+                  <span x-text="codesCopied ? '{{ 'common.copied_short' | t | jsEscape }}' : '{{ 'common.copy' | t | jsEscape }}'"></span>
+                </button>
+                <button
+                  type="button"
+                  @click="Object.assign(document.createElement('a'), { href: 'data:text/plain;charset=utf-8,' + encodeURIComponent(appSecurity.tfaRecoveryCodes.join('\n')), download: 'recovery-codes.txt' }).click()"
+                  class="px-4 py-2 rounded-btn flex justify-center items-center gap-2 text-sm font-medium border border-theme text-t-primary hover:bg-t-primary/5 transition-colors duration-theme"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  <span>{{ 'common.download' | t }}</span>
+                </button>
+              </div>
+            </div>
+          </template>
+          <template x-if="!appSecurity.tfaRecoveryCodes && !appSecurity.tfaSecret">
+            <button
+              type="button"
+              class="px-5 py-2.5 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme shadow-btn disabled:opacity-50 disabled:pointer-events-none"
+              @click="appSecurity.tfaGetSecret()"
+              :disabled="appSecurity.tfaLoading"
+            >
+              <span>{{ 'customer.enable_2fa' | t }}</span>
+              <template x-if="appSecurity.tfaLoading">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+              </template>
+            </button>
+          </template>
+          <template x-if="appSecurity.tfaSecret">
+            <form class="flex flex-col gap-2" @submit.prevent="appSecurity.tfaEnable()">
+              <img :src="appSecurity.tfaQrCode" alt="{{ 'customer.tfa_qr_alt' | t }}" class="size-40 mx-auto rounded-card bg-white p-2">
+              <p class="text-xs text-t-muted text-center">{{ 'customer.tfa_scan_hint' | t }}<br><code class="text-t-primary break-all" x-text="appSecurity.tfaSecret"></code></p>
+              <input type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="{{ 'customer.email_code_placeholder' | t }}" x-model="appSecurity.tfaCode" x-init="$nextTick(() => $el.focus())" class="input w-full text-center">
+              <button
+                type="submit"
+                class="px-5 py-2.5 mt-2 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme shadow-btn disabled:opacity-50 disabled:pointer-events-none"
+                :disabled="appSecurity.tfaLoading"
+              >
+                <span>{{ 'customer.confirm_enable' | t }}</span>
+                <template x-if="appSecurity.tfaLoading">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                </template>
+              </button>
+            </form>
+          </template>
+          <div x-show="appSecurity.tfaError" x-cloak class="flex items-start gap-2 rounded-input border border-error/30 bg-error/5 px-3 py-2 text-sm text-error">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            <span x-text="appSecurity.tfaError"></span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{# Discord modal, opened from the account menu #}
+{% if shop_customer.discord_linked or (shop.discord_login_enabled and not isBuilder) %}
+<div
+  x-show="appSecurity.discordModalIsOpen"
+  x-cloak
+  class="sa-customer-discord-modal fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="discord-modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 text-center">
+    <div
+      x-show="appSecurity.discordModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      @click="appSecurity.closeDiscordModal()"
+      class="fixed inset-0 transition-opacity" style="background-color: var(--cl-overlay);"
+      aria-hidden="true"
+    ></div>
+    <div
+      x-show="appSecurity.discordModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform border border-theme rounded-card bg-surface-raised shadow-modal text-t-primary"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="discord-modal-title" class="text-h4 font-heading">
+          {{ 'customer.discord' | t }}
+        </h3>
+        <button @click="appSecurity.closeDiscordModal()" class="text-t-muted focus:outline-none hover:text-t-primary transition-colors duration-theme" aria-label="{{ 'common.close' | t }}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-sm text-t-muted mb-4">
+        {% if shop_customer.discord_linked %}
+          {{ 'customer.discord_connected_hint' | t({ username: shop_customer.discord_username }) }}
+        {% else %}
+          {{ 'customer.discord_unconnected_hint' | t }}
+        {% endif %}
+      </p>
+      <form class="flex flex-col gap-2" x-show="!appSecurity.discordSuccess" @submit.prevent="{{ 'appSecurity.disconnectDiscord()' if shop_customer.discord_linked else 'appSecurity.connectDiscord()' }}">
+        {% if shop_customer.has_password %}
+          <div class="flex flex-col gap-1" x-show="!appSecurity.codeMode">
+            <input type="password" autocomplete="current-password" placeholder="{{ 'customer.current_password' | t }}" x-model="appSecurity.discordCurrentPassword" class="input w-full">
+            <div class="flex justify-end">
+              <button type="button" class="text-xs text-accent-500 hover:text-accent-600 transition-colors duration-theme" @click="appSecurity.useEmailCode()">{{ 'customer.forgot_current_password' | t }}</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 p-3 rounded-input border border-theme bg-t-primary/[0.02]" x-show="appSecurity.codeMode" x-cloak>
+            <p class="text-sm text-t-muted" x-show="!appSecurity.codeSent">{{ 'customer.email_code_hint' | t }}</p>
+            <p class="text-sm text-t-muted" x-show="appSecurity.codeSent">{{ 'customer.email_code_sent' | t({ email: shop_customer.email }) }}</p>
+            <div class="flex gap-2">
+              <input type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="{{ 'customer.email_code_placeholder' | t }}" x-model="appSecurity.code" class="input min-w-0 flex-1">
+              <button type="button" class="shrink-0 inline-flex items-center justify-center px-3 text-sm font-medium rounded-btn border border-theme text-t-primary hover:enabled:bg-t-primary/5 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none" :disabled="appSecurity.codeLoading || appSecurity.codeCooldown > 0" @click="appSecurity.sendEmailCode()">
+                <span x-show="!appSecurity.codeSent">{{ 'customer.send_code' | t }}</span>
+                <span x-show="appSecurity.codeSent && appSecurity.codeCooldown <= 0">{{ 'login.resend_code' | t }}</span>
+                <span x-show="appSecurity.codeCooldown > 0" x-text="'{{ 'customer.resend_in' | t | jsEscape }}'.replace('{seconds}', appSecurity.codeCooldown)"></span>
+              </button>
+            </div>
+            <p class="text-sm text-error" x-show="appSecurity.codeError" x-text="appSecurity.codeError"></p>
+            <div>
+              <button type="button" class="text-xs text-t-muted underline hover:text-t-primary transition-colors duration-theme" @click="appSecurity.useCurrentPassword()">{{ 'customer.use_current_password' | t }}</button>
+            </div>
+          </div>
+        {% endif %}
+        {% if shop_customer.tfa_enabled %}
+          <input type="text" maxlength="8" inputmode="numeric" autocomplete="one-time-code" placeholder="{{ 'login.authenticator_code' | t }}" x-model="appSecurity.discordTfaCode" class="input w-full">
+        {% endif %}
+        {% if shop_customer.discord_linked %}
+          <p class="text-sm text-t-muted">{{ 'customer.disconnect_discord_hint' | t }}</p>
+        {% endif %}
+        <div x-show="appSecurity.discordError" x-cloak class="flex items-start gap-2 rounded-input border border-error/30 bg-error/5 px-3 py-2 text-sm text-error">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+          <span x-show="appSecurity.discordError === 'blocked'">{{ 'login.discord_popup_blocked' | t }}</span>
+          <span x-show="appSecurity.discordError === 'failed'">{{ 'login.discord_failed' | t }}</span>
+          <span x-show="appSecurity.discordError && appSecurity.discordError !== 'blocked' && appSecurity.discordError !== 'failed'" x-text="appSecurity.discordError"></span>
+        </div>
+        <button
+          type="submit"
+          class="px-5 py-2.5 mt-2 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme shadow-btn disabled:opacity-50 disabled:pointer-events-none"
+          :disabled="appSecurity.discordLoading"
+        >
+          <span>{{ ('customer.disconnect_discord' if shop_customer.discord_linked else 'customer.connect_discord') | t }}</span>
+          <template x-if="appSecurity.discordLoading">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          </template>
+        </button>
+      </form>
+
+      {# Saved state: only the confirmation remains until the page reloads #}
+      <div class="flex flex-col gap-2" x-show="appSecurity.discordSuccess" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0">
+        <div class="flex items-start gap-2 rounded-input border border-success/30 bg-success/5 px-3 py-2 text-sm text-success">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+          <span x-text="appSecurity.discordSuccess"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# Google modal, opened from the account menu #}
+{% if shop_customer.google_linked or (shop.google_login_enabled and not isBuilder) %}
+<div
+  x-show="appSecurity.googleModalIsOpen"
+  x-cloak
+  class="sa-customer-google-modal fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="google-modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 text-center">
+    <div
+      x-show="appSecurity.googleModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      @click="appSecurity.closeGoogleModal()"
+      class="fixed inset-0 transition-opacity" style="background-color: var(--cl-overlay);"
+      aria-hidden="true"
+    ></div>
+    <div
+      x-show="appSecurity.googleModalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform border border-theme rounded-card bg-surface-raised shadow-modal text-t-primary"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="google-modal-title" class="text-h4 font-heading">
+          {{ 'customer.google' | t }}
+        </h3>
+        <button @click="appSecurity.closeGoogleModal()" class="text-t-muted focus:outline-none hover:text-t-primary transition-colors duration-theme" aria-label="{{ 'common.close' | t }}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-sm text-t-muted mb-4">
+        {% if shop_customer.google_linked %}
+          {{ 'customer.google_connected_hint' | t({ email: shop_customer.google_email }) }}
+        {% else %}
+          {{ 'customer.google_unconnected_hint' | t }}
+        {% endif %}
+      </p>
+      <form class="flex flex-col gap-2" x-show="!appSecurity.googleSuccess" @submit.prevent="{{ 'appSecurity.disconnectGoogle()' if shop_customer.google_linked else 'appSecurity.connectGoogle()' }}">
+        {% if shop_customer.has_password %}
+          <div class="flex flex-col gap-1" x-show="!appSecurity.codeMode">
+            <input type="password" autocomplete="current-password" placeholder="{{ 'customer.current_password' | t }}" x-model="appSecurity.googleCurrentPassword" class="input w-full">
+            <div class="flex justify-end">
+              <button type="button" class="text-xs text-accent-500 hover:text-accent-600 transition-colors duration-theme" @click="appSecurity.useEmailCode()">{{ 'customer.forgot_current_password' | t }}</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 p-3 rounded-input border border-theme bg-t-primary/[0.02]" x-show="appSecurity.codeMode" x-cloak>
+            <p class="text-sm text-t-muted" x-show="!appSecurity.codeSent">{{ 'customer.email_code_hint' | t }}</p>
+            <p class="text-sm text-t-muted" x-show="appSecurity.codeSent">{{ 'customer.email_code_sent' | t({ email: shop_customer.email }) }}</p>
+            <div class="flex gap-2">
+              <input type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="{{ 'customer.email_code_placeholder' | t }}" x-model="appSecurity.code" class="input min-w-0 flex-1">
+              <button type="button" class="shrink-0 inline-flex items-center justify-center px-3 text-sm font-medium rounded-btn border border-theme text-t-primary hover:enabled:bg-t-primary/5 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none" :disabled="appSecurity.codeLoading || appSecurity.codeCooldown > 0" @click="appSecurity.sendEmailCode()">
+                <span x-show="!appSecurity.codeSent">{{ 'customer.send_code' | t }}</span>
+                <span x-show="appSecurity.codeSent && appSecurity.codeCooldown <= 0">{{ 'login.resend_code' | t }}</span>
+                <span x-show="appSecurity.codeCooldown > 0" x-text="'{{ 'customer.resend_in' | t | jsEscape }}'.replace('{seconds}', appSecurity.codeCooldown)"></span>
+              </button>
+            </div>
+            <p class="text-sm text-error" x-show="appSecurity.codeError" x-text="appSecurity.codeError"></p>
+            <div>
+              <button type="button" class="text-xs text-t-muted underline hover:text-t-primary transition-colors duration-theme" @click="appSecurity.useCurrentPassword()">{{ 'customer.use_current_password' | t }}</button>
+            </div>
+          </div>
+        {% endif %}
+        {% if shop_customer.tfa_enabled %}
+          <input type="text" maxlength="8" inputmode="numeric" autocomplete="one-time-code" placeholder="{{ 'login.authenticator_code' | t }}" x-model="appSecurity.googleTfaCode" class="input w-full">
+        {% endif %}
+        {% if shop_customer.google_linked %}
+          <p class="text-sm text-t-muted">{{ 'customer.disconnect_google_hint' | t }}</p>
+        {% endif %}
+        <div x-show="appSecurity.googleError" x-cloak class="flex items-start gap-2 rounded-input border border-error/30 bg-error/5 px-3 py-2 text-sm text-error">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+          <span x-show="appSecurity.googleError === 'blocked'">{{ 'login.google_popup_blocked' | t }}</span>
+          <span x-show="appSecurity.googleError === 'failed'">{{ 'login.google_failed' | t }}</span>
+          <span x-show="appSecurity.googleError && appSecurity.googleError !== 'blocked' && appSecurity.googleError !== 'failed'" x-text="appSecurity.googleError"></span>
+        </div>
+        <button
+          type="submit"
+          class="px-5 py-2.5 mt-2 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme shadow-btn disabled:opacity-50 disabled:pointer-events-none"
+          :disabled="appSecurity.googleLoading"
+        >
+          <span>{{ ('customer.disconnect_google' if shop_customer.google_linked else 'customer.connect_google') | t }}</span>
+          <template x-if="appSecurity.googleLoading">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          </template>
+        </button>
+      </form>
+
+      {# Saved state: only the confirmation remains until the page reloads #}
+      <div class="flex flex-col gap-2" x-show="appSecurity.googleSuccess" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0">
+        <div class="flex items-start gap-2 rounded-input border border-success/30 bg-success/5 px-3 py-2 text-sm text-success">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+          <span x-text="appSecurity.googleSuccess"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}

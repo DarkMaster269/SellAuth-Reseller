@@ -1,0 +1,138 @@
+{%- set page_title = '' -%}
+{%- set description = shop.meta_description -%}
+{%- set image = shop.meta_image_url -%}
+{%- set twitterCard = shop.meta_twitter_card or 'summary' -%}
+{%- set ogType = 'website' -%}
+{%- set noindex = false -%}
+{%- set seo_settings = (shop.settings.seo if shop.settings else none) or {} -%}
+{%- set title_divider = ' ' ~ (seo_settings.title_separator or '-') ~ ' ' -%}
+{%- set append_shop_name = seo_settings.append_shop_name !== false -%}
+
+{%- if templateName == 'products' -%}
+  {%- if category -%}
+    {%- set page_title = category.meta_title -%}
+    {%- set description = category.meta_description or shop.meta_description -%}
+    {%- set image = category.meta_image_url or image -%}
+  {%- else -%}
+    {%- set page_title = 'meta.products_title' | t -%}
+    {%- set description = 'meta.products_description' | t -%}
+  {%- endif -%}
+{%- elif templateName == 'product' -%}
+  {%- set page_title = product.meta_title -%}
+  {%- set description = product.meta_description or shop.meta_description -%}
+  {%- set image = product.meta_image_url or image -%}
+  {%- set twitterCard = product.meta_twitter_card or twitterCard -%}
+  {%- set ogType = 'product' -%}
+{%- elif templateName == 'cart' -%}
+  {%- set page_title = 'meta.cart_title' | t -%}
+  {%- set noindex = true -%}
+{%- elif templateName == 'legal-page' -%}
+  {%- set page_title = legal_page.meta_title or (('legal.' ~ legal_page.type ~ '.title') | t) -%}
+  {%- set description = legal_page.meta_description or (('legal.' ~ legal_page.type ~ '.description') | t) -%}
+{%- elif templateName == 'feedback' -%}
+  {%- set page_title = 'meta.reviews_title' | t -%}
+  {%- set description = 'meta.reviews_description' | t({ count: feedbacks_paginator.total }) -%}
+{%- elif templateName == 'status' -%}
+  {%- set page_title = 'meta.status_title' | t -%}
+  {%- set description = 'meta.status_description' | t -%}
+{%- elif templateName == 'faq' -%}
+  {%- set page_title = 'meta.faq_title' | t -%}
+  {%- set description = 'meta.faq_description' | t -%}
+{%- elif templateName == 'contact' -%}
+  {%- set page_title = 'meta.contact_title' | t -%}
+  {%- set description = 'meta.contact_description' | t -%}
+{%- elif templateName == 'blog' -%}
+  {%- set page_title = 'meta.blog_title' | t -%}
+  {%- set description = 'meta.blog_description' | t -%}
+{%- elif templateName == 'blog-post' -%}
+  {%- set page_title = blogPost.meta_title -%}
+  {%- set description = blogPost.meta_description or shop.meta_description -%}
+  {%- set image = blogPost.image_url or image -%}
+  {%- set twitterCard = 'summary_large_image' -%}
+  {%- set ogType = 'article' -%}
+{%- elif templateName == 'customer-dashboard' -%}
+  {%- set page_title = 'meta.dashboard_title' | t -%}
+  {%- set noindex = true -%}
+{%- elif templateName == 'customer-invoices' -%}
+  {%- set page_title = 'meta.orders_title' | t -%}
+  {%- set noindex = true -%}
+{%- elif templateName == 'customer-tickets' -%}
+  {%- set page_title = 'meta.tickets_title' | t -%}
+  {%- set noindex = true -%}
+{%- elif templateName == 'customer-ticket' -%}
+  {%- set page_title = 'meta.ticket_title' | t({ subject: ticket.subject }) -%}
+  {%- set noindex = true -%}
+{%- elif templateName == 'customer-balance' -%}
+  {%- set page_title = 'meta.balance_title' | t -%}
+  {%- set noindex = true -%}
+{%- elif templateName == 'customer-affiliate' -%}
+  {%- set page_title = 'affiliate.title' | t -%}
+  {%- set noindex = true -%}
+{%- elif templateName == 'customer-subscriptions' -%}
+  {%- set page_title = 'meta.subscriptions_title' | t -%}
+  {%- set noindex = true -%}
+{%- elif templateName == 'customer-reseller' -%}
+  {%- set page_title = 'reseller.title' | t -%}
+  {%- set noindex = true -%}
+{%- elif templateName == 'not-found' -%}
+  {%- set page_title = 'not_found.heading' | t -%}
+  {%- set noindex = true -%}
+{%- elif 'custom-page' in templateName -%}
+  {%- set page_title = name -%}
+{%- endif -%}
+
+{%- if page_seo -%}
+  {%- if page_seo.title -%}{%- set page_title = page_seo.title -%}{%- endif -%}
+  {%- if page_seo.description -%}{%- set description = page_seo.description -%}{%- endif -%}
+  {%- if page_seo.image_url -%}{%- set image = page_seo.image_url -%}{%- endif -%}
+  {%- if page_seo.noindex -%}{%- set noindex = true -%}{%- endif -%}
+{%- endif -%}
+
+{%- set page_title = (page_title or '') | string | trim -%}
+{%- set shop_name = (shop.name or '') | string | trim -%}
+{%- if not page_title -%}
+  {%- set title = shop.meta_title -%}
+  {%- set social_title = shop.meta_title -%}
+{%- else -%}
+  {%- set social_title = page_title -%}
+  {%- if not append_shop_name or not shop_name or (shop_name | lower) in (page_title | lower) -%}
+    {%- set title = page_title -%}
+  {%- else -%}
+    {%- set title = page_title ~ title_divider ~ shop_name -%}
+  {%- endif -%}
+{%- endif -%}
+{%- set description = (description or '') | string | striptags | trim -%}
+{%- set metaDescription = description | truncate(160, false, '…') -%}
+{%- set socialDescription = description | truncate(300, false, '…') -%}
+
+<title>{{ title }}</title>
+{% if metaDescription %}<meta name="description" content="{{ metaDescription }}">{% endif %}
+{% if noindex %}<meta name="robots" content="noindex">{% endif %}
+{% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
+<meta property="og:site_name" content="{{ shop.name }}">
+<meta property="og:type" content="{{ ogType }}">
+{% if canonical_url %}<meta property="og:url" content="{{ canonical_url }}">{% endif %}
+<meta property="og:title" content="{{ social_title }}">
+{% if socialDescription %}<meta property="og:description" content="{{ socialDescription }}">{% endif %}
+{% if image %}<meta property="og:image" content="{{ image }}">{% endif %}
+<meta name="twitter:card" content="{{ twitterCard }}">
+<meta name="twitter:title" content="{{ social_title }}">
+{% if socialDescription %}<meta name="twitter:description" content="{{ socialDescription }}">{% endif %}
+{% if image %}<meta name="twitter:image" content="{{ image }}">{% endif %}
+{% if shop.favicon_url %}<link rel="icon" href="{{ shop.favicon_url }}">{% endif %}
+{# theme-color is emitted in layouts/master.njk. #}
+
+{% if languages and languages | length > 1 %}
+{%- for language in languages %}
+<link rel="alternate" hreflang="{{ language.code }}" href="{{ language.canonical_url or language.url }}">
+{%- if language.code == defaultLang %}
+<link rel="alternate" hreflang="x-default" href="{{ language.canonical_url or language.url }}">
+{%- endif %}
+{%- endfor %}
+{% endif %}
+
+{% if schemaOrg %}
+<script type="application/ld+json">
+{{ schemaOrg | safe }}
+</script>
+{% endif %}

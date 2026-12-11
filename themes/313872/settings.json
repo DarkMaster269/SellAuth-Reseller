@@ -1,0 +1,927 @@
+{
+    "templates": {
+        "shop": {
+            "layout": "master",
+            "components": {
+                "hero": {
+                    "type": "hero",
+                    "properties": {
+                        "variant": "centered",
+                        "headline": "Nitro · Boosts · Accounts · Subscriptions",
+                        "title": "Digital goods, delivered in minutes.",
+                        "subtitle": "Discord Nitro, server boosts, verified accounts and premium subscriptions. Pay with crypto and your order is processed automatically — most items arrive within 5-10 minutes.",
+                        "title_highlight": "inherit",
+                        "buttons": [
+                            {
+                                "text": "Browse products",
+                                "icon": null,
+                                "link": "/products",
+                                "new_tab": false,
+                                "color": "primary",
+                                "style": "solid"
+                            },
+                            {
+                                "text": "How it works",
+                                "icon": null,
+                                "link": "/faq",
+                                "new_tab": false,
+                                "color": "secondary",
+                                "style": "outline"
+                            }
+                        ],
+                        "show_searchbar": false,
+                        "height": "medium",
+                        "alignment": "center",
+                        "media_position": "right",
+                        "background_image": null,
+                        "side_image": null,
+                        "side_video_link": null,
+                        "ids": [],
+                        "background_style": "none",
+                        "eyebrow_style": "text",
+                        "headline_badge": null,
+                        "headline_link": null,
+                        "trust_items": [
+                            {
+                                "text": "Automated delivery"
+                            },
+                            {
+                                "text": "Crypto payments"
+                            },
+                            {
+                                "text": "Support via tickets"
+                            }
+                        ],
+                        "chips": []
+                    }
+                },
+                "products": {
+                    "type": "products",
+                    "properties": {
+                        "headline": null,
+                        "title": "Server Boosts",
+                        "subtitle": "1-month and 3-month boosts for any server. 14x reaches Level 3.",
+                        "header_align": "left",
+                        "title_highlight": "inherit",
+                        "layout": "grid",
+                        "columns": "3",
+                        "card_style": "padded-detail",
+                        "badge_position": "top-right",
+                        "show_searchbar": false,
+                        "carousel_arrows": true,
+                        "carousel_pagination": false,
+                        "carousel_autoplay": false,
+                        "carousel_loop": false,
+                        "ids": [
+                            1022970,
+                            1022969
+                        ],
+                        "bg_effect": "none",
+                        "show_status": false,
+                        "card_subtext": null,
+                        "price_format": "range"
+                    }
+                },
+                "features": {
+                    "type": "features",
+                    "properties": {
+                        "variant": "icon-grid",
+                        "headline": null,
+                        "title": "Why buy here",
+                        "text": null,
+                        "header_align": "center",
+                        "title_highlight": "inherit",
+                        "item_align": "left",
+                        "columns": "4",
+                        "items": [
+                            {
+                                "title": "Automated delivery",
+                                "description": "Most orders are delivered within 5-10 minutes of payment confirmation, around the clock.",
+                                "icon": "fas fa-bolt"
+                            },
+                            {
+                                "title": "Secure crypto checkout",
+                                "description": "Pay with Litecoin and other cryptocurrencies. No card details are stored by this shop.",
+                                "icon": "fas fa-lock"
+                            },
+                            {
+                                "title": "Live stock levels",
+                                "description": "Stock shown on each product syncs with availability. If it says in stock, it can be delivered.",
+                                "icon": "fas fa-box-open"
+                            },
+                            {
+                                "title": "Support via tickets",
+                                "description": "Something stuck? Open a support ticket with your invoice ID and we will check it right away.",
+                                "icon": "fas fa-headset"
+                            }
+                        ],
+                        "bg_effect": "none"
+                    }
+                },
+                "stats": {
+                    "type": "stats",
+                    "properties": {
+                        "variant": "row",
+                        "headline": null,
+                        "title": null,
+                        "subtitle": null,
+                        "header_align": "center",
+                        "title_highlight": "inherit",
+                        "stats": [
+                            {
+                                "title": "t:shared.stats.stats.0.title",
+                                "value": "{{ shop.products_sold }}"
+                            },
+                            {
+                                "title": "t:canvas.stats.stats.1.title",
+                                "value": "{{ shop.total_customers }}"
+                            },
+                            {
+                                "title": "t:shared.stats.stats.2.title",
+                                "value": "{{ shop.average_rating }}"
+                            }
+                        ],
+                        "bg_effect": "none"
+                    }
+                },
+                "feedbacks": {
+                    "type": "feedbacks",
+                    "properties": {
+                        "variant": "grid",
+                        "headline": null,
+                        "title": "t:shared.feedbacks.title",
+                        "subtitle": null,
+                        "header_align": "center",
+                        "amount": 8,
+                        "hide_automatic_feedbacks": false,
+                        "show_rating_summary": true,
+                        "card_style": "classic",
+                        "message_lines": "4",
+                        "show_images": true,
+                        "show_date": true,
+                        "show_products": true,
+                        "verified_badge": "verified",
+                        "bg_effect": "none",
+                        "title_highlight": "underline"
+                    }
+                },
+                "faq": {
+                    "type": "faq",
+                    "properties": {
+                        "variant": "accordion",
+                        "headline": null,
+                        "title": "Frequently asked questions",
+                        "subtitle": null,
+                        "header_align": "center",
+                        "title_highlight": "inherit",
+                        "items": [
+                            {
+                                "question": "How long does delivery take?",
+                                "answer": "Most orders are delivered within 5-10 minutes after your payment confirms. Server boosts typically apply within 1-2 minutes. If your order takes longer than 15 minutes, open a support ticket with your invoice ID."
+                            },
+                            {
+                                "question": "What payment methods do you accept?",
+                                "answer": "Cryptocurrency payments at checkout, including Litecoin. The exact amount and address are shown during checkout and the page updates automatically once your payment is detected."
+                            },
+                            {
+                                "question": "For server boosts, what invite link should I use?",
+                                "answer": "Create a permanent invite link for your server (Server Settings, then Invites, with an expiration of Never) and paste it into the invite field at checkout. Please disable anti-raid or captcha bots temporarily during the boost process so the boosts can be applied smoothly."
+                            },
+                            {
+                                "question": "What should I do right after receiving an account?",
+                                "answer": "Save your login details somewhere safe, then change the account password immediately after your first login. For Amazon Prime accounts, keep the original email attached to the account — changing the email voids the warranty."
+                            },
+                            {
+                                "question": "My item isn't working. What warranty do I have?",
+                                "answer": "Each product page lists its warranty rules. In general, replacements cover invalid details at the time of delivery. To claim, provide a screen recording from the point of purchase through to checking the login or redemption (no cuts) via a support ticket."
+                            },
+                            {
+                                "question": "Where do I get help?",
+                                "answer": "Open a support ticket from your account page with your invoice ID and a short description. Include screenshots or a screen recording if something looks wrong — that speeds up replacement decisions."
+                            }
+                        ],
+                        "bg_effect": "none",
+                        "support_card": true,
+                        "support_title": "Still need help?",
+                        "support_text": "Open a ticket with your invoice ID and we will get back to you.",
+                        "support_icon": "fas fa-headset",
+                        "support_cta_text": "Open a support ticket",
+                        "support_cta_link": "/customer/tickets"
+                    }
+                },
+                "steps": {
+                    "type": "steps",
+                    "properties": {
+                        "variant": "timeline",
+                        "headline": "How it works",
+                        "title": "From checkout to delivery in minutes",
+                        "subtitle": null,
+                        "header_align": "center",
+                        "title_highlight": "inherit",
+                        "show_numbers": true,
+                        "items": [
+                            {
+                                "icon": "fas fa-cart-shopping",
+                                "title": "Choose and pay",
+                                "description": "Pick your product and pay with Litecoin or another accepted cryptocurrency at checkout."
+                            },
+                            {
+                                "icon": "fas fa-bolt",
+                                "title": "Automatic processing",
+                                "description": "Your order enters our automated system as soon as the payment confirms. No manual queues, no tickets needed."
+                            },
+                            {
+                                "icon": "fas fa-envelope-open-text",
+                                "title": "Delivered to you",
+                                "description": "Most items arrive within 5-10 minutes on your order page and by email. Boosts include a tracking confirmation."
+                            }
+                        ],
+                        "bg_effect": "dots"
+                    }
+                },
+                "products-nitro": {
+                    "type": "products",
+                    "properties": {
+                        "headline": null,
+                        "title": "Discord Nitro",
+                        "subtitle": "Promo codes and tokens with automatic delivery.",
+                        "header_align": "left",
+                        "title_highlight": "inherit",
+                        "layout": "grid",
+                        "columns": "3",
+                        "card_style": "padded-detail",
+                        "badge_position": "top-right",
+                        "show_searchbar": false,
+                        "carousel_arrows": true,
+                        "carousel_pagination": false,
+                        "carousel_autoplay": false,
+                        "carousel_loop": false,
+                        "ids": [
+                            996063
+                        ],
+                        "bg_effect": "none",
+                        "show_status": false,
+                        "card_subtext": null,
+                        "price_format": "range"
+                    }
+                },
+                "products-accounts": {
+                    "type": "products",
+                    "properties": {
+                        "headline": null,
+                        "title": "Discord Accounts",
+                        "subtitle": "Full-access accounts with included email access.",
+                        "header_align": "left",
+                        "title_highlight": "inherit",
+                        "layout": "grid",
+                        "columns": "3",
+                        "card_style": "padded-detail",
+                        "badge_position": "top-right",
+                        "show_searchbar": false,
+                        "carousel_arrows": true,
+                        "carousel_pagination": false,
+                        "carousel_autoplay": false,
+                        "carousel_loop": false,
+                        "ids": [
+                            996327,
+                            1023035,
+                            1023033,
+                            1023034,
+                            1023036
+                        ],
+                        "bg_effect": "none",
+                        "show_status": false,
+                        "card_subtext": null,
+                        "price_format": "range"
+                    }
+                },
+                "products-streaming": {
+                    "type": "products",
+                    "properties": {
+                        "headline": null,
+                        "title": "Streaming & Subscriptions",
+                        "subtitle": "Premium accounts, ready to use.",
+                        "header_align": "left",
+                        "title_highlight": "inherit",
+                        "layout": "grid",
+                        "columns": "3",
+                        "card_style": "padded-detail",
+                        "badge_position": "top-right",
+                        "show_searchbar": false,
+                        "carousel_arrows": true,
+                        "carousel_pagination": false,
+                        "carousel_autoplay": false,
+                        "carousel_loop": false,
+                        "ids": [
+                            1022985,
+                            1022986
+                        ],
+                        "bg_effect": "none",
+                        "show_status": false,
+                        "card_subtext": null,
+                        "price_format": "range"
+                    }
+                }
+            },
+            "components_order": [
+                "hero",
+                "products",
+                "products-nitro",
+                "products-accounts",
+                "products-streaming",
+                "steps",
+                "features",
+                "stats",
+                "feedbacks",
+                "faq"
+            ]
+        },
+        "cart": {
+            "layout": "master",
+            "components": {
+                "page-cart": {
+                    "type": "page-cart",
+                    "properties": {
+                        "headline": null,
+                        "title": "t:cart.title",
+                        "subtitle": "t:shared.page-cart.subtitle",
+                        "header_align": "left"
+                    }
+                }
+            },
+            "components_order": [
+                "page-cart"
+            ]
+        },
+        "products": {
+            "layout": "master",
+            "components": {
+                "page-products": {
+                    "type": "page-products",
+                    "properties": {
+                        "headline": null,
+                        "default_title": "t:shared.page-products.default_title",
+                        "category_title": "{{ category.name }}",
+                        "default_subtitle": "t:shared.page-products.default_subtitle",
+                        "category_subtitle": "{{ category.description }}",
+                        "header_align": "left",
+                        "layout": "grid",
+                        "columns": "3",
+                        "card_style": "flat-divider",
+                        "badge_position": "top-right",
+                        "sidebar_position": "left",
+                        "hide_filters": false,
+                        "show_status": false,
+                        "card_subtext": null,
+                        "price_format": "range"
+                    }
+                }
+            },
+            "components_order": [
+                "page-products"
+            ]
+        },
+        "product": {
+            "layout": "master",
+            "components": {
+                "page-product": {
+                    "type": "page-product",
+                    "properties": {
+                        "layout": "classic-split",
+                        "title_position": "above",
+                        "gallery_style": "bottom",
+                        "variant_selector": "cards-v",
+                        "show_variant_images": false,
+                        "content_style": "tabs",
+                        "show_feedbacks": true,
+                        "feedbacks_amount": 4,
+                        "feedbacks_placement": "tab",
+                        "show_upsells": true,
+                        "show_live_stats": true,
+                        "hide_add_to_cart": false,
+                        "hide_buy_now": false,
+                        "trust_items": []
+                    }
+                }
+            },
+            "components_order": [
+                "page-product"
+            ]
+        },
+        "feedback": {
+            "layout": "master",
+            "components": {
+                "page-feedback": {
+                    "type": "page-feedback",
+                    "properties": {
+                        "headline": "t:shared.page-feedback.headline",
+                        "title": "t:shared.page-feedback.title",
+                        "subtitle": "t:shared.page-feedback.subtitle",
+                        "header_align": "center",
+                        "hide_sorting": false,
+                        "hide_automatic_feedbacks": false,
+                        "card_style": "classic",
+                        "message_lines": "4",
+                        "show_images": true,
+                        "show_date": true,
+                        "show_products": true,
+                        "verified_badge": "verified"
+                    }
+                }
+            },
+            "components_order": [
+                "page-feedback"
+            ]
+        },
+        "status": {
+            "layout": "master",
+            "components": {
+                "page-status": {
+                    "type": "page-status",
+                    "properties": {
+                        "headline": null,
+                        "title": "t:shared.page-status.title",
+                        "subtitle": "t:shared.page-status.subtitle",
+                        "header_align": "center"
+                    }
+                }
+            },
+            "components_order": [
+                "page-status"
+            ]
+        },
+        "faq": {
+            "layout": "master",
+            "components": {
+                "page-faq": {
+                    "type": "page-faq",
+                    "properties": {
+                        "headline": null,
+                        "title": "t:shared.page-faq.title",
+                        "subtitle": null,
+                        "header_align": "center",
+                        "variant": "accordion",
+                        "items": [
+                            {
+                                "question": "How long does delivery take?",
+                                "answer": "Most orders are delivered within 5-10 minutes after your payment confirms. Server boosts typically apply within 1-2 minutes. If your order takes longer than 15 minutes, open a support ticket with your invoice ID."
+                            },
+                            {
+                                "question": "What payment methods do you accept?",
+                                "answer": "Cryptocurrency payments at checkout, including Litecoin. The exact amount and address are shown during checkout and the page updates automatically once your payment is detected."
+                            },
+                            {
+                                "question": "For server boosts, what invite link should I use?",
+                                "answer": "Create a permanent invite link for your server (Server Settings, then Invites, with an expiration of Never) and paste it into the invite field at checkout. Please disable anti-raid or captcha bots temporarily during the boost process so the boosts can be applied smoothly."
+                            },
+                            {
+                                "question": "What should I do right after receiving an account?",
+                                "answer": "Save your login details somewhere safe, then change the account password immediately after your first login. For Amazon Prime accounts, keep the original email attached to the account — changing the email voids the warranty."
+                            },
+                            {
+                                "question": "My item isn't working. What warranty do I have?",
+                                "answer": "Each product page lists its warranty rules. In general, replacements cover invalid details at the time of delivery. To claim, provide a screen recording from the point of purchase through to checking the login or redemption (no cuts) via a support ticket."
+                            },
+                            {
+                                "question": "Where do I get help?",
+                                "answer": "Open a support ticket from your account page with your invoice ID and a short description. Include screenshots or a screen recording if something looks wrong — that speeds up replacement decisions."
+                            }
+                        ],
+                        "support_card": true,
+                        "support_title": "t:canvas.faq.support_title",
+                        "support_text": "t:canvas.faq.support_text",
+                        "support_icon": "fas fa-headset",
+                        "support_cta_text": "t:canvas.faq.support_cta_text",
+                        "support_cta_link": "/customer/tickets",
+                        "bg_effect": "none"
+                    }
+                }
+            },
+            "components_order": [
+                "page-faq"
+            ]
+        },
+        "contact": {
+            "layout": "master",
+            "components": {},
+            "components_order": []
+        },
+        "legal-page": {
+            "layout": "master",
+            "components": {
+                "page-legal": {
+                    "type": "page-legal",
+                    "properties": {
+                        "headline": "t:shared.legal-page.headline",
+                        "subtitle": null,
+                        "header_align": "center",
+                        "card_background": true,
+                        "show_toc": true
+                    }
+                }
+            },
+            "components_order": [
+                "page-legal"
+            ]
+        },
+        "blog": {
+            "layout": "master",
+            "components": {
+                "page-blog": {
+                    "type": "page-blog",
+                    "properties": {
+                        "headline": null,
+                        "title": "t:shared.page-blog.title",
+                        "subtitle": null,
+                        "header_align": "center",
+                        "enlarge_newest_post": true
+                    }
+                }
+            },
+            "components_order": [
+                "page-blog"
+            ]
+        },
+        "blog-post": {
+            "layout": "master",
+            "components": {
+                "page-blog-post": {
+                    "type": "page-blog-post",
+                    "properties": []
+                }
+            },
+            "components_order": [
+                "page-blog-post"
+            ]
+        },
+        "customer-dashboard": {
+            "layout": "master",
+            "components": {
+                "page-customer-dashboard": {
+                    "type": "page-customer-dashboard",
+                    "properties": {
+                        "title": "t:shared.page-customer-dashboard.title",
+                        "subtitle": "t:shared.page-customer-dashboard.subtitle",
+                        "cta_text": "t:products.browse",
+                        "cta_link": "/products",
+                        "show_stats": true,
+                        "show_latest_order": true
+                    }
+                }
+            },
+            "components_order": [
+                "page-customer-dashboard"
+            ]
+        },
+        "customer-invoices": {
+            "layout": "master",
+            "components": {
+                "page-customer-invoices": {
+                    "type": "page-customer-invoices",
+                    "properties": {
+                        "title": "t:customer.orders",
+                        "subtitle": "t:shared.page-customer-invoices.subtitle",
+                        "empty_text": "t:customer.no_orders"
+                    }
+                }
+            },
+            "components_order": [
+                "page-customer-invoices"
+            ]
+        },
+        "customer-subscriptions": {
+            "layout": "master",
+            "components": {
+                "page-customer-subscriptions": {
+                    "type": "page-customer-subscriptions",
+                    "properties": {
+                        "title": "t:subscription.plural",
+                        "subtitle": "t:shared.page-customer-subscriptions.subtitle",
+                        "empty_text": "t:subscription.none"
+                    }
+                }
+            },
+            "components_order": [
+                "page-customer-subscriptions"
+            ]
+        },
+        "customer-tickets": {
+            "layout": "master",
+            "components": {
+                "page-customer-tickets": {
+                    "type": "page-customer-tickets",
+                    "properties": {
+                        "title": "t:shared.page-customer-tickets.title",
+                        "subtitle": "t:shared.page-customer-tickets.subtitle",
+                        "show_info": true,
+                        "empty_text": "t:ticket.none"
+                    }
+                }
+            },
+            "components_order": [
+                "page-customer-tickets"
+            ]
+        },
+        "customer-ticket": {
+            "layout": "master",
+            "components": {
+                "page-customer-ticket": {
+                    "type": "page-customer-ticket",
+                    "properties": []
+                }
+            },
+            "components_order": [
+                "page-customer-ticket"
+            ]
+        },
+        "customer-balance": {
+            "layout": "master",
+            "components": {
+                "page-customer-balance": {
+                    "type": "page-customer-balance",
+                    "properties": {
+                        "title": "t:common.balance",
+                        "subtitle": "t:shared.page-customer-balance.subtitle"
+                    }
+                }
+            },
+            "components_order": [
+                "page-customer-balance"
+            ]
+        },
+        "customer-affiliate": {
+            "layout": "master",
+            "components": {
+                "page-customer-affiliate": {
+                    "type": "page-customer-affiliate",
+                    "properties": {
+                        "title": "t:affiliate.program",
+                        "subtitle": "t:shared.page-customer-affiliate.subtitle"
+                    }
+                }
+            },
+            "components_order": [
+                "page-customer-affiliate"
+            ]
+        },
+        "customer-reseller": {
+            "layout": "master",
+            "components": {
+                "page-customer-reseller": {
+                    "type": "page-customer-reseller",
+                    "properties": {
+                        "title": "t:shared.page-customer-reseller.title",
+                        "subtitle": "t:shared.page-customer-reseller.subtitle",
+                        "program_title": "t:reseller.program",
+                        "program_text": "t:shared.page-customer-reseller.program_text",
+                        "contact_text": "t:reseller.contact_to_enroll",
+                        "contact_button_text": null,
+                        "contact_button_link": "/contact"
+                    }
+                }
+            },
+            "components_order": [
+                "page-customer-reseller"
+            ]
+        },
+        "maintenance": {
+            "layout": "master",
+            "components": [],
+            "components_order": []
+        },
+        "product-locked": {
+            "layout": "master",
+            "components": [],
+            "components_order": []
+        },
+        "not-found": {
+            "layout": "master",
+            "components": {
+                "page-not-found": {
+                    "type": "page-not-found",
+                    "properties": {
+                        "icon": "fas fa-magnifying-glass",
+                        "headline": "404",
+                        "title": "t:not_found.heading",
+                        "subtitle": "t:not_found.body",
+                        "buttons": [
+                            {
+                                "text": "t:common.back_to_home",
+                                "icon": null,
+                                "link": "/",
+                                "new_tab": false,
+                                "color": "primary",
+                                "style": "solid"
+                            },
+                            {
+                                "text": "t:products.browse",
+                                "icon": null,
+                                "link": "/products",
+                                "new_tab": false,
+                                "color": "secondary",
+                                "style": "outline"
+                            }
+                        ],
+                        "full_height": true
+                    }
+                }
+            },
+            "components_order": [
+                "page-not-found"
+            ]
+        }
+    },
+    "global": {
+        "properties": {
+            "color_scheme_default": "dark",
+            "accent_color": "#0F766E",
+            "on_accent_color": "#FFFFFF",
+            "success_color": "#16A34A",
+            "warning_color": "#D97706",
+            "error_color": "#DC2626",
+            "overlay_color": "#05070B",
+            "overlay_opacity": "0.6",
+            "light_background_color": "#F7F8FA",
+            "light_surface_color": "#FFFFFF",
+            "light_surface_raised_color": "#FFFFFF",
+            "light_text_primary_color": "#16181D",
+            "light_text_muted_color": "#5B6472",
+            "light_border_color": "#101319",
+            "light_border_opacity": "0.1",
+            "dark_background_color": "#0C0E12",
+            "dark_surface_color": "#14171D",
+            "dark_surface_raised_color": "#1B1F27",
+            "dark_text_primary_color": "#F3F4F6",
+            "dark_text_muted_color": "#9AA3B0",
+            "dark_border_color": "#FFFFFF",
+            "dark_border_opacity": "0.09",
+            "font_heading": "Inter",
+            "font_body": "Inter",
+            "heading_weight": "600",
+            "body_weight": "400",
+            "base_font_size": "16",
+            "heading_scale": "md",
+            "title_highlight": "none",
+            "button_shape": "rounded",
+            "radius_card": 12,
+            "radius_input": 8,
+            "radius_badge": 9999,
+            "border_width": "1",
+            "shadow_card": "none",
+            "shadow_button": "none",
+            "shadow_nav": "none",
+            "section_padding_y": 64,
+            "section_gap": 0,
+            "container_width": "wide",
+            "content_density": "default",
+            "enable_scroll_reveal": false,
+            "transition_duration": "200",
+            "announcement_scroll_duration": 25,
+            "card_hover_effect": "lift",
+            "button_hover_effect": "none",
+            "cart_mode": "drawer-right",
+            "add_to_cart_behavior": "open-cart",
+            "group_modal_product_card_type": "grid",
+            "show_product_images": true,
+            "show_category_images": true,
+            "product_card_image_aspect_ratio": "16/9",
+            "product_page_image_aspect_ratio": "16/9",
+            "product_image_fit": "cover",
+            "group_card_image_aspect_ratio": "16/9",
+            "group_image_fit": "cover",
+            "blog_card_image_aspect_ratio": "16/9",
+            "shadow_modal": "md",
+            "eyebrow_style": "text",
+            "badge_style": "tinted",
+            "breadcrumbs_enabled": true,
+            "breadcrumbs_separator": "chevron",
+            "background_pattern": "none",
+            "background_pattern_fade": "top",
+            "background_glow": "none",
+            "background_glow_strength": "soft",
+            "background_attachment": "scroll",
+            "snow": false,
+            "snow_amount": "light"
+        },
+        "components": {
+            "announcement": {
+                "announcements": [
+                    {
+                        "text": "Automated delivery — most orders arrive within 5-10 minutes",
+                        "link": "/faq",
+                        "new_tab": false
+                    },
+                    {
+                        "text": "Crypto payments accepted",
+                        "link": null,
+                        "new_tab": false
+                    }
+                ],
+                "animation": "static",
+                "bar_style": "neutral"
+            },
+            "navbar": {
+                "variant": "classic",
+                "sticky": true,
+                "show_shop_name": true,
+                "show_logo": true,
+                "show_search": true,
+                "show_scheme_toggle": true,
+                "links": [
+                    {
+                        "text": "t:shared.footer.links.0.text",
+                        "link": "/",
+                        "new_tab": false
+                    },
+                    {
+                        "text": "t:common.products",
+                        "link": "/products",
+                        "new_tab": false
+                    },
+                    {
+                        "text": "t:meta.reviews_title",
+                        "link": "/feedback",
+                        "new_tab": false
+                    },
+                    {
+                        "text": "t:meta.faq_title",
+                        "link": "/faq",
+                        "new_tab": false
+                    }
+                ],
+                "hide_currency_selector": true,
+                "hide_language_selector": true,
+                "hide_customer_dashboard": false,
+                "hide_cart": false,
+                "currencies": "usd,eur,gbp,cad,aud",
+                "locale_picker": "combined"
+            },
+            "footer": {
+                "variant": "columns",
+                "show_logo": true,
+                "show_shop_name": true,
+                "description": "Digital goods delivered automatically. Nitro, server boosts, accounts and subscriptions — paid in crypto, delivered in minutes.",
+                "show_socials": true,
+                "socials": [],
+                "links_title": "t:shared.footer.links_title",
+                "links": [
+                    {
+                        "text": "t:shared.footer.links.0.text",
+                        "link": "/"
+                    },
+                    {
+                        "text": "t:common.products",
+                        "link": "/products"
+                    },
+                    {
+                        "text": "t:meta.reviews_title",
+                        "link": "/feedback"
+                    },
+                    {
+                        "text": "t:common.status",
+                        "link": "/status"
+                    }
+                ],
+                "links_2_title": "t:header.my_account",
+                "links_2": [
+                    {
+                        "text": "t:customer.dashboard",
+                        "link": "/customer/dashboard"
+                    },
+                    {
+                        "text": "t:customer.orders",
+                        "link": "/customer/invoices"
+                    },
+                    {
+                        "text": "t:meta.tickets_title",
+                        "link": "/customer/tickets"
+                    }
+                ],
+                "links_3_title": "t:shared.footer.links_3_title",
+                "links_3": [],
+                "legal_links_auto": true,
+                "copyright": "t:shared.footer.copyright",
+                "show_language_selector": false
+            },
+            "coupon": {
+                "enabled": false,
+                "show_logo": false,
+                "headline": "t:shared.coupon.headline",
+                "title": "t:shared.coupon.title",
+                "description": "t:shared.coupon.description",
+                "coupon_code": "SAVE10",
+                "instructions": "t:shared.coupon.instructions",
+                "continue_button_text": "t:shared.coupon.continue_button_text",
+                "continue_link": "/products",
+                "dismiss_button_text": "t:shared.coupon.dismiss_button_text",
+                "show_after_seconds": 5,
+                "forget_after_hours": 24,
+                "homepage_only": true
+            },
+            "social-proof": {
+                "enabled": true,
+                "position": "bottom-left"
+            }
+        }
+    }
+}

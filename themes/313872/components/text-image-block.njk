@@ -1,0 +1,54 @@
+{% set _tiPosition = properties.media_position if properties.media_position else 'right' %}
+{% set _tiCard = properties.card_background %}
+
+<section id="{{ componentId }}" class="component sa-text-image-block sa-text-image-block--{{ _tiPosition }} py-section" data-component-id="{{ componentId }}">
+  <div class="wrap">
+    <div class="{{ 'rounded-card border border-theme bg-surface shadow-card p-card sm:p-8' if _tiCard }}">
+      {% if _tiPosition == 'top' %}
+        <div class="max-w-3xl mx-auto">
+          {% if properties.image %}
+            <img src="{{ properties.image | imageUrl }}" alt="{{ properties.image_caption or '' }}" data-pswp-caption="{{ properties.image_caption or '' }}" class="sa-text-image-block-media w-full rounded-card border border-theme object-cover zoomable mb-8" data-dsr />
+            {% if properties.image_caption %}<p class="text-xs text-t-muted text-center -mt-6 mb-8">{{ properties.image_caption }}</p>{% endif %}
+          {% endif %}
+          {% render_snippet "section-header.njk",
+            header_headline=properties.headline,
+            header_title=properties.title,
+            header_subtitle=null,
+            header_align='left',
+            header_highlight=properties.title_highlight
+          %}
+          {% if properties.text %}
+            <div class="sa-text-image-block-body text-t-muted leading-relaxed whitespace-pre-line" data-dsr>{{ properties.text | renderString }}</div>
+          {% endif %}
+          {% if properties.buttons | length %}
+            <div class="sa-text-image-block-actions mt-6" data-dsr>{% render_snippet "buttons.njk", buttons=properties.buttons %}</div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="flex flex-col lg:flex-row items-center gap-10 {{ 'lg:flex-row-reverse' if _tiPosition == 'left' }}">
+          <div class="w-full lg:w-1/2">
+            {% render_snippet "section-header.njk",
+              header_headline=properties.headline,
+              header_title=properties.title,
+              header_subtitle=null,
+              header_align='left',
+              header_highlight=properties.title_highlight
+            %}
+            {% if properties.text %}
+              <div class="sa-text-image-block-body text-t-muted leading-relaxed whitespace-pre-line" data-dsr>{{ properties.text | renderString }}</div>
+            {% endif %}
+            {% if properties.buttons | length %}
+              <div class="sa-text-image-block-actions mt-6" data-dsr>{% render_snippet "buttons.njk", buttons=properties.buttons %}</div>
+            {% endif %}
+          </div>
+          <div class="sa-text-image-block-media w-full lg:w-1/2" data-dsr>
+            {% if properties.image %}
+              <img src="{{ properties.image | imageUrl }}" alt="{{ properties.image_caption or '' }}" data-pswp-caption="{{ properties.image_caption or '' }}" class="w-full rounded-card border border-theme object-cover zoomable" />
+              {% if properties.image_caption %}<p class="text-xs text-t-muted text-center mt-2">{{ properties.image_caption }}</p>{% endif %}
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>

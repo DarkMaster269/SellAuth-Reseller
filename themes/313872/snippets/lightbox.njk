@@ -1,0 +1,107 @@
+{#
+  Lightbox bootstrap. Loads PhotoSwipe on first interaction with a .zoomable image.
+  Args: lb_filmstrip (in-lightbox thumbnail strip), lb_captions (caption bar).
+#}
+<script>
+  (function () {
+    if (document.documentElement.classList.contains('builder')) return;
+
+    var CFG = {
+      selector: '.zoomable',
+      groupAttr: 'data-pswp-group',
+      filmstrip: {{ 'true' if lb_filmstrip else 'false' }},
+      captions: {{ 'true' if lb_captions else 'false' }},
+      filmstripMax: 24,
+      probeTimeout: 150,
+      strings: {
+        close: {{ 'lightbox.close' | t | json }},
+        error: {{ 'lightbox.error' | t | json }},
+        goToImage: {{ 'lightbox.go_to_image' | t | json }},
+        next: {{ 'lightbox.next' | t | json }},
+        previous: {{ 'lightbox.previous' | t | json }},
+        zoom: {{ 'lightbox.zoom' | t | json }}
+      }
+    };
+
+    var ASSETS = [
+      {{ 'photoswipe@5.4.4.min.js' | staticAsset | json }},
+      {{ 'photoswipe-lightbox@5.4.4.min.js' | staticAsset | json }},
+      {{ 'sa-lightbox@1.0.0.js' | staticAsset | json }}
+    ];
+
+    var IDLE = 0, READY = 2, FAILED = 3;
+    var state = IDLE;
+    var pending = null;
+    var token = 0;
+
+    function loadScript(url) {
+      return new Promise(function (resolve, reject) {
+        var el = document.createElement('script');
+        el.src = url;
+        el.async = true;
+        el.onload = resolve;
+        el.onerror = function () { reject(new Error(url)); };
+        document.head.appendChild(el);
+      });
+    }
+
+    function ensure() {
+      if (state === FAILED) return Promise.reject();
+      if (state === READY) return Promise.resolve();
+      if (!pending) {
+        pending = Promise.race([
+          Promise.all(ASSETS.map(loadScript)),
+          new Promise(function (_, reject) {
+            setTimeout(function () { reject(new Error('timeout')); }, 10000);
+          })
+        ]).then(function () {
+          if (!window.SaLightbox) throw new Error('missing');
+          window.SaLightbox.init(CFG);
+          state = READY;
+        })['catch'](function (err) {
+          state = FAILED;
+          pending = null;
+          throw err;
+        });
+      }
+      return pending;
+    }
+
+    function target(event) {
+      if (!event.target || !event.target.closest) return null;
+      var img = event.target.closest(CFG.selector);
+      if (!img || img.tagName !== 'IMG' || img.closest('a')) return null;
+      return img;
+    }
+
+    document.addEventListener('click', function (event) {
+      if (state === FAILED) return;
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      var img = target(event);
+      if (!img) return;
+
+      event.preventDefault();
+      var mine = ++token;
+      document.documentElement.classList.add('sa-lb-loading');
+
+      ensure().then(function () {
+        if (mine !== token || !document.contains(img)) return;
+        if (window.SaLightbox.isOpen()) return;
+        window.SaLightbox.openFrom(img);
+      })['catch'](function () {})
+        .then(function () {
+          document.documentElement.classList.remove('sa-lb-loading');
+        });
+    });
+
+    var warmed = false;
+    ['pointerenter', 'touchstart'].forEach(function (type) {
+      document.addEventListener(type, function (event) {
+        if (warmed || !target(event)) return;
+        warmed = true;
+        ensure()['catch'](function () {});
+      }, { capture: true, passive: true });
+    });
+  })();
+</script>

@@ -1,0 +1,21 @@
+<section id="{{ componentId }}" class="component sa-page-not-found relative flex justify-center items-center {{ 'min-h-[calc(100vh-12rem)] ' if properties.full_height }}py-section" data-component-id="{{ componentId }}">
+  <div class="wrap relative flex flex-col items-center justify-center text-center">
+    {% if properties.icon %}
+      <div class="sa-page-not-found-icon mb-8 flex justify-center" data-dsr>
+        <div class="p-5 rounded-card bg-surface border border-theme shadow-card text-3xl text-accent-500">
+          <i class="{{ properties.icon }} fa-fw" aria-hidden="true"></i>
+        </div>
+      </div>
+    {% endif %}
+
+    {% render_snippet "section-header.njk",
+      header_headline=properties.headline,
+      header_title=properties.title,
+      header_subtitle=properties.subtitle,
+      header_align='center',
+      header_size='h1'
+    %}
+
+    {% render_snippet "buttons.njk", buttons=properties.buttons, buttons_align='center' %}
+  </div>
+</section>

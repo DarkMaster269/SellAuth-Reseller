@@ -1,0 +1,15 @@
+{# Product status row. Args: item. #}
+<a href="{{ 'javascript:void(0);' if item.type == 'group' else (('/product/' + item.path) | shopUrl) }}" class="sa-status-card flex items-center gap-4 rounded-card border border-theme bg-surface shadow-card p-4">
+  {% if item.image_urls | length and global.properties.show_product_images != false %}
+    <img src="{{ item.image_urls[0] }}" alt="{{ item.name }}" class="size-11 rounded-input object-cover border border-theme shrink-0" loading="lazy" />
+  {% endif %}
+  <div class="min-w-0 flex-1">
+    <p class="font-medium text-t-primary truncate">{{ item.name }}</p>
+  </div>
+  <div class="flex items-center gap-2.5 shrink-0 status" data-color="{{ item.status_color }}" data-label="{{ item.status_text }}">
+    <span class="relative size-2.5 rounded-full inline-block" style="background-color: {{ item.status_color }}">
+      <span class="pulsating" style="background-color: {{ item.status_color }}"></span>
+    </span>
+    <span class="text-sm font-medium" style="color: {{ item.status_color }}">{{ item.status_text }}</span>
+  </div>
+</a>

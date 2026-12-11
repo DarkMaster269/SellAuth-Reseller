@@ -1,0 +1,27 @@
+{#
+  Product card badges.
+  Args: product, badge_position ('top-left'|'top-right'|'none'),
+        pcb_inline (bool) — inline row inside the card body instead of overlaying the media,
+        pcb_class (string) — extra classes for the inline row.
+#}
+{% if badge_position != 'none' and product.product_badges.card | length > 0 %}
+  {% set _badgeStyle = global.properties.badge_style if global.properties.badge_style else 'tinted' %}
+  <div class="sa-product-card-badges flex items-center gap-1.5 flex-wrap {{ (pcb_class if pcb_class else '') if pcb_inline else ('absolute top-2 max-w-[calc(100%-1rem)] ' ~ ('left-2 justify-start' if badge_position == 'top-left' else 'right-2 justify-end')) }}">
+    {% for productBadge in product.product_badges.card %}
+      {% if _badgeStyle == 'solid' %}
+        <span class="inline-flex items-center gap-1.5 bg-accent-500 text-on-accent text-xs font-semibold px-2 py-1 rounded-badge" {% if productBadge.color %}style="background-color: {{ productBadge.color }}"{% endif %}>
+          {% if productBadge.icon %}<i class="{{ productBadge.icon }} fa-fw" aria-hidden="true"></i>{% endif %}
+          {{ productBadge.label }}
+        </span>
+      {% else %}
+        <span
+          class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-badge border backdrop-blur-sm {{ 'bg-accent-500/15 text-accent-400 border-accent-500/30' if not productBadge.color }}"
+          {% if productBadge.color %}style="color: {{ productBadge.color }}; background-color: {{ productBadge.color }}1f; border-color: {{ productBadge.color }}40;"{% endif %}
+        >
+          {% if productBadge.icon %}<i class="{{ productBadge.icon }} fa-fw" aria-hidden="true"></i>{% endif %}
+          {{ productBadge.label }}
+        </span>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

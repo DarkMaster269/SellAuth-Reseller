@@ -1,0 +1,31 @@
+{% set _tvPosition = properties.media_position if properties.media_position else 'right' %}
+{% set _tvCard = properties.card_background %}
+
+<section id="{{ componentId }}" class="component sa-text-video-block sa-text-video-block--{{ _tvPosition }} py-section" data-component-id="{{ componentId }}">
+  <div class="wrap">
+    <div class="{{ 'rounded-card border border-theme bg-surface shadow-card p-card sm:p-8' if _tvCard }}">
+      <div class="flex flex-col lg:flex-row items-center gap-10 {{ 'lg:flex-row-reverse' if _tvPosition == 'left' }}">
+        <div class="w-full lg:w-1/2">
+          {% render_snippet "section-header.njk",
+            header_headline=properties.headline,
+            header_title=properties.title,
+            header_subtitle=null,
+            header_align='left',
+            header_highlight=properties.title_highlight
+          %}
+          {% if properties.text %}
+            <div class="sa-text-video-block-body text-t-muted leading-relaxed whitespace-pre-line" data-dsr>{{ properties.text | renderString }}</div>
+          {% endif %}
+          {% if properties.buttons | length %}
+            <div class="sa-text-video-block-actions mt-6" data-dsr>{% render_snippet "buttons.njk", buttons=properties.buttons %}</div>
+          {% endif %}
+        </div>
+        <div class="sa-text-video-block-media w-full lg:w-1/2" data-dsr>
+          {% if properties.video_link %}
+            <lite-youtube videoid="{{ properties.video_link | ytEmbedVideoId }}" class="rounded-card border border-theme overflow-hidden w-full"></lite-youtube>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

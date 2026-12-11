@@ -1,0 +1,234 @@
+{# Combined language and currency picker. lp_mode 'lg' | 'xs' | 'footer' renders a
+   trigger; 'modal' renders the dialog, once, from the master layout. Triggers open
+   it through the window event 'locale:open'. Language is a navigation to that
+   locale's URL, currency is client state (appCurrency). #}
+{% set _lpNb = global.components.navbar %}
+{% set _lpFt = global.components.footer or {} %}
+{% set _lpCurRaw = (_lpNb.currencies or '') | lower | replace(' ', '') %}
+{% set _lpCurCodes = _lpCurRaw.split(',') if _lpCurRaw else null %}
+{% set _lpCurrencies = [] %}
+{% for code, rate in currency_rates_usd %}
+  {% if (not _lpCurCodes) or (code in _lpCurCodes) or (code.toUpperCase() == currency) %}
+    {% if _lpCurrencies.push(code) %}{% endif %}
+  {% endif %}
+{% endfor %}
+{% set _lpHasLangs = languages and languages | length > 1 %}
+{% set _lpCur = not _lpNb.hide_currency_selector and _lpCurrencies | length > 1 %}
+{% set _lpLang = _lpHasLangs and (not _lpNb.hide_language_selector or _lpFt.show_language_selector) %}
+{% set _lpShowLang = _lpHasLangs if lp_mode == 'footer' else (_lpHasLangs and not _lpNb.hide_language_selector) %}
+
+{% if lp_mode != 'modal' and (_lpShowLang or _lpCur) %}
+  {% set _lpLabel = ('header.language_currency' if (_lpShowLang and _lpCur) else ('header.language' if _lpShowLang else 'header.change_currency')) | t %}
+  <button
+    type="button"
+    @click="window.dispatchEvent(new CustomEvent('locale:open'))"
+    aria-haspopup="dialog"
+    aria-label="{{ _lpLabel }}"
+    class="sa-locale-picker sa-locale-picker--{{ lp_mode }} locale-picker flex items-center font-medium text-t-primary rounded-btn border border-theme hover:bg-t-primary/5 transition-colors duration-theme {{ 'gap-1.5 h-8 px-2.5 text-sm' if lp_mode == 'xs' else 'gap-2 h-9 px-3 text-sm' }}"
+  >
+    {% if _lpShowLang %}
+      {% render_snippet "flag.njk", flag_code=lang, flag_fallback='globe' %}
+      <span class="uppercase">{{ lang }}</span>
+    {% endif %}
+    {% if _lpShowLang and _lpCur %}
+      <span class="w-px h-3.5 bg-t-primary/15" aria-hidden="true"></span>
+    {% endif %}
+    {% if _lpCur %}
+      {% if not _lpShowLang %}
+        <span class="text-t-muted" x-text="(window.currencySymbols || {})[appCurrency.currency] || ''">{{ currency_symbols[currency.toLowerCase()] }}</span>
+      {% endif %}
+      <span class="uppercase" x-text="appCurrency.currency">{{ currency }}</span>
+    {% endif %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 text-t-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+{% elif lp_mode == 'modal' and (_lpNb.locale_picker or 'combined') == 'combined' and (_lpLang or _lpCur) %}
+  {% set _lpDual = _lpLang and _lpCur %}
+  <div class="sa-locale-picker sa-locale-picker--modal" x-data="localePicker('{{ lang }}', '{{ defaultLang }}')" x-on:locale:open.window="openPicker()" x-on:keydown.escape.window="onEscape()">
+    <div
+      x-cloak
+      x-show="isOpen"
+      x-transition:enter="transition ease-out duration-theme"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-150"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      class="fixed inset-0 z-40"
+      style="background-color: var(--cl-overlay);"
+      aria-hidden="true"
+    ></div>
+
+    <div
+      x-cloak
+      x-show="isOpen"
+      x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0 scale-95"
+      x-transition:enter-end="opacity-100 scale-100"
+      x-transition:leave="transition ease-in duration-150"
+      x-transition:leave-start="opacity-100 scale-100"
+      x-transition:leave-end="opacity-0 scale-95"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4"
+      @click.self="closePicker()"
+    >
+      <div
+        x-ref="panel"
+        @keydown.tab="trap($event)"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="locale-picker-title"
+        class="w-full max-w-sm rounded-card border border-theme bg-surface-raised shadow-modal text-t-primary"
+      >
+        <div class="flex items-center justify-between gap-3 pl-5 pr-3 pt-4">
+          <h2 id="locale-picker-title" class="sa-locale-picker-title font-heading text-base font-semibold">{{ ('header.language_currency' if _lpDual else ('header.language' if _lpLang else 'common.currency')) | t }}</h2>
+          <button type="button" x-ref="close" @click="closePicker()" class="p-1.5 rounded-btn text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme" aria-label="{{ 'common.close' | t }}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="grid gap-4 px-5 pt-3 pb-5">
+          {% if _lpLang %}
+            <div class="relative grid gap-1.5" @click.outside="if (list === 'lang') list = null">
+              {% if _lpDual %}
+                <span class="text-sm font-medium text-t-muted">{{ 'header.language' | t }}</span>
+              {% endif %}
+              <button
+                type="button"
+                x-ref="langField"
+                @click="toggleList('lang')"
+                :aria-expanded="list === 'lang'"
+                aria-haspopup="listbox"
+                aria-label="{{ 'header.language' | t }}"
+                class="flex items-center gap-2.5 w-full h-10 px-3 rounded-input border border-theme bg-t-primary/[0.03] hover:bg-t-primary/5 text-sm text-left transition-colors duration-theme"
+              >
+                <span x-ref="langFace" class="flex items-center gap-2.5 flex-1 min-w-0">
+                  {% for language in languages %}
+                    {% if language.active %}
+                      {% render_snippet "flag.njk", flag_code=language.code, flag_size='md', flag_fallback='badge' %}
+                      <span class="truncate">{{ language.name }}</span>
+                    {% endif %}
+                  {% endfor %}
+                </span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 text-t-muted shrink-0 transition-transform duration-theme" :class="list === 'lang' && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div
+                x-cloak
+                x-show="list === 'lang'"
+                x-transition:enter="transition ease-out duration-150"
+                x-transition:enter-start="opacity-0 -translate-y-1"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-100"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                data-list="lang"
+                class="absolute inset-x-0 top-full mt-1 z-10 max-h-60 overflow-y-auto hide-scrollbar rounded-card border border-theme bg-surface-raised shadow-modal p-1"
+              >
+                {% if languages | length > 8 %}
+                  <div class="sticky -top-1 -mt-1 py-1 bg-surface-raised">
+                    <div class="relative">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-t-muted pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                      <input
+                        x-ref="langSearch"
+                        x-model="term"
+                        @input="filter()"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="{{ 'products.search_short_placeholder' | t }}"
+                        aria-label="{{ 'products.search_short_placeholder' | t }}"
+                        class="w-full h-9 pl-8 pr-3 rounded-input border border-theme bg-background text-sm text-t-primary placeholder:text-t-muted focus:outline-none focus:border-accent-500/50"
+                      />
+                    </div>
+                  </div>
+                {% endif %}
+                <div role="listbox" aria-label="{{ 'header.language' | t }}" class="sa-locale-picker-items">
+                  {% for language in languages %}
+                    <button
+                      type="button"
+                      role="option"
+                      data-lang="{{ language.code }}"
+                      data-url="{{ language.url }}"
+                      data-search="{{ (language.name ~ ' ' ~ language.code) | lower }}"
+                      :aria-selected="pickedLang === '{{ language.code }}'"
+                      @click="pickLang('{{ language.code }}')"
+                      class="sa-locale-picker-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-input text-sm text-left transition-colors duration-theme"
+                      :class="pickedLang === '{{ language.code }}' ? 'bg-accent-500/10 text-accent-500 font-medium' : 'text-t-primary hover:bg-t-primary/5'"
+                    >
+                      <span data-face class="contents">
+                        {% render_snippet "flag.njk", flag_code=language.code, flag_size='md', flag_fallback='badge' %}
+                        <span class="truncate">{{ language.name }}</span>
+                      </span>
+                      <svg x-show="pickedLang === '{{ language.code }}'" x-cloak xmlns="http://www.w3.org/2000/svg" class="ml-auto size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
+                  {% endfor %}
+                  <p x-cloak x-show="matches === 0" class="px-2.5 py-2 text-sm text-t-muted">{{ 'header.no_language_match' | t }}</p>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if _lpCur %}
+            <div class="relative grid gap-1.5" @click.outside="if (list === 'cur') list = null">
+              {% if _lpDual %}
+                <span class="text-sm font-medium text-t-muted">{{ 'common.currency' | t }}</span>
+              {% endif %}
+              <button
+                type="button"
+                x-ref="curField"
+                @click="toggleList('cur')"
+                :aria-expanded="list === 'cur'"
+                aria-haspopup="listbox"
+                aria-label="{{ 'common.currency' | t }}"
+                class="flex items-center gap-2.5 w-full h-10 px-3 rounded-input border border-theme bg-t-primary/[0.03] hover:bg-t-primary/5 text-sm text-left transition-colors duration-theme"
+              >
+                <span class="inline-flex items-center justify-center min-w-9 px-1.5 py-px rounded bg-t-primary/5 text-xs text-t-muted shrink-0" x-text="(window.currencySymbols || {})[pickedCur] || ''">{{ currency_symbols[currency.toLowerCase()] }}</span>
+                <span class="flex-1 min-w-0 truncate uppercase" x-text="pickedCur">{{ currency }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 text-t-muted shrink-0 transition-transform duration-theme" :class="list === 'cur' && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div
+                x-cloak
+                x-show="list === 'cur'"
+                x-transition:enter="transition ease-out duration-150"
+                x-transition:enter-start="opacity-0 -translate-y-1"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-100"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                data-list="cur"
+                role="listbox"
+                aria-label="{{ 'common.currency' | t }}"
+                class="sa-locale-picker-items absolute inset-x-0 top-full mt-1 z-10 max-h-60 overflow-y-auto hide-scrollbar rounded-card border border-theme bg-surface-raised shadow-modal p-1"
+              >
+                {% for code in _lpCurrencies %}
+                  <button
+                    type="button"
+                    role="option"
+                    :aria-selected="pickedCur === '{{ code }}'"
+                    @click="pickCur('{{ code }}')"
+                    class="sa-locale-picker-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-input text-sm text-left transition-colors duration-theme"
+                    :class="pickedCur === '{{ code }}' ? 'bg-accent-500/10 text-accent-500 font-medium' : 'text-t-primary hover:bg-t-primary/5'"
+                  >
+                    <span class="inline-flex items-center justify-center min-w-9 px-1.5 py-px rounded bg-t-primary/5 text-xs text-t-muted shrink-0">{{ currency_symbols[code] }}</span>
+                    <span class="uppercase truncate">{{ code }}</span>
+                    {% if code.toUpperCase() == currency %}
+                      <span class="ml-auto text-xs font-normal text-t-muted shrink-0">{{ 'common.default' | t }}</span>
+                    {% else %}
+                      <svg x-show="pickedCur === '{{ code }}'" x-cloak xmlns="http://www.w3.org/2000/svg" class="ml-auto size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    {% endif %}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="sa-locale-picker-actions flex justify-end gap-2 px-5 pb-5">
+          <button type="button" @click="closePicker()" class="inline-flex items-center justify-center h-9 px-4 text-sm font-medium rounded-btn border border-theme text-t-primary hover:bg-t-primary/5 transition-colors duration-theme">
+            {{ 'common.cancel' | t }}
+          </button>
+          <button type="button" @click="apply()" :disabled="!dirty" class="inline-flex items-center justify-center h-9 px-4 text-sm font-medium rounded-btn bg-accent-500 text-on-accent hover:bg-accent-600 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none">
+            {{ 'common.apply' | t }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}

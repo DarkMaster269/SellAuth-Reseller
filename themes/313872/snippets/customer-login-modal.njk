@@ -1,0 +1,276 @@
+<div 
+  x-show="appCustomer.modalIsOpen"
+  x-cloak
+  class="sa-customer-login-modal fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="login-modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 text-center">
+    <div 
+      x-show="appCustomer.modalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      @click="appCustomer.modalClose()"
+      class="fixed inset-0 transition-opacity" style="background-color: var(--cl-overlay);"
+      aria-hidden="true"
+    ></div>
+
+    <div 
+      x-show="appCustomer.modalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform border border-theme rounded-card bg-surface-raised shadow-modal text-t-primary"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 class="text-h4 font-heading">
+          {{ 'login.title' | t }}
+        </h3>
+
+        <button @click="appCustomer.modalClose()" class="text-t-muted focus:outline-none hover:text-t-primary transition-colors duration-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div x-show="appCustomer.modalStep === 1">
+        <form @submit.prevent="appCustomer.modalRequestOtp()">
+          <div>
+            <label class="block text-sm font-medium text-t-primary">
+              {{ 'login.email' | t }}
+            </label>
+            <small class="block mt-0.5 text-sm text-t-muted">
+              {{ "login.otp_hint_short" | t }}
+            </small>
+          </div>
+          <div class="mt-2">
+            <input 
+              type="email"
+              x-model="appCustomer.modalEmail"
+              x-ref="appCustomer.modalEmailInput"
+              placeholder="name@domain.com"
+              class="input"
+            />
+          </div>
+
+          <p x-show="appCustomer.modalEmailError" class="text-error text-sm mt-2" x-text="appCustomer.modalEmailError"></p>
+          <button 
+            type="submit"
+            class="px-5 py-2.5 mt-4 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none shadow-btn"
+            :disabled="appCustomer.modalLoading"
+          >
+            <span>{{ 'common.continue' | t }}</span>
+            <template x-if="!appCustomer.modalLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </template>
+            <template x-if="appCustomer.modalLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            </template>
+          </button>
+                  <button
+            type="button"
+            class="block mx-auto mt-3 text-sm text-t-muted underline hover:text-t-primary transition-colors duration-theme"
+            @click="appCustomer.modalUsePasswordLogin()"
+          >
+            {{ 'login.use_password' | t }}
+          </button>
+        </form>
+
+        {% if (shop.discord_login_enabled or shop.google_login_enabled) and not isBuilder %}
+          <div class="relative mt-4 mb-4" aria-hidden="true">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-theme"></div></div>
+            <div class="relative flex justify-center"><span class="bg-surface-raised px-2 text-xs uppercase tracking-wide text-t-muted">{{ 'login.or' | t }}</span></div>
+          </div>
+          {% if shop.discord_login_enabled %}
+            <button
+              type="button"
+              class="px-4 py-2 rounded-btn w-full flex justify-center items-center gap-2 text-sm font-medium border border-theme text-t-primary hover:bg-t-primary/5 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none"
+              :disabled="appCustomer.modalLoading"
+              @click="appCustomer.loginWithDiscord()"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.1.1 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.1 16.1 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02M8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12m6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12"/></svg>
+              <span>{{ 'login.continue_with_discord' | t }}</span>
+            </button>
+            <p x-show="appCustomer.discordError === 'blocked'" x-cloak class="text-error text-sm mt-2 text-center">{{ 'login.discord_popup_blocked' | t }}</p>
+            <p x-show="appCustomer.discordError === 'failed'" x-cloak class="text-error text-sm mt-2 text-center">{{ 'login.discord_failed' | t }}</p>
+            <p x-show="appCustomer.discordError && appCustomer.discordError !== 'blocked' && appCustomer.discordError !== 'failed'" x-cloak class="text-error text-sm mt-2 text-center" x-text="appCustomer.discordError"></p>
+          {% endif %}
+          {% if shop.google_login_enabled %}
+            <button
+              type="button"
+              class="{% if shop.discord_login_enabled %}mt-2 {% endif %}px-4 py-2 rounded-btn w-full flex justify-center items-center gap-2 text-sm font-medium border border-theme text-t-primary hover:bg-t-primary/5 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none"
+              :disabled="appCustomer.modalLoading"
+              @click="appCustomer.loginWithGoogle()"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+              <span>{{ 'login.continue_with_google' | t }}</span>
+            </button>
+            <p x-show="appCustomer.googleError === 'blocked'" x-cloak class="text-error text-sm mt-2 text-center">{{ 'login.google_popup_blocked' | t }}</p>
+            <p x-show="appCustomer.googleError === 'failed'" x-cloak class="text-error text-sm mt-2 text-center">{{ 'login.google_failed' | t }}</p>
+            <p x-show="appCustomer.googleError && appCustomer.googleError !== 'blocked' && appCustomer.googleError !== 'failed'" x-cloak class="text-error text-sm mt-2 text-center" x-text="appCustomer.googleError"></p>
+          {% endif %}
+        {% endif %}
+      </div>
+
+            <div x-show="appCustomer.modalStep === 2 && appCustomer.modalUsePassword">
+        <form @submit.prevent="appCustomer.modalLogin()">
+          <div>
+            <label class="block text-t-primary/80">
+              {{ 'common.password' | t }}
+            </label>
+            <small class="block -mt-px text-t-primary/50">
+              <span x-text="'{{ 'login.password_for' | t | jsEscape }}'.replace('{email}', appCustomer.modalEmail)"></span>
+            </small>
+          </div>
+          <div class="mt-2">
+            <input 
+              type="password"
+              x-model="appCustomer.modalPassword"
+              placeholder="{{ 'login.password_placeholder' | t }}"
+              class="input"
+            />
+          </div>
+          <div class="flex items-start justify-between gap-3 mt-2">
+            <p x-show="appCustomer.modalOtpError" class="text-red-500 text-sm" x-text="appCustomer.modalOtpError"></p>
+            <button
+              type="button"
+              class="ml-auto shrink-0 text-sm text-accent-500 hover:text-accent-600 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none"
+              :disabled="appCustomer.modalLoading"
+              @click="appCustomer.modalForgotPassword()"
+            >
+              {{ 'login.forgot_password' | t }}
+            </button>
+          </div>
+          <button 
+            type="submit"
+            class="px-5 py-2.5 mt-4 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none shadow-btn"
+            :disabled="appCustomer.modalLoading"
+          >
+            <span>{{ 'login.submit' | t }}</span>
+            <template x-if="!appCustomer.modalLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </template>
+            <template x-if="appCustomer.modalLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            </template>
+          </button>
+          <button
+            type="button"
+            class="block mx-auto mt-3 text-sm text-t-muted underline hover:text-t-primary transition-colors duration-theme"
+            @click="appCustomer.modalUseOtpLogin()"
+          >
+            {{ 'login.use_email_code' | t }}
+          </button>
+        </form>
+      </div>
+
+<div x-show="appCustomer.modalStep === 2 && !appCustomer.modalUsePassword">
+        <form @submit.prevent="appCustomer.modalLogin()">
+          <div x-show="!appCustomer.modalResetPassword">
+            <label class="block text-sm font-medium text-t-primary">
+              {{ 'login.otp' | t }}
+            </label>
+            <small class="block mt-0.5 text-sm text-t-muted">
+              <span x-text="'{{ 'login.otp_sent' | t | jsEscape }}'.replace('{email}', appCustomer.modalEmail)"></span>
+            </small>
+          </div>
+          <div x-show="appCustomer.modalResetPassword" x-cloak>
+            <label class="block text-sm font-medium text-t-primary">
+              {{ 'login.reset_password' | t }}
+            </label>
+            <small class="block mt-0.5 text-sm text-t-muted">
+              <span x-text="'{{ 'login.reset_code_sent' | t | jsEscape }}'.replace('{email}', appCustomer.modalEmail)"></span>
+            </small>
+          </div>
+          <div class="flex gap-2 mt-2">
+            {% for index in range(6) %}
+              <input 
+                type="text"
+                maxlength="1"
+                x-model="appCustomer.modalOtpDigits[{{ index }}]"
+                x-ref="appCustomer.modalOtpInputs[{{ index }}]"
+                @input="appCustomer.modalOtpHandleInput({{ index }})"
+                @keydown="appCustomer.modalOtpHandleKeyDown({{ index }}, $event)"
+                class="input w-9 h-10 px-0 text-center text-base"
+              />
+            {% endfor %}
+          </div>
+          <div class="mt-2" x-show="appCustomer.modalResetPassword" x-cloak>
+            <input
+              type="password"
+              autocomplete="new-password"
+              x-model="appCustomer.modalNewPassword"
+              placeholder="{{ 'customer.new_password_placeholder' | t }}"
+              class="input"
+            />
+          </div>
+          <p x-show="appCustomer.modalOtpError" class="text-error text-sm mt-2" x-text="appCustomer.modalOtpError"></p>
+          <button
+            type="submit"
+            class="px-5 py-2.5 mt-4 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none shadow-btn"
+            :disabled="appCustomer.modalLoading"
+          >
+            <span x-show="!appCustomer.modalResetPassword">{{ 'login.submit' | t }}</span>
+            <span x-show="appCustomer.modalResetPassword" x-cloak>{{ 'login.reset_submit' | t }}</span>
+            <template x-if="!appCustomer.modalLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </template>
+            <template x-if="appCustomer.modalLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            </template>
+          </button>
+          <button
+            type="button"
+            class="block mx-auto mt-3 text-sm text-t-muted underline hover:text-t-primary transition-colors duration-theme"
+            x-show="appCustomer.modalResetPassword"
+            x-cloak
+            @click="appCustomer.modalCancelReset()"
+          >
+            {{ 'login.use_password' | t }}
+          </button>
+        </form>
+      </div>
+      <div x-show="appCustomer.modalStep === 3">
+        <form @submit.prevent="appCustomer.modalLogin()">
+          <div>
+            <label class="block text-t-primary/80">
+              {{ 'login.two_factor' | t }}
+            </label>
+            <small class="block -mt-px text-t-primary/50">
+              {{ 'login.tfa_hint' | t }}
+            </small>
+          </div>
+          <div class="mt-2">
+            <input maxlength="8" autocomplete="one-time-code" 
+              type="text"
+              x-model="appCustomer.modalTfaCode"
+              placeholder="{{ 'login.authenticator_code' | t }}"
+              class="input"
+            />
+          </div>
+          <p x-show="appCustomer.modalTfaError" class="text-red-500 text-sm mt-2" x-text="appCustomer.modalTfaError"></p>
+          <button 
+            type="submit"
+            class="px-5 py-2.5 mt-4 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme disabled:opacity-50 disabled:pointer-events-none shadow-btn"
+            :disabled="appCustomer.modalLoading"
+          >
+            <span>{{ 'login.submit' | t }}</span>
+            <template x-if="!appCustomer.modalLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </template>
+            <template x-if="appCustomer.modalLoading">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            </template>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

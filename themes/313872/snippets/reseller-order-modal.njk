@@ -1,0 +1,192 @@
+<div
+  x-show="appResellerOrder.modalIsOpen"
+  x-cloak
+  class="fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="reseller-order-modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 text-center">
+    <div
+      x-show="appResellerOrder.modalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      @click="appResellerOrder.paying || appResellerOrder.closeModal()"
+      class="fixed inset-0 transition-opacity [background-color:var(--cl-overlay)]"
+      aria-hidden="true"
+    ></div>
+
+    <div
+      x-show="appResellerOrder.modalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform border border-theme rounded-card bg-surface-raised shadow-modal text-t-primary"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="reseller-order-modal-title" class="text-h4 font-heading">
+          <span x-show="appResellerOrder.step !== 'done'">{{ 'reseller.order_confirm_title' | t }}</span>
+          <span x-show="appResellerOrder.step === 'done' && !appResellerOrder.hasPending()">{{ 'reseller.order_success_title' | t }}</span>
+          <span x-show="appResellerOrder.step === 'done' && appResellerOrder.hasPending()">{{ 'reseller.order_pending_title' | t }}</span>
+        </h3>
+
+        <button @click="appResellerOrder.closeModal()" :disabled="appResellerOrder.paying" class="text-t-muted focus:outline-none hover:text-t-primary transition-colors duration-theme disabled:opacity-50">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <template x-if="appResellerOrder.step !== 'done' && appResellerOrder.quote">
+        <div>
+          <div class="flex flex-col gap-2 pb-4 border-b border-theme">
+            <template x-for="(item, index) in appResellerOrder.quote.items" :key="index">
+              <div class="flex items-baseline justify-between gap-4 text-sm">
+                <span x-text="item.product_name + (item.variant_name ? ' - ' + item.variant_name : '') + ' × ' + item.quantity"></span>
+                <span class="whitespace-nowrap" x-text="appResellerOrder.format(item.total_price, appResellerOrder.quote.currency)"></span>
+              </div>
+            </template>
+          </div>
+
+          <div class="flex flex-col gap-2 py-4 border-b border-theme">
+            <div class="flex items-baseline justify-between gap-4 font-semibold">
+              <span>{{ 'reseller.order_total' | t }}</span>
+              <span class="whitespace-nowrap" x-text="appResellerOrder.format(appResellerOrder.quote.price, appResellerOrder.quote.currency)"></span>
+            </div>
+            <div x-show="appResellerOrder.quote.has_tax_or_fees" class="text-xs text-right text-t-muted">
+              {{ 'reseller.order_incl_tax_fees' | t }}
+            </div>
+            <div x-show="appResellerOrder.quote.currency !== 'USD'" class="flex items-baseline justify-between gap-4 text-sm text-t-muted">
+              <span>{{ 'reseller.order_charged' | t }}</span>
+              <span class="whitespace-nowrap" x-text="appResellerOrder.format(appResellerOrder.quote.price_usd, 'USD')"></span>
+            </div>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-4 py-4 text-sm">
+            <span class="text-t-muted">{{ 'reseller.order_balance' | t }}</span>
+            <span class="whitespace-nowrap">
+              <span class="text-t-muted" x-text="appResellerOrder.format(appResellerOrder.quote.balance, 'USD')"></span>
+              <span class="mx-1 text-t-muted">→</span>
+              <span class="font-semibold" x-text="appResellerOrder.format(appResellerOrder.quote.balance_after, 'USD')"></span>
+            </span>
+          </div>
+
+          <p x-show="appResellerOrder.quote.requires_fulfillment" class="mb-4 text-xs text-t-muted">
+            {{ 'reseller.order_fulfillment_note' | t }}
+          </p>
+
+          <p x-cloak x-show="appResellerOrder.error" class="p-3 mb-4 text-sm rounded-input bg-error/10 border border-error/30 text-error" x-text="appResellerOrder.error"></p>
+
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              @click="appResellerOrder.closeModal()"
+              :disabled="appResellerOrder.paying"
+              class="flex-1 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-btn border border-theme text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme disabled:opacity-50"
+            >
+              {{ 'common.cancel' | t }}
+            </button>
+            <template x-if="appResellerOrder.quote.can_pay">
+              <button
+                type="button"
+                @click="appResellerOrder.confirm()"
+                :disabled="appResellerOrder.paying"
+                class="flex-1 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-btn bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme shadow-btn disabled:opacity-50 disabled:pointer-events-none"
+              >
+                <span x-text="appResellerOrder.paying ? '{{ 'reseller.order_paying' | t | jsEscape }}' : '{{ 'reseller.order_confirm' | t | jsEscape }}'"></span>
+              </button>
+            </template>
+            <template x-if="!appResellerOrder.quote.can_pay">
+              <a
+                :href="'{{ '/customer/balance' | shopUrl }}?amount=' + Math.ceil(Math.max(0, appResellerOrder.quote.price_usd - appResellerOrder.quote.balance))"
+                class="flex-1 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-btn bg-accent-500 text-on-accent hover:bg-accent-600 transition-colors duration-theme shadow-btn"
+              >
+                {{ 'reseller.order_top_up' | t }}
+              </a>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <template x-if="appResellerOrder.step !== 'done' && !appResellerOrder.quote">
+        <div>
+          <p x-text="appResellerOrder.error || '{{ 'reseller.order_loading' | t | jsEscape }}'" class="text-sm" :class="appResellerOrder.error ? 'text-error' : 'text-t-muted'"></p>
+          <div class="mt-4 flex" x-show="appResellerOrder.error">
+            <button
+              type="button"
+              @click="appResellerOrder.closeModal()"
+              class="flex-1 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-btn border border-theme text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme"
+            >
+              {{ 'common.close' | t }}
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <template x-if="appResellerOrder.step === 'done' && appResellerOrder.order">
+        <div>
+          <p class="text-sm text-t-muted">
+            <span x-show="!appResellerOrder.hasPending()">{{ 'reseller.order_success_hint' | t }}</span>
+            <span x-show="appResellerOrder.hasPending()">{{ 'reseller.order_pending_hint' | t }}</span>
+          </p>
+
+          <div class="mt-4 flex flex-col gap-4">
+            <template x-for="(item, index) in appResellerOrder.order.items" :key="index">
+              <div>
+                <div class="flex items-baseline justify-between gap-4 text-sm">
+                  <span class="font-semibold" x-text="item.product_name + (item.variant_name ? ' - ' + item.variant_name : '') + ' × ' + item.quantity"></span>
+                  <span class="text-xs uppercase text-t-muted" x-text="item.status"></span>
+                </div>
+                <template x-if="item.delivered && item.delivered.length">
+                  <div class="mt-2">
+                    <textarea readonly rows="5" class="w-full p-2 text-xs font-mono text-t-primary rounded-input border border-theme bg-surface focus:outline-none" x-text="appResellerOrder.deliveredText(item)"></textarea>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        @click="appResellerOrder.copyKeys(item)"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-btn border border-theme text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme"
+                        x-text="appResellerOrder.copiedItemId === item.variant_id ? '{{ 'common.copied' | t | jsEscape }}' : '{{ 'reseller.order_copy_keys' | t | jsEscape }}'"
+                      ></button>
+                      <button
+                        type="button"
+                        @click="appResellerOrder.downloadKeys(item)"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-btn border border-theme text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme"
+                      >
+                        {{ 'reseller.order_download_keys' | t }}
+                      </button>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              @click="appResellerOrder.closeModal()"
+              class="flex-1 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-btn border border-theme text-t-muted hover:text-t-primary hover:bg-t-primary/5 transition-colors duration-theme"
+            >
+              {{ 'common.close' | t }}
+            </button>
+            <a
+              :href="appResellerOrder.order.url"
+              target="_blank"
+              rel="noopener"
+              class="flex-1 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-btn bg-accent-500 text-on-accent hover:bg-accent-600 transition-colors duration-theme shadow-btn"
+            >
+              {{ 'reseller.order_open_invoice' | t }}
+            </a>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

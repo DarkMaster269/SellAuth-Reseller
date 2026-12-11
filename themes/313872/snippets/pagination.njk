@@ -1,0 +1,86 @@
+<div class="sa-pagination mt-4 md:mt-6">
+    <nav role="navigation" aria-label="{{ 'pagination.nav_label' | t }}" class="flex items-center justify-between">
+        <div class="flex justify-between flex-1 sm:hidden">
+            {% if paginator.prev_page_url %}
+                <a href="{{ paginator.prev_page_url }}" 
+                   class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-t-primary bg-surface border border-theme rounded-input hover:text-t-primary hover:bg-accent-500/10 focus:outline-none transition-colors duration-theme">
+                    {{ 'pagination.previous' | t }}
+                </a>
+            {% else %}
+                <span 
+                   class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-t-muted bg-surface border border-theme cursor-default rounded-input">
+                    {{ 'pagination.previous' | t }}
+                </span>
+            {% endif %}
+            {% if paginator.next_page_url %}
+                <a href="{{ paginator.next_page_url }}" 
+                   class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-t-primary bg-surface border border-theme rounded-input hover:text-t-primary hover:bg-accent-500/10 focus:outline-none transition-colors duration-theme">
+                    {{ 'pagination.next' | t }}
+                </a>
+            {% else %}
+                <span 
+                   class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-t-muted bg-surface border border-theme cursor-default rounded-input">
+                    {{ 'pagination.next' | t }}
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+            <div>
+                <p class="text-sm text-t-muted">
+                    {{ 'pagination.showing' | t({ from: paginator.from, to: paginator.to, total: paginator.total }) | safe }}
+                </p>
+            </div>
+            <div>
+                <span class="relative z-0 inline-flex rounded-input">
+                    {% if paginator.prev_page_url %}
+                        <a href="{{ paginator.prev_page_url }}" 
+                           class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-t-primary bg-surface border border-theme rounded-l-input hover:text-t-primary hover:bg-accent-500/10 focus:z-10 focus:outline-none transition-colors duration-theme" 
+                           aria-label="{{ 'pagination.previous_page' | t }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        </a>
+                    {% else %}
+                        <span 
+                           class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-t-muted opacity-50 border border-theme rounded-l-input cursor-default">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        </span>
+                    {% endif %}
+
+                    {% for link in paginator.links %}
+                        {% if link.label != '&laquo; Previous' and link.label != 'Next &raquo;' %}
+                            {% if link.url %}
+                                {% if link.active %}
+                                    <span 
+                                    aria-current="page" 
+                                    class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-on-accent bg-accent-500 border border-accent-600 cursor-default">
+                                        {{ link.label }}
+                                    </span>
+                                {% else %}
+                                    <a href="{{ link.url }}" 
+                                    class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-t-primary bg-surface border border-theme hover:text-t-primary hover:bg-accent-500/10 focus:z-10 focus:outline-none transition-colors duration-theme" 
+                                    aria-label="{{ 'pagination.go_to_page' | t({ page: link.label }) }}">
+                                        {{ link.label }}
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if paginator.next_page_url %}
+                        <a href="{{ paginator.next_page_url }}" 
+                           rel="next" 
+                           class="relative inline-flex items-center px-2 py-2 -ml-px text-sm font-medium text-t-muted bg-surface border border-theme rounded-r-input hover:text-t-primary hover:bg-accent-500/10 focus:z-10 focus:outline-none transition-colors duration-theme" 
+                           aria-label="{{ 'pagination.next' | t }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </a>
+                    {% else %}
+                        <span 
+                           class="relative inline-flex items-center px-2 py-2 -ml-px text-sm font-medium text-t-muted opacity-50 border border-theme rounded-r-input cursor-default">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </nav>
+</div>

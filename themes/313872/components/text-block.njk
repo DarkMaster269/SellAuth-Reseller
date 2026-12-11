@@ -1,0 +1,58 @@
+{% set _tVariant = properties.variant if properties.variant else 'plain' %}
+{% set _tAlign = properties.header_align if properties.header_align else 'left' %}
+{% set _tWidth = properties.max_width if properties.max_width else 'default' %}
+{% set _tWidthClass = {'narrow': 'max-w-xl', 'default': 'max-w-3xl', 'wide': 'max-w-5xl', 'full': 'max-w-none'}[_tWidth] or 'max-w-3xl' %}
+{% set _tColumns = properties.columns if properties.columns else 1 %}
+
+{% macro textInner() %}
+  {% render_snippet "section-header.njk",
+    header_headline=properties.headline,
+    header_title=properties.title,
+    header_subtitle=null,
+    header_align=(properties.header_align if properties.header_align else 'left'),
+    header_highlight=properties.title_highlight
+  %}
+  {% if properties.text %}
+    <div class="sa-text-block-body text-t-muted leading-relaxed whitespace-pre-line {{ 'sm:columns-2 gap-10' if (properties.columns if properties.columns else 1) == 2 }} {{ {'left': 'text-left', 'center': 'text-center', 'right': 'text-right'}[properties.header_align if properties.header_align else 'left'] }}" data-dsr>{{ properties.text | renderString }}</div>
+  {% endif %}
+  {% if properties.buttons | length %}
+    <div class="sa-text-block-actions mt-6" data-dsr>
+      {% render_snippet "buttons.njk", buttons=properties.buttons, buttons_align=(properties.header_align if properties.header_align else 'left') %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+<section id="{{ componentId }}" class="component sa-text-block sa-text-block--{{ _tVariant }} {{ 'relative overflow-hidden' if _tVariant == 'background-image' else ('relative' if properties.bg_effect and properties.bg_effect != 'none') }} py-section" data-component-id="{{ componentId }}">
+  {% if _tVariant != 'background-image' %}
+    {% render_snippet "section-fx.njk", sfx_effect=properties.bg_effect %}
+  {% endif %}
+  {% if _tVariant == 'background-image' %}
+    {% if properties.background_image %}
+      <img src="{{ properties.background_image | imageUrl }}" alt="" class="absolute inset-0 size-full object-cover" aria-hidden="true" />
+    {% endif %}
+    <div class="absolute inset-0" style="background-color: var(--cl-overlay);" aria-hidden="true"></div>
+    <div class="wrap relative">
+      <div class="{{ _tWidthClass }} {{ 'mx-auto' if _tAlign == 'center' }} [&_h2]:!text-white [&_.text-t-muted]:!text-white/85">
+        {{ textInner() }}
+      </div>
+    </div>
+  {% elif _tVariant == 'card' %}
+    <div class="wrap">
+      <div class="{{ _tWidthClass }} {{ 'mx-auto' if _tAlign == 'center' }} rounded-card border border-theme bg-surface shadow-card p-card sm:p-8">
+        {{ textInner() }}
+      </div>
+    </div>
+  {% elif _tVariant == 'accent-tint' %}
+    <div class="wrap">
+      <div class="{{ _tWidthClass }} {{ 'mx-auto' if _tAlign == 'center' }} rounded-card border border-accent-500/25 bg-accent-500/5 p-card sm:p-8">
+        {{ textInner() }}
+      </div>
+    </div>
+  {% else %}
+    <div class="wrap">
+      <div class="{{ _tWidthClass }} {{ 'mx-auto' if _tAlign == 'center' }}">
+        {{ textInner() }}
+      </div>
+    </div>
+  {% endif %}
+</section>

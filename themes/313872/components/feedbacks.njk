@@ -1,0 +1,110 @@
+{% set _fbVariant = properties.variant if properties.variant else 'grid' %}
+{% set _fbAmount = properties.amount if properties.amount else 8 %}
+{% set _fbItems = latest_feedbacks.slice(0, _fbAmount) if latest_feedbacks else [] %}
+{% set _fbStyle = properties.card_style if properties.card_style else 'classic' %}
+{% set _fbLines = properties.message_lines if properties.message_lines else '4' %}
+{% set _fbShowImages = properties.show_images != false %}
+{% set _fbShowDate = properties.show_date != false %}
+{% set _fbShowProducts = properties.show_products != false %}
+{% set _fbVerified = properties.verified_badge if properties.verified_badge else 'verified' %}
+
+{% macro ratingSummary(align='center') %}
+  <div class="flex items-center gap-2 {{ 'justify-center' if align == 'center' }} mb-6" data-dsr>
+    <div class="flex">
+      {% for i in range(0, 5) %}
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px] {{ 'text-warning' if i < (shop.average_rating | round) else 'text-t-primary/25' }}" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      {% endfor %}
+    </div>
+    <span class="text-sm text-t-muted">{{ shop.average_rating }} · {{ 'feedback.reviews_count' | t({ count: shop.total_feedbacks }) }}</span>
+  </div>
+{% endmacro %}
+
+{% if _fbItems | length or isBuilder %}
+<section id="{{ componentId }}" class="component sa-feedbacks sa-feedbacks--{{ _fbVariant }} py-section {{ 'relative' if properties.bg_effect and properties.bg_effect != 'none' }}" data-component-id="{{ componentId }}">
+  {% render_snippet "section-fx.njk", sfx_effect=properties.bg_effect %}
+  <div class="wrap">
+    {% if not (_fbItems | length) %}
+      {% render_snippet "section-header.njk",
+        header_headline=properties.headline,
+        header_title=properties.title,
+        header_subtitle=properties.subtitle,
+        header_align=properties.header_align,
+        header_highlight=properties.title_highlight
+      %}
+      {% render_snippet "builder-note.njk", bn_text="No reviews yet. This section is hidden on your shop until the first review comes in." %}
+    {% elif _fbVariant == 'split' %}
+      <div class="flex flex-col lg:flex-row gap-10">
+        <div class="lg:w-2/5">
+          {% render_snippet "section-header.njk",
+            header_headline=properties.headline,
+            header_title=properties.title,
+            header_subtitle=properties.subtitle,
+            header_align='left',
+            header_highlight=properties.title_highlight
+          %}
+          {% if shop.total_feedbacks %}<div class="-mt-4">{{ ratingSummary('left') }}</div>{% endif %}
+          <a href="{{ '/feedback' | shopUrl }}" class="sa-feedbacks-link inline-flex items-center gap-2 text-sm text-accent-500 hover:underline underline-offset-2" data-dsr>
+            {{ 'feedback.view_all' | t }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="sa-feedbacks-items lg:w-3/5 flex flex-col gap-3">
+          {% for feedback in _fbItems %}
+            <div class="sa-feedbacks-item" data-dsr>
+              {% render_snippet "feedback-card.njk", feedback=feedback, fb_style=_fbStyle, fb_lines=_fbLines, fb_show_images=_fbShowImages, fb_show_date=_fbShowDate, fb_show_products=_fbShowProducts, fb_verified=_fbVerified %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% elif _fbVariant == 'slider' %}
+      {% render_snippet "section-header.njk",
+        header_headline=properties.headline,
+        header_title=properties.title,
+        header_subtitle=properties.subtitle,
+        header_align=properties.header_align,
+        header_highlight=properties.title_highlight
+      %}
+      {% if properties.show_rating_summary != false and shop.total_feedbacks %}{{ ratingSummary() }}{% endif %}
+      <div
+        class="splide"
+        data-dsr
+        x-data
+        x-init="new Splide($el, {
+          perPage: 3,
+          gap: 'var(--grid-gap)',
+          arrows: true,
+          pagination: true,
+          type: 'loop',
+          breakpoints: { 1024: { perPage: 2 }, 640: { perPage: 1 } }
+        }).mount()"
+      >
+        <div class="splide__track">
+          <ul class="splide__list">
+            {% for feedback in _fbItems %}
+              <li class="sa-feedbacks-item splide__slide p-1">
+                {% render_snippet "feedback-card.njk", feedback=feedback, fb_style=_fbStyle, fb_lines=_fbLines, fb_show_images=_fbShowImages, fb_show_date=_fbShowDate, fb_show_products=_fbShowProducts, fb_verified=_fbVerified %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% else %}
+      {% render_snippet "section-header.njk",
+        header_headline=properties.headline,
+        header_title=properties.title,
+        header_subtitle=properties.subtitle,
+        header_align=properties.header_align,
+        header_highlight=properties.title_highlight
+      %}
+      {% if properties.show_rating_summary != false and shop.total_feedbacks %}{{ ratingSummary(properties.header_align if properties.header_align else 'center') }}{% endif %}
+      <div class="sa-feedbacks-items grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-grid-gap">
+        {% for feedback in _fbItems %}
+          <div class="sa-feedbacks-item" data-dsr>
+            {% render_snippet "feedback-card.njk", feedback=feedback, fb_style=_fbStyle, fb_lines=_fbLines, fb_show_images=_fbShowImages, fb_show_date=_fbShowDate, fb_show_products=_fbShowProducts, fb_verified=_fbVerified %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

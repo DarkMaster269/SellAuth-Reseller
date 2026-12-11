@@ -1,0 +1,5018 @@
+{
+    "global": {
+        "properties": {
+            "color_scheme_default": {
+                "label": "Default Color Scheme",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "system",
+                        "label": "System"
+                    },
+                    {
+                        "value": "dark",
+                        "label": "Dark"
+                    },
+                    {
+                        "value": "light",
+                        "label": "Light"
+                    }
+                ],
+                "default": "system",
+                "help": "Scheme shown on a visitor's first visit. 'system' follows their device preference. Visitors can switch anytime with the navbar toggle."
+            },
+            "accent_color": {
+                "label": "Accent Color",
+                "type": "color",
+                "default": "#2B5FE3",
+                "help": "Brand color used for buttons, links and highlights in both schemes."
+            },
+            "on_accent_color": {
+                "label": "Text on Accent",
+                "type": "color",
+                "default": "#FFFFFF",
+                "help": "Text color used on top of accent-colored buttons and badges. Keep high contrast with the accent color."
+            },
+            "success_color": {
+                "label": "Success Color",
+                "type": "color",
+                "default": "#16A34A"
+            },
+            "warning_color": {
+                "label": "Warning Color",
+                "type": "color",
+                "default": "#D97706"
+            },
+            "error_color": {
+                "label": "Error Color",
+                "type": "color",
+                "default": "#DC2626"
+            },
+            "overlay_color": {
+                "label": "Overlay Color",
+                "type": "color",
+                "default": "#05070B",
+                "help": "Backdrop behind modals and drawers."
+            },
+            "overlay_opacity": {
+                "label": "Overlay Opacity",
+                "type": "select",
+                "options": [
+                    {
+                        "value": "0.4",
+                        "label": "40%"
+                    },
+                    {
+                        "value": "0.5",
+                        "label": "50%"
+                    },
+                    {
+                        "value": "0.6",
+                        "label": "60%"
+                    },
+                    {
+                        "value": "0.7",
+                        "label": "70%"
+                    },
+                    {
+                        "value": "0.8",
+                        "label": "80%"
+                    }
+                ],
+                "default": "0.6"
+            },
+            "light_background_color": {
+                "label": "Light · Page Background",
+                "type": "color",
+                "default": "#F7F8FA"
+            },
+            "light_surface_color": {
+                "label": "Light · Surface",
+                "type": "color",
+                "default": "#FFFFFF",
+                "help": "Cards and panels in the light scheme."
+            },
+            "light_surface_raised_color": {
+                "label": "Light · Raised Surface",
+                "type": "color",
+                "default": "#FFFFFF",
+                "help": "Dropdowns, popovers and modals in the light scheme."
+            },
+            "light_text_primary_color": {
+                "label": "Light · Text",
+                "type": "color",
+                "default": "#16181D"
+            },
+            "light_text_muted_color": {
+                "label": "Light · Muted Text",
+                "type": "color",
+                "default": "#5B6472"
+            },
+            "light_border_color": {
+                "label": "Light · Border Color",
+                "type": "color",
+                "default": "#101319"
+            },
+            "light_border_opacity": {
+                "label": "Light · Border Opacity",
+                "type": "select",
+                "options": [
+                    {
+                        "value": "0.05",
+                        "label": "5%"
+                    },
+                    {
+                        "value": "0.08",
+                        "label": "8%"
+                    },
+                    {
+                        "value": "0.1",
+                        "label": "10%"
+                    },
+                    {
+                        "value": "0.15",
+                        "label": "15%"
+                    },
+                    {
+                        "value": "0.25",
+                        "label": "25%"
+                    },
+                    {
+                        "value": "1",
+                        "label": "100%"
+                    }
+                ],
+                "default": "0.1"
+            },
+            "dark_background_color": {
+                "label": "Dark · Page Background",
+                "type": "color",
+                "default": "#0C0E12"
+            },
+            "dark_surface_color": {
+                "label": "Dark · Surface",
+                "type": "color",
+                "default": "#14171D",
+                "help": "Cards and panels in the dark scheme."
+            },
+            "dark_surface_raised_color": {
+                "label": "Dark · Raised Surface",
+                "type": "color",
+                "default": "#1B1F27",
+                "help": "Dropdowns, popovers and modals in the dark scheme."
+            },
+            "dark_text_primary_color": {
+                "label": "Dark · Text",
+                "type": "color",
+                "default": "#F3F4F6"
+            },
+            "dark_text_muted_color": {
+                "label": "Dark · Muted Text",
+                "type": "color",
+                "default": "#9AA3B0"
+            },
+            "dark_border_color": {
+                "label": "Dark · Border Color",
+                "type": "color",
+                "default": "#FFFFFF"
+            },
+            "dark_border_opacity": {
+                "label": "Dark · Border Opacity",
+                "type": "select",
+                "options": [
+                    {
+                        "value": "0.05",
+                        "label": "5%"
+                    },
+                    {
+                        "value": "0.08",
+                        "label": "8%"
+                    },
+                    {
+                        "value": "0.09",
+                        "label": "9%"
+                    },
+                    {
+                        "value": "0.12",
+                        "label": "12%"
+                    },
+                    {
+                        "value": "0.18",
+                        "label": "18%"
+                    },
+                    {
+                        "value": "1",
+                        "label": "100%"
+                    }
+                ],
+                "default": "0.09"
+            },
+            "font_heading": {
+                "label": "Heading Font",
+                "type": "font",
+                "default": "Geist"
+            },
+            "font_body": {
+                "label": "Body Font",
+                "type": "font",
+                "default": "Geist"
+            },
+            "heading_weight": {
+                "label": "Heading Weight",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "500",
+                        "label": "Medium"
+                    },
+                    {
+                        "value": "600",
+                        "label": "Semibold"
+                    },
+                    {
+                        "value": "700",
+                        "label": "Bold"
+                    },
+                    {
+                        "value": "800",
+                        "label": "Extrabold"
+                    }
+                ],
+                "default": "600"
+            },
+            "body_weight": {
+                "label": "Body Weight",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "400",
+                        "label": "Regular"
+                    },
+                    {
+                        "value": "500",
+                        "label": "Medium"
+                    }
+                ],
+                "default": "400"
+            },
+            "base_font_size": {
+                "label": "Base Font Size (px)",
+                "type": "select",
+                "options": [
+                    {
+                        "value": "14",
+                        "label": "14px"
+                    },
+                    {
+                        "value": "15",
+                        "label": "15px"
+                    },
+                    {
+                        "value": "16",
+                        "label": "16px"
+                    },
+                    {
+                        "value": "17",
+                        "label": "17px"
+                    },
+                    {
+                        "value": "18",
+                        "label": "18px"
+                    }
+                ],
+                "default": "16",
+                "help": "Root font size. Everything scales with it."
+            },
+            "heading_scale": {
+                "label": "Heading Size Scale",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "sm",
+                        "label": "Small"
+                    },
+                    {
+                        "value": "md",
+                        "label": "Medium"
+                    },
+                    {
+                        "value": "lg",
+                        "label": "Large"
+                    }
+                ],
+                "default": "md",
+                "help": "Overall size of section titles and page headings."
+            },
+            "title_highlight": {
+                "label": "Title Highlight Style",
+                "type": "select",
+                "options": [
+                    {
+                        "value": "none",
+                        "label": "None"
+                    },
+                    {
+                        "value": "accent",
+                        "label": "Accent color"
+                    },
+                    {
+                        "value": "underline",
+                        "label": "Underline"
+                    },
+                    {
+                        "value": "thick",
+                        "label": "Thick underline"
+                    },
+                    {
+                        "value": "side",
+                        "label": "Side line"
+                    }
+                ],
+                "default": "accent",
+                "help": "How words wrapped in *asterisks* inside titles are highlighted. 'side' draws a line left of the whole title."
+            },
+            "eyebrow_style": {
+                "label": "Section Eyebrow Style",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "text",
+                        "label": "Text"
+                    },
+                    {
+                        "value": "pill",
+                        "label": "Pill"
+                    }
+                ],
+                "default": "text",
+                "help": "How section eyebrow texts render across the site: plain accent text or a bordered chip with an accent dot. The hero has its own eyebrow style."
+            },
+            "badge_style": {
+                "label": "Product Badge Style",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "tinted",
+                        "label": "Tinted"
+                    },
+                    {
+                        "value": "solid",
+                        "label": "Solid"
+                    }
+                ],
+                "default": "tinted",
+                "help": "'tinted' renders card badges as translucent chips in the badge color, 'solid' fills them."
+            },
+            "background_attachment": {
+                "label": "Background Attachment",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "scroll",
+                        "label": "Scroll"
+                    },
+                    {
+                        "value": "fixed",
+                        "label": "Fixed"
+                    }
+                ],
+                "default": "scroll",
+                "help": "How full-page background effects behave when visitors scroll. 'scroll' anchors them to the page so they move with the content; 'fixed' pins them to the screen. The logo watermark is always pinned."
+            },
+            "background_pattern": {
+                "label": "Background Pattern",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "none",
+                        "label": "None"
+                    },
+                    {
+                        "value": "grid",
+                        "label": "Grid"
+                    },
+                    {
+                        "value": "dots",
+                        "label": "Dots"
+                    }
+                ],
+                "default": "none",
+                "help": "Full-page pattern drawn behind all content. Uses the text color at low opacity so it adapts to both color schemes."
+            },
+            "background_pattern_fade": {
+                "label": "Background Pattern Fade",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "top",
+                        "label": "Top"
+                    },
+                    {
+                        "value": "center",
+                        "label": "Center"
+                    },
+                    {
+                        "value": "uniform",
+                        "label": "Uniform"
+                    }
+                ],
+                "default": "top",
+                "help": "Where the background pattern is visible: fading down from the top, a soft spot in the center, or evenly across the whole page."
+            },
+            "background_glow": {
+                "label": "Background Glow",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "none",
+                        "label": "None"
+                    },
+                    {
+                        "value": "top",
+                        "label": "Top"
+                    },
+                    {
+                        "value": "corners",
+                        "label": "Corners"
+                    },
+                    {
+                        "value": "ambient",
+                        "label": "Ambient"
+                    }
+                ],
+                "default": "none",
+                "help": "Accent-colored glow behind the page. 'top' is a single halo behind the header, 'corners' two slowly drifting blobs in opposite corners, 'ambient' a large soft wash in the center."
+            },
+            "background_glow_strength": {
+                "label": "Background Glow Strength",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "soft",
+                        "label": "Soft"
+                    },
+                    {
+                        "value": "medium",
+                        "label": "Medium"
+                    },
+                    {
+                        "value": "strong",
+                        "label": "Strong"
+                    }
+                ],
+                "default": "soft"
+            },
+            "snow": {
+                "label": "Falling Snow",
+                "type": "toggle",
+                "default": false,
+                "help": "Snowflakes falling over the whole page. Hidden for visitors with reduced motion enabled."
+            },
+            "snow_amount": {
+                "label": "Snow Amount",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "light",
+                        "label": "Light"
+                    },
+                    {
+                        "value": "medium",
+                        "label": "Medium"
+                    },
+                    {
+                        "value": "heavy",
+                        "label": "Heavy"
+                    }
+                ],
+                "default": "light"
+            },
+            "breadcrumbs_enabled": {
+                "label": "Show Breadcrumbs",
+                "type": "toggle",
+                "default": true,
+                "help": "Trail above page content on product, category and other subpages. Hidden automatically on pages without a trail."
+            },
+            "breadcrumbs_separator": {
+                "label": "Breadcrumb Separator",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "chevron",
+                        "label": "Chevron"
+                    },
+                    {
+                        "value": "slash",
+                        "label": "Slash"
+                    },
+                    {
+                        "value": "dot",
+                        "label": "Dot"
+                    }
+                ],
+                "default": "chevron"
+            },
+            "button_shape": {
+                "label": "Button Shape",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "sharp",
+                        "label": "Sharp"
+                    },
+                    {
+                        "value": "rounded",
+                        "label": "Rounded"
+                    },
+                    {
+                        "value": "pill",
+                        "label": "Pill"
+                    }
+                ],
+                "default": "rounded"
+            },
+            "radius_card": {
+                "label": "Card Corner Radius (px)",
+                "type": "number",
+                "default": 10
+            },
+            "radius_input": {
+                "label": "Input Corner Radius (px)",
+                "type": "number",
+                "default": 8
+            },
+            "radius_badge": {
+                "label": "Badge Corner Radius (px)",
+                "type": "number",
+                "default": 9999,
+                "help": "9999 makes badges fully pill-shaped."
+            },
+            "border_width": {
+                "label": "Border Width (px)",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "1",
+                        "label": "1px"
+                    },
+                    {
+                        "value": "2",
+                        "label": "2px"
+                    }
+                ],
+                "default": "1"
+            },
+            "shadow_card": {
+                "label": "Card Shadow",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "none",
+                        "label": "None"
+                    },
+                    {
+                        "value": "sm",
+                        "label": "Small"
+                    },
+                    {
+                        "value": "md",
+                        "label": "Medium"
+                    },
+                    {
+                        "value": "lg",
+                        "label": "Large"
+                    }
+                ],
+                "default": "none",
+                "help": "Cards keep their border either way; shadows are off by default."
+            },
+            "shadow_button": {
+                "label": "Button Shadow",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "none",
+                        "label": "None"
+                    },
+                    {
+                        "value": "sm",
+                        "label": "Small"
+                    },
+                    {
+                        "value": "md",
+                        "label": "Medium"
+                    }
+                ],
+                "default": "none"
+            },
+            "shadow_nav": {
+                "label": "Navbar Shadow",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "none",
+                        "label": "None"
+                    },
+                    {
+                        "value": "sm",
+                        "label": "Small"
+                    },
+                    {
+                        "value": "md",
+                        "label": "Medium"
+                    }
+                ],
+                "default": "none"
+            },
+            "shadow_modal": {
+                "label": "Modal & Drawer Shadow",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "none",
+                        "label": "None"
+                    },
+                    {
+                        "value": "sm",
+                        "label": "Small"
+                    },
+                    {
+                        "value": "md",
+                        "label": "Medium"
+                    },
+                    {
+                        "value": "lg",
+                        "label": "Large"
+                    }
+                ],
+                "default": "md"
+            },
+            "section_padding_y": {
+                "label": "Section Vertical Padding (px)",
+                "type": "number",
+                "default": 72,
+                "help": "Vertical breathing room inside each homepage section."
+            },
+            "section_gap": {
+                "label": "Extra Gap Between Sections (px)",
+                "type": "number",
+                "default": 0
+            },
+            "container_width": {
+                "label": "Content Width",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "narrow",
+                        "label": "Narrow"
+                    },
+                    {
+                        "value": "default",
+                        "label": "Default"
+                    },
+                    {
+                        "value": "wide",
+                        "label": "Wide"
+                    },
+                    {
+                        "value": "full",
+                        "label": "Full width"
+                    }
+                ],
+                "default": "default"
+            },
+            "content_density": {
+                "label": "Content Density",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "compact",
+                        "label": "Compact"
+                    },
+                    {
+                        "value": "default",
+                        "label": "Default"
+                    },
+                    {
+                        "value": "spacious",
+                        "label": "Spacious"
+                    }
+                ],
+                "default": "default",
+                "help": "Scales card padding and grid gaps."
+            },
+            "enable_scroll_reveal": {
+                "label": "Reveal Sections on Scroll",
+                "type": "toggle",
+                "default": true
+            },
+            "transition_duration": {
+                "label": "Transition Speed (ms)",
+                "type": "select",
+                "options": [
+                    {
+                        "value": "100",
+                        "label": "100ms"
+                    },
+                    {
+                        "value": "150",
+                        "label": "150ms"
+                    },
+                    {
+                        "value": "200",
+                        "label": "200ms"
+                    },
+                    {
+                        "value": "300",
+                        "label": "300ms"
+                    },
+                    {
+                        "value": "450",
+                        "label": "450ms"
+                    }
+                ],
+                "default": "200"
+            },
+            "card_hover_effect": {
+                "label": "Card Hover Effect",
+                "type": "select",
+                "options": [
+                    {
+                        "value": "none",
+                        "label": "None"
+                    },
+                    {
+                        "value": "lift",
+                        "label": "Lift"
+                    },
+                    {
+                        "value": "border",
+                        "label": "Border"
+                    }
+                ],
+                "default": "lift",
+                "help": "Applied to product, blog and content cards."
+            },
+            "button_hover_effect": {
+                "label": "Button Hover Effect",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "none",
+                        "label": "None"
+                    },
+                    {
+                        "value": "grow",
+                        "label": "Grow"
+                    },
+                    {
+                        "value": "shine",
+                        "label": "Shine"
+                    }
+                ],
+                "default": "none"
+            },
+            "announcement_scroll_duration": {
+                "label": "Announcement Scroll Duration (s)",
+                "type": "number",
+                "default": 25,
+                "help": "Lower is faster. Used by scrolling announcement bars and marquees."
+            },
+            "cart_mode": {
+                "label": "Cart Style",
+                "type": "select",
+                "options": [
+                    {
+                        "value": "drawer-right",
+                        "label": "Drawer"
+                    },
+                    {
+                        "value": "page",
+                        "label": "Page only"
+                    }
+                ],
+                "default": "drawer-right",
+                "help": "How the cart opens from the navbar. 'Drawer' slides in from the right, 'Page only' always navigates to the cart page instead."
+            },
+            "add_to_cart_behavior": {
+                "label": "After Adding to Cart",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "open-cart",
+                        "label": "Open cart"
+                    },
+                    {
+                        "value": "toast",
+                        "label": "Toast"
+                    },
+                    {
+                        "value": "none",
+                        "label": "None"
+                    }
+                ],
+                "default": "open-cart",
+                "help": "'open-cart' opens the cart panel, 'toast' shows a small confirmation."
+            },
+            "group_modal_product_card_type": {
+                "label": "Group Modal Card Type",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "list",
+                        "label": "List"
+                    },
+                    {
+                        "value": "grid",
+                        "label": "Grid"
+                    }
+                ],
+                "default": "grid"
+            },
+            "show_product_images": {
+                "label": "Show Product Images",
+                "type": "toggle",
+                "default": true,
+                "help": "Off removes every product and group image site-wide, with no placeholder. Cards, the product page, cart, search and upsells switch to a text-only layout."
+            },
+            "show_category_images": {
+                "label": "Show Category Images",
+                "type": "toggle",
+                "default": true,
+                "help": "Off removes category images with no placeholder."
+            },
+            "product_card_image_aspect_ratio": {
+                "label": "Product Card Image Aspect Ratio",
+                "type": "aspect_ratio",
+                "default": "16/9",
+                "datalist": [
+                    "1/1",
+                    "4/3",
+                    "16/9",
+                    "3/4",
+                    "2/3"
+                ],
+                "help": "Unused when Show Product Images is off."
+            },
+            "product_page_image_aspect_ratio": {
+                "label": "Product Page Image Aspect Ratio",
+                "type": "aspect_ratio",
+                "default": "16/9",
+                "datalist": [
+                    "1/1",
+                    "4/3",
+                    "16/9",
+                    "3/4",
+                    "2/3"
+                ],
+                "help": "Unused when Show Product Images is off."
+            },
+            "product_image_fit": {
+                "label": "Product Image Fit",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "cover",
+                        "label": "Cover"
+                    },
+                    {
+                        "value": "contain",
+                        "label": "Contain"
+                    }
+                ],
+                "default": "cover",
+                "help": "Unused when Show Product Images is off."
+            },
+            "group_card_image_aspect_ratio": {
+                "label": "Group Card Image Aspect Ratio",
+                "type": "aspect_ratio",
+                "default": "16/9",
+                "datalist": [
+                    "1/1",
+                    "4/3",
+                    "16/9",
+                    "3/4",
+                    "2/3"
+                ],
+                "help": "Also used by category cards. Unused when both Show Product Images and Show Category Images are off."
+            },
+            "group_image_fit": {
+                "label": "Group Image Fit",
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "cover",
+                        "label": "Cover"
+                    },
+                    {
+                        "value": "contain",
+                        "label": "Contain"
+                    }
+                ],
+                "default": "cover",
+                "help": "Also used by category cards. Unused when both Show Product Images and Show Category Images are off."
+            },
+            "blog_card_image_aspect_ratio": {
+                "label": "Blog Card Image Aspect Ratio",
+                "type": "aspect_ratio",
+                "default": "16/9",
+                "datalist": [
+                    "1/1",
+                    "4/3",
+                    "16/9"
+                ]
+            }
+        }
+    },
+    "components": {
+        "announcement": {
+            "label": "Announcement Bar",
+            "global": true,
+            "order": 0,
+            "properties": {
+                "announcements": {
+                    "label": "Announcements",
+                    "type": "list",
+                    "maxItems": 10,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "New announcement"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text"
+                        },
+                        "new_tab": {
+                            "label": "Open in New Tab",
+                            "type": "toggle",
+                            "default": false
+                        }
+                    },
+                    "default": []
+                },
+                "animation": {
+                    "label": "Animation",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "scroll",
+                            "label": "Scrolling"
+                        },
+                        {
+                            "value": "fade",
+                            "label": "Fading"
+                        },
+                        {
+                            "value": "static",
+                            "label": "Static"
+                        }
+                    ],
+                    "default": "scroll",
+                    "help": "'scroll' is a continuous marquee, 'fade' rotates announcements, 'static' shows the first one."
+                },
+                "bar_style": {
+                    "label": "Bar Style",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "accent",
+                            "label": "Accent"
+                        },
+                        {
+                            "value": "neutral",
+                            "label": "Neutral"
+                        }
+                    ],
+                    "default": "accent"
+                }
+            }
+        },
+        "navbar": {
+            "label": "Navbar",
+            "global": true,
+            "order": 1,
+            "properties": {
+                "variant": {
+                    "label": "Layout",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "classic",
+                            "label": "Classic"
+                        },
+                        {
+                            "value": "floating-pill",
+                            "label": "Floating pill"
+                        },
+                        {
+                            "value": "centered-logo",
+                            "label": "Centered logo"
+                        },
+                        {
+                            "value": "two-row",
+                            "label": "Two rows"
+                        }
+                    ],
+                    "default": "classic",
+                    "help": "'classic' puts links right of the logo, 'floating-pill' detaches the bar into a rounded container, 'centered-logo' centers the logo between links and actions, 'two-row' adds a second row with links and an optional search field."
+                },
+                "sticky": {
+                    "label": "Stick to Top",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_logo": {
+                    "label": "Show Logo",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_shop_name": {
+                    "label": "Show Shop Name",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_search": {
+                    "label": "Show Search",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_scheme_toggle": {
+                    "label": "Show Light/Dark Toggle",
+                    "type": "toggle",
+                    "default": true
+                },
+                "links": {
+                    "label": "Links",
+                    "type": "list",
+                    "maxItems": 14,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "New link"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "/"
+                        },
+                        "new_tab": {
+                            "label": "Open in New Tab",
+                            "type": "toggle",
+                            "default": false
+                        }
+                    },
+                    "default": [
+                        {
+                            "text": "Home",
+                            "link": "/",
+                            "new_tab": false
+                        },
+                        {
+                            "text": "Products",
+                            "link": "/products",
+                            "new_tab": false
+                        }
+                    ]
+                },
+                "hide_currency_selector": {
+                    "label": "Hide Currency Selector",
+                    "type": "toggle",
+                    "default": true
+                },
+                "hide_language_selector": {
+                    "label": "Hide Language Selector",
+                    "type": "toggle",
+                    "default": false
+                },
+                "currencies": {
+                    "label": "Currencies",
+                    "type": "text",
+                    "default": "usd,eur,gbp,cad,aud",
+                    "help": "Comma-separated currency codes to offer in the picker, e.g. 'usd,eur,gbp'. Leave empty to show every supported currency. Your shop's default currency is always included."
+                },
+                "locale_picker": {
+                    "label": "Language and Currency Picker",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "combined",
+                            "label": "One button"
+                        },
+                        {
+                            "value": "separate",
+                            "label": "Two dropdowns"
+                        }
+                    ],
+                    "default": "combined",
+                    "help": "One button opens a single dialog for language and currency. Two dropdowns places them side by side."
+                },
+                "hide_customer_dashboard": {
+                    "label": "Hide Account Button",
+                    "type": "toggle",
+                    "default": false
+                },
+                "hide_cart": {
+                    "label": "Hide Cart Button",
+                    "type": "toggle",
+                    "default": false
+                }
+            }
+        },
+        "footer": {
+            "label": "Footer",
+            "global": true,
+            "order": -1,
+            "properties": {
+                "variant": {
+                    "label": "Layout",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "columns",
+                            "label": "Columns"
+                        },
+                        {
+                            "value": "centered",
+                            "label": "Centered"
+                        },
+                        {
+                            "value": "minimal",
+                            "label": "Minimal bar"
+                        }
+                    ],
+                    "default": "columns",
+                    "help": "'columns' shows the brand block plus up to three link columns, 'centered' stacks everything centered, 'minimal' is a single row."
+                },
+                "show_logo": {
+                    "label": "Show Logo",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_shop_name": {
+                    "label": "Show Shop Name",
+                    "type": "toggle",
+                    "default": true
+                },
+                "description": {
+                    "label": "Description",
+                    "type": "textarea"
+                },
+                "show_socials": {
+                    "label": "Show Social Links",
+                    "type": "toggle",
+                    "default": true
+                },
+                "socials": {
+                    "label": "Social Links",
+                    "type": "list",
+                    "maxItems": 16,
+                    "properties": {
+                        "name": {
+                            "label": "Name",
+                            "type": "text",
+                            "default": "Discord"
+                        },
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon",
+                            "default": "fab fa-discord"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text"
+                        }
+                    },
+                    "default": []
+                },
+                "links_title": {
+                    "label": "Column 1 Title",
+                    "type": "text",
+                    "default": "Shop"
+                },
+                "links": {
+                    "label": "Column 1 Links",
+                    "type": "list",
+                    "maxItems": 14,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "New link"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "/"
+                        }
+                    },
+                    "default": []
+                },
+                "links_2_title": {
+                    "label": "Column 2 Title",
+                    "type": "text",
+                    "default": "Account"
+                },
+                "links_2": {
+                    "label": "Column 2 Links",
+                    "type": "list",
+                    "maxItems": 14,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "New link"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "/"
+                        }
+                    },
+                    "default": []
+                },
+                "links_3_title": {
+                    "label": "Column 3 Title",
+                    "type": "text",
+                    "default": "Legal"
+                },
+                "links_3": {
+                    "label": "Column 3 Links",
+                    "type": "list",
+                    "maxItems": 14,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "New link"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "/"
+                        }
+                    },
+                    "default": []
+                },
+                "legal_links_auto": {
+                    "label": "Auto-link legal pages",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Adds a link for every enabled legal page after your own links. Pages you already link are not repeated."
+                },
+                "copyright": {
+                    "label": "Copyright Text",
+                    "type": "textarea",
+                    "default": "© {{ '' | currentYear }} {{ shop.name }}. All rights reserved."
+                },
+                "show_language_selector": {
+                    "label": "Show Language Selector",
+                    "type": "toggle",
+                    "default": false,
+                    "help": "Adds the language switcher to the footer. With the one-button picker it also offers currency. Independent of the navbar one, so you can show it in either place or both."
+                }
+            }
+        },
+        "products": {
+            "label": "Products",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Our *products*",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "layout": {
+                    "label": "Layout",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "grid",
+                            "label": "Grid"
+                        },
+                        {
+                            "value": "carousel",
+                            "label": "Carousel"
+                        },
+                        {
+                            "value": "list",
+                            "label": "List"
+                        }
+                    ],
+                    "default": "grid"
+                },
+                "columns": {
+                    "label": "Columns",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "2"
+                        },
+                        {
+                            "value": "3",
+                            "label": "3"
+                        },
+                        {
+                            "value": "4",
+                            "label": "4"
+                        }
+                    ],
+                    "default": "3"
+                },
+                "card_style": {
+                    "label": "Card Style",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "flat-divider",
+                            "label": "Flat divider"
+                        },
+                        {
+                            "value": "padded-detail",
+                            "label": "Padded detail"
+                        },
+                        {
+                            "value": "media-overlay",
+                            "label": "Media overlay"
+                        },
+                        {
+                            "value": "compact-row",
+                            "label": "Compact row"
+                        }
+                    ],
+                    "default": "flat-divider",
+                    "help": "'flat-divider' is a clean bordered card, 'padded-detail' adds a price row with an arrow, 'media-overlay' puts text on the image, 'compact-row' is a horizontal card."
+                },
+                "badge_position": {
+                    "label": "Badge Position",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "top-right",
+                            "label": "Top right"
+                        },
+                        {
+                            "value": "top-left",
+                            "label": "Top left"
+                        },
+                        {
+                            "value": "none",
+                            "label": "Hidden"
+                        }
+                    ],
+                    "default": "top-right"
+                },
+                "show_status": {
+                    "label": "Show Status Pill",
+                    "type": "toggle",
+                    "default": false,
+                    "help": "Shows each product's status (color + text) as a pulsing pill on the card."
+                },
+                "card_subtext": {
+                    "label": "Card Subtext",
+                    "type": "text",
+                    "help": "Small line under the stock text on every card, e.g. \"Instant delivery\"."
+                },
+                "price_format": {
+                    "label": "Price Range Format",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "range",
+                            "label": "Range"
+                        },
+                        {
+                            "value": "from",
+                            "label": "From"
+                        }
+                    ],
+                    "default": "range",
+                    "help": "'from' shows 9.99+ instead of 9.99 – 19.99."
+                },
+                "show_searchbar": {
+                    "label": "Show Search Field",
+                    "type": "toggle",
+                    "default": false
+                },
+                "carousel_arrows": {
+                    "label": "Carousel Arrows",
+                    "type": "toggle",
+                    "default": true
+                },
+                "carousel_pagination": {
+                    "label": "Carousel Dots",
+                    "type": "toggle",
+                    "default": false
+                },
+                "carousel_autoplay": {
+                    "label": "Carousel Autoplay",
+                    "type": "toggle",
+                    "default": false
+                },
+                "carousel_loop": {
+                    "label": "Carousel Loop",
+                    "type": "toggle",
+                    "default": false
+                },
+                "ids": {
+                    "label": "Products & Groups",
+                    "type": "products_and_groups"
+                },
+                "bg_effect": {
+                    "label": "Background Effect",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid pattern"
+                        },
+                        {
+                            "value": "dots",
+                            "label": "Dot pattern"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative background for this section only: subtle grid or dot pattern."
+                }
+            }
+        },
+        "categories": {
+            "label": "Categories",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Shop by *category*"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "variant": {
+                    "label": "Variant",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "cards",
+                            "label": "Cards"
+                        },
+                        {
+                            "value": "pills",
+                            "label": "Pills"
+                        },
+                        {
+                            "value": "carousel",
+                            "label": "Carousel"
+                        }
+                    ],
+                    "default": "cards"
+                },
+                "columns": {
+                    "label": "Columns",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "2"
+                        },
+                        {
+                            "value": "3",
+                            "label": "3"
+                        },
+                        {
+                            "value": "4",
+                            "label": "4"
+                        }
+                    ],
+                    "default": "4"
+                },
+                "carousel_arrows": {
+                    "label": "Carousel Arrows",
+                    "type": "toggle",
+                    "default": true
+                },
+                "carousel_pagination": {
+                    "label": "Carousel Dots",
+                    "type": "toggle",
+                    "default": false
+                },
+                "carousel_autoplay": {
+                    "label": "Carousel Autoplay",
+                    "type": "toggle",
+                    "default": false
+                },
+                "carousel_loop": {
+                    "label": "Carousel Loop",
+                    "type": "toggle",
+                    "default": false
+                },
+                "bg_effect": {
+                    "label": "Background Effect",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid pattern"
+                        },
+                        {
+                            "value": "dots",
+                            "label": "Dot pattern"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative background for this section only: subtle grid or dot pattern."
+                }
+            }
+        },
+        "hero": {
+            "label": "Hero",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "variant": {
+                    "label": "Variant",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "centered",
+                            "label": "Centered"
+                        },
+                        {
+                            "value": "split-media",
+                            "label": "Split media"
+                        },
+                        {
+                            "value": "background-image",
+                            "label": "Background image"
+                        },
+                        {
+                            "value": "product-spotlight",
+                            "label": "Product spotlight"
+                        }
+                    ],
+                    "default": "centered",
+                    "help": "'centered' is text only, 'split-media' pairs text with an image or video, 'background-image' overlays text on a full-width image, 'product-spotlight' features a product card."
+                },
+                "background_style": {
+                    "label": "Background",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "glow",
+                            "label": "Glow"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid"
+                        },
+                        {
+                            "value": "grid-glow",
+                            "label": "Grid + glow"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative backdrop behind the hero: a soft accent glow, a fading grid, or both. Not used by the background-image variant."
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text",
+                    "help": "Placeholders like {{ shop.total_customers }} work. Hidden while that stat is still 0."
+                },
+                "eyebrow_style": {
+                    "label": "Eyebrow Style",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "text",
+                            "label": "Text"
+                        },
+                        {
+                            "value": "pill",
+                            "label": "Pill"
+                        }
+                    ],
+                    "default": "text",
+                    "help": "'pill' renders the eyebrow as a bordered chip with an optional badge and link."
+                },
+                "headline_badge": {
+                    "label": "Eyebrow Badge",
+                    "type": "text",
+                    "help": "Short accent chip inside the pill eyebrow, e.g. 'New'."
+                },
+                "headline_link": {
+                    "label": "Eyebrow Link",
+                    "type": "text",
+                    "help": "Makes the pill eyebrow clickable and adds an arrow."
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Everything you need, delivered *instantly*",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "textarea"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "buttons": {
+                    "label": "Buttons",
+                    "type": "list",
+                    "maxItems": 6,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "Browse products"
+                        },
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "/products"
+                        },
+                        "new_tab": {
+                            "label": "Open in New Tab",
+                            "type": "toggle",
+                            "default": false
+                        },
+                        "color": {
+                            "label": "Color",
+                            "type": "select",
+                            "options": [
+                                "primary",
+                                "secondary"
+                            ],
+                            "default": "primary"
+                        },
+                        "style": {
+                            "label": "Style",
+                            "type": "select",
+                            "options": [
+                                "solid",
+                                "outline",
+                                "ghost"
+                            ],
+                            "default": "solid"
+                        }
+                    },
+                    "default": []
+                },
+                "show_searchbar": {
+                    "label": "Show Search Field",
+                    "type": "toggle",
+                    "default": false
+                },
+                "trust_items": {
+                    "label": "Trust Line",
+                    "type": "list",
+                    "maxItems": 6,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "Instant delivery"
+                        }
+                    },
+                    "default": [],
+                    "help": "Small checkmarked reassurances under the buttons, e.g. \"No account needed\"."
+                },
+                "chips": {
+                    "label": "Feature Chips",
+                    "type": "list",
+                    "maxItems": 8,
+                    "properties": {
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon"
+                        },
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "New feature"
+                        }
+                    },
+                    "default": [],
+                    "help": "Bordered chips under the trust line for platforms, integrations or perks."
+                },
+                "height": {
+                    "label": "Height",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "short",
+                            "label": "Short"
+                        },
+                        {
+                            "value": "medium",
+                            "label": "Medium"
+                        },
+                        {
+                            "value": "tall",
+                            "label": "Tall"
+                        }
+                    ],
+                    "default": "medium"
+                },
+                "alignment": {
+                    "label": "Text Alignment (background-image)",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "media_position": {
+                    "label": "Media Position (split-media)",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        },
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        }
+                    ],
+                    "default": "right"
+                },
+                "background_image": {
+                    "label": "Background Image",
+                    "type": "image"
+                },
+                "side_image": {
+                    "label": "Side Image",
+                    "type": "image"
+                },
+                "side_video_link": {
+                    "label": "Side YouTube Link",
+                    "type": "text"
+                },
+                "ids": {
+                    "label": "Spotlight Product",
+                    "type": "products_and_groups",
+                    "help": "Product featured by the product-spotlight variant. Defaults to your top product."
+                }
+            }
+        },
+        "features": {
+            "label": "Features",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "variant": {
+                    "label": "Variant",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "icon-grid",
+                            "label": "Icon grid"
+                        },
+                        {
+                            "value": "split-highlights",
+                            "label": "Split highlights"
+                        },
+                        {
+                            "value": "checklist",
+                            "label": "Checklist"
+                        }
+                    ],
+                    "default": "icon-grid",
+                    "help": "'icon-grid' shows feature cards, 'split-highlights' pairs a text column with a highlight grid, 'checklist' stacks checkmarked rows."
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Why buy from us"
+                },
+                "text": {
+                    "label": "Intro Text",
+                    "type": "textarea"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "item_align": {
+                    "label": "Card Text Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        }
+                    ],
+                    "default": "left"
+                },
+                "columns": {
+                    "label": "Columns",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "2"
+                        },
+                        {
+                            "value": "3",
+                            "label": "3"
+                        },
+                        {
+                            "value": "4",
+                            "label": "4"
+                        }
+                    ],
+                    "default": "4"
+                },
+                "items": {
+                    "label": "Items",
+                    "type": "list",
+                    "maxItems": 16,
+                    "properties": {
+                        "title": {
+                            "label": "Title",
+                            "type": "text",
+                            "default": "New feature"
+                        },
+                        "description": {
+                            "label": "Description",
+                            "type": "textarea"
+                        },
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon",
+                            "default": "fas fa-star"
+                        }
+                    },
+                    "default": []
+                },
+                "bg_effect": {
+                    "label": "Background Effect",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid pattern"
+                        },
+                        {
+                            "value": "dots",
+                            "label": "Dot pattern"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative background for this section only: subtle grid or dot pattern."
+                }
+            }
+        },
+        "stats": {
+            "label": "Stats",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "variant": {
+                    "label": "Variant",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "row",
+                            "label": "Row"
+                        },
+                        {
+                            "value": "cards",
+                            "label": "Cards"
+                        },
+                        {
+                            "value": "inline",
+                            "label": "Inline"
+                        }
+                    ],
+                    "default": "row"
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "stats": {
+                    "label": "Stats",
+                    "type": "list",
+                    "maxItems": 8,
+                    "properties": {
+                        "title": {
+                            "label": "Label",
+                            "type": "text",
+                            "default": "Products sold"
+                        },
+                        "value": {
+                            "label": "Value",
+                            "type": "text",
+                            "default": "{{ shop.products_sold }}",
+                            "help": "Plain numbers animate. Placeholders like {{ shop.products_sold }} work too. Stats still at 0 are hidden."
+                        }
+                    },
+                    "default": []
+                },
+                "bg_effect": {
+                    "label": "Background Effect",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid pattern"
+                        },
+                        {
+                            "value": "dots",
+                            "label": "Dot pattern"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative background for this section only: subtle grid or dot pattern."
+                }
+            }
+        },
+        "steps": {
+            "label": "Steps",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "variant": {
+                    "label": "Variant",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "timeline",
+                            "label": "Timeline"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid"
+                        }
+                    ],
+                    "default": "timeline",
+                    "help": "'timeline' stacks steps along a vertical line, 'grid' lays them out as cards."
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "How it *works*"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "show_numbers": {
+                    "label": "Show Step Numbers",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Shows the step numbers on the pipeline and grid layouts. The timeline layout is always numbered."
+                },
+                "items": {
+                    "label": "Steps",
+                    "type": "list",
+                    "maxItems": 12,
+                    "properties": {
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon",
+                            "default": "fas fa-bolt"
+                        },
+                        "title": {
+                            "label": "Title",
+                            "type": "text",
+                            "default": "New step"
+                        },
+                        "description": {
+                            "label": "Description",
+                            "type": "textarea"
+                        }
+                    },
+                    "default": []
+                },
+                "bg_effect": {
+                    "label": "Background Effect",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid pattern"
+                        },
+                        {
+                            "value": "dots",
+                            "label": "Dot pattern"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative background for this section only: subtle grid or dot pattern."
+                }
+            }
+        },
+        "feedbacks": {
+            "label": "Reviews",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "variant": {
+                    "label": "Variant",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "grid",
+                            "label": "Grid"
+                        },
+                        {
+                            "value": "slider",
+                            "label": "Slider"
+                        },
+                        {
+                            "value": "split",
+                            "label": "Split"
+                        }
+                    ],
+                    "default": "grid",
+                    "help": "'grid' is a card grid, 'slider' is a carousel, 'split' pairs a text column with stacked cards, 'marquee' scrolls continuously."
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "What customers *say*"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "amount": {
+                    "label": "Reviews Shown",
+                    "type": "number",
+                    "default": 8
+                },
+                "hide_automatic_feedbacks": {
+                    "label": "Hide Automatic Reviews",
+                    "type": "toggle",
+                    "default": false,
+                    "help": "Hides auto-generated five-star reviews from orders without a manual rating. Takes effect on your live shop only, the visual editor preview keeps showing them."
+                },
+                "show_rating_summary": {
+                    "label": "Show Rating Summary",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Shown once the shop has its first review."
+                },
+                "card_style": {
+                    "label": "Card Style",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "classic",
+                            "label": "Classic"
+                        },
+                        {
+                            "value": "soft",
+                            "label": "Soft"
+                        },
+                        {
+                            "value": "quote",
+                            "label": "Quote"
+                        },
+                        {
+                            "value": "glow",
+                            "label": "Glow"
+                        }
+                    ],
+                    "default": "classic",
+                    "help": "'classic' is a bordered surface card, 'soft' is a quiet flat tint, 'quote' adds a quotation mark and larger text, 'glow' adds a subtle accent glow inside the card."
+                },
+                "message_lines": {
+                    "label": "Review Text Lines",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "2"
+                        },
+                        {
+                            "value": "3",
+                            "label": "3"
+                        },
+                        {
+                            "value": "4",
+                            "label": "4"
+                        },
+                        {
+                            "value": "5",
+                            "label": "5"
+                        },
+                        {
+                            "value": "6",
+                            "label": "6"
+                        },
+                        {
+                            "value": "all",
+                            "label": "All"
+                        }
+                    ],
+                    "default": "4",
+                    "help": "Longer reviews clamp to this many lines and get a 'Read more' toggle. A fixed count keeps cards evenly sized; 'all' never clamps."
+                },
+                "show_images": {
+                    "label": "Show Review Photos",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Shows photos customers attached to their reviews. Clicking a photo opens it full size."
+                },
+                "show_date": {
+                    "label": "Show Date",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_products": {
+                    "label": "Show Purchased Products",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Shows which products each review is for at the bottom of the card."
+                },
+                "verified_badge": {
+                    "label": "Verified Badge",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "verified",
+                            "label": "Verified"
+                        },
+                        {
+                            "value": "verified-purchase",
+                            "label": "Verified purchase"
+                        },
+                        {
+                            "value": "check",
+                            "label": "Checkmark only"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        }
+                    ],
+                    "default": "verified",
+                    "help": "Every review comes from a completed order — the badge tells visitors that. 'check' shows only the checkmark icon."
+                },
+                "bg_effect": {
+                    "label": "Background Effect",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid pattern"
+                        },
+                        {
+                            "value": "dots",
+                            "label": "Dot pattern"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative background for this section only: subtle grid or dot pattern."
+                }
+            }
+        },
+        "faq": {
+            "label": "FAQ",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "variant": {
+                    "label": "Variant",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "accordion",
+                            "label": "Accordion"
+                        },
+                        {
+                            "value": "accordion-2col",
+                            "label": "Accordion · 2 columns"
+                        },
+                        {
+                            "value": "grid-cards",
+                            "label": "Card grid"
+                        },
+                        {
+                            "value": "split",
+                            "label": "Split"
+                        }
+                    ],
+                    "default": "accordion"
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Common questions"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "items": {
+                    "label": "Questions",
+                    "type": "list",
+                    "maxItems": 40,
+                    "properties": {
+                        "question": {
+                            "label": "Question",
+                            "type": "text",
+                            "default": "New question"
+                        },
+                        "answer": {
+                            "label": "Answer",
+                            "type": "textarea"
+                        }
+                    },
+                    "default": []
+                },
+                "support_card": {
+                    "label": "Show Support Card",
+                    "type": "toggle",
+                    "default": false,
+                    "help": "Shows a 'Still have questions?' card with a contact button under the questions."
+                },
+                "support_title": {
+                    "label": "Support Card Title",
+                    "type": "text",
+                    "default": "Still have questions?"
+                },
+                "support_text": {
+                    "label": "Support Card Text",
+                    "type": "text",
+                    "default": "Our support team replies quickly."
+                },
+                "support_icon": {
+                    "label": "Support Card Icon",
+                    "type": "icon",
+                    "default": "fas fa-headset"
+                },
+                "support_cta_text": {
+                    "label": "Support Card Button Text",
+                    "type": "text",
+                    "default": "Contact support"
+                },
+                "support_cta_link": {
+                    "label": "Support Card Button Link",
+                    "type": "text",
+                    "default": "/customer/tickets",
+                    "help": "Any URL works — a Discord invite or your ticket page. External links open in a new tab."
+                },
+                "bg_effect": {
+                    "label": "Background Effect",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid pattern"
+                        },
+                        {
+                            "value": "dots",
+                            "label": "Dot pattern"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative background for this section only: subtle grid or dot pattern."
+                }
+            }
+        },
+        "socials": {
+            "label": "Social Links",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "variant": {
+                    "label": "Variant",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "chips",
+                            "label": "Chips"
+                        },
+                        {
+                            "value": "buttons",
+                            "label": "Buttons"
+                        },
+                        {
+                            "value": "icons",
+                            "label": "Icons"
+                        }
+                    ],
+                    "default": "chips"
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Follow along"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "socials": {
+                    "label": "Links",
+                    "type": "list",
+                    "maxItems": 16,
+                    "properties": {
+                        "name": {
+                            "label": "Name",
+                            "type": "text",
+                            "default": "Discord"
+                        },
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon",
+                            "default": "fab fa-discord"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "{{ shop.settings.socials.discord }}"
+                        }
+                    },
+                    "default": []
+                }
+            }
+        },
+        "trust-badges": {
+            "label": "Trust Badges",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "variant": {
+                    "label": "Variant",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inline",
+                            "label": "Inline"
+                        },
+                        {
+                            "value": "split",
+                            "label": "Split"
+                        },
+                        {
+                            "value": "card",
+                            "label": "Card"
+                        }
+                    ],
+                    "default": "inline",
+                    "help": "'inline' is a slim centered row, 'split' puts text left and payment icons right on a surface, 'card' is a large centered card."
+                },
+                "title": {
+                    "label": "Text",
+                    "type": "text",
+                    "default": "Secure checkout"
+                },
+                "subtext": {
+                    "label": "Small Text",
+                    "type": "text",
+                    "default": "All major payment methods accepted"
+                },
+                "icons": {
+                    "label": "Custom Icons",
+                    "type": "list",
+                    "maxItems": 24,
+                    "properties": {
+                        "label": {
+                            "label": "Label",
+                            "type": "text",
+                            "default": "Visa"
+                        },
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon",
+                            "default": "fab fa-cc-visa"
+                        }
+                    },
+                    "default": [],
+                    "help": "Leave empty to detect icons from your enabled payment methods."
+                }
+            }
+        },
+        "text-block": {
+            "label": "Text",
+            "multiple": true,
+            "properties": {
+                "variant": {
+                    "label": "Background",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "plain",
+                            "label": "Plain"
+                        },
+                        {
+                            "value": "card",
+                            "label": "Card"
+                        },
+                        {
+                            "value": "accent-tint",
+                            "label": "Accent tint"
+                        },
+                        {
+                            "value": "background-image",
+                            "label": "Background image"
+                        }
+                    ],
+                    "default": "plain"
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "About us"
+                },
+                "text": {
+                    "label": "Text",
+                    "type": "textarea"
+                },
+                "header_align": {
+                    "label": "Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "left"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "max_width": {
+                    "label": "Width",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "narrow",
+                            "label": "Narrow"
+                        },
+                        {
+                            "value": "default",
+                            "label": "Default"
+                        },
+                        {
+                            "value": "wide",
+                            "label": "Wide"
+                        },
+                        {
+                            "value": "full",
+                            "label": "Full width"
+                        }
+                    ],
+                    "default": "default"
+                },
+                "columns": {
+                    "label": "Text Columns",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "1",
+                            "label": "1"
+                        },
+                        {
+                            "value": "2",
+                            "label": "2"
+                        }
+                    ],
+                    "default": "1"
+                },
+                "background_image": {
+                    "label": "Background Image",
+                    "type": "image"
+                },
+                "buttons": {
+                    "label": "Buttons",
+                    "type": "list",
+                    "maxItems": 6,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "Learn more"
+                        },
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "/"
+                        },
+                        "new_tab": {
+                            "label": "Open in New Tab",
+                            "type": "toggle",
+                            "default": false
+                        },
+                        "color": {
+                            "label": "Color",
+                            "type": "select",
+                            "options": [
+                                "primary",
+                                "secondary"
+                            ],
+                            "default": "primary"
+                        },
+                        "style": {
+                            "label": "Style",
+                            "type": "select",
+                            "options": [
+                                "solid",
+                                "outline",
+                                "ghost"
+                            ],
+                            "default": "solid"
+                        }
+                    },
+                    "default": []
+                },
+                "bg_effect": {
+                    "label": "Background Effect",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid pattern"
+                        },
+                        {
+                            "value": "dots",
+                            "label": "Dot pattern"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative background for this section only: subtle grid or dot pattern."
+                }
+            }
+        },
+        "text-image-block": {
+            "label": "Text & Image",
+            "multiple": true,
+            "properties": {
+                "media_position": {
+                    "label": "Image Position",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        },
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "top",
+                            "label": "Top"
+                        }
+                    ],
+                    "default": "right"
+                },
+                "card_background": {
+                    "label": "Card Background",
+                    "type": "toggle",
+                    "default": false
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "A section title"
+                },
+                "text": {
+                    "label": "Text",
+                    "type": "textarea"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "image": {
+                    "label": "Image",
+                    "type": "image"
+                },
+                "image_caption": {
+                    "label": "Image Caption",
+                    "type": "text"
+                },
+                "buttons": {
+                    "label": "Buttons",
+                    "type": "list",
+                    "maxItems": 6,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "Learn more"
+                        },
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "/"
+                        },
+                        "new_tab": {
+                            "label": "Open in New Tab",
+                            "type": "toggle",
+                            "default": false
+                        },
+                        "color": {
+                            "label": "Color",
+                            "type": "select",
+                            "options": [
+                                "primary",
+                                "secondary"
+                            ],
+                            "default": "primary"
+                        },
+                        "style": {
+                            "label": "Style",
+                            "type": "select",
+                            "options": [
+                                "solid",
+                                "outline",
+                                "ghost"
+                            ],
+                            "default": "solid"
+                        }
+                    },
+                    "default": []
+                }
+            }
+        },
+        "text-video-block": {
+            "label": "Text & Video",
+            "multiple": true,
+            "properties": {
+                "media_position": {
+                    "label": "Video Position",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        },
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        }
+                    ],
+                    "default": "right"
+                },
+                "card_background": {
+                    "label": "Card Background",
+                    "type": "toggle",
+                    "default": false
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "A section title"
+                },
+                "text": {
+                    "label": "Text",
+                    "type": "textarea"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "video_link": {
+                    "label": "YouTube Link",
+                    "type": "text"
+                },
+                "buttons": {
+                    "label": "Buttons",
+                    "type": "list",
+                    "maxItems": 6,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "Learn more"
+                        },
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "/"
+                        },
+                        "new_tab": {
+                            "label": "Open in New Tab",
+                            "type": "toggle",
+                            "default": false
+                        },
+                        "color": {
+                            "label": "Color",
+                            "type": "select",
+                            "options": [
+                                "primary",
+                                "secondary"
+                            ],
+                            "default": "primary"
+                        },
+                        "style": {
+                            "label": "Style",
+                            "type": "select",
+                            "options": [
+                                "solid",
+                                "outline",
+                                "ghost"
+                            ],
+                            "default": "solid"
+                        }
+                    },
+                    "default": []
+                }
+            }
+        },
+        "media-gallery": {
+            "label": "Media Gallery",
+            "multiple": true,
+            "properties": {
+                "variant": {
+                    "label": "Layout",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "grid",
+                            "label": "Grid"
+                        },
+                        {
+                            "value": "masonry",
+                            "label": "Masonry"
+                        },
+                        {
+                            "value": "carousel",
+                            "label": "Carousel"
+                        }
+                    ],
+                    "default": "grid"
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "columns": {
+                    "label": "Columns",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "2"
+                        },
+                        {
+                            "value": "3",
+                            "label": "3"
+                        },
+                        {
+                            "value": "4",
+                            "label": "4"
+                        }
+                    ],
+                    "default": "3"
+                },
+                "aspect_ratio": {
+                    "label": "Image Aspect Ratio",
+                    "type": "aspect_ratio",
+                    "default": "16/9",
+                    "datalist": [
+                        "1/1",
+                        "4/3",
+                        "16/9",
+                        "3/4"
+                    ]
+                },
+                "carousel_pagination": {
+                    "label": "Carousel Dots",
+                    "type": "toggle",
+                    "default": false
+                },
+                "carousel_autoplay": {
+                    "label": "Carousel Autoplay",
+                    "type": "toggle",
+                    "default": false
+                },
+                "carousel_loop": {
+                    "label": "Carousel Loop",
+                    "type": "toggle",
+                    "default": false
+                },
+                "items": {
+                    "label": "Items",
+                    "type": "list",
+                    "maxItems": 48,
+                    "properties": {
+                        "image": {
+                            "label": "Image",
+                            "type": "image"
+                        },
+                        "video_link": {
+                            "label": "YouTube Link (instead of image)",
+                            "type": "text"
+                        },
+                        "caption": {
+                            "label": "Caption",
+                            "type": "text"
+                        }
+                    },
+                    "default": []
+                },
+                "bg_effect": {
+                    "label": "Background Effect",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "grid",
+                            "label": "Grid pattern"
+                        },
+                        {
+                            "value": "dots",
+                            "label": "Dot pattern"
+                        }
+                    ],
+                    "default": "none",
+                    "help": "Decorative background for this section only: subtle grid or dot pattern."
+                }
+            }
+        },
+        "custom-html": {
+            "label": "Custom HTML",
+            "multiple": true,
+            "properties": {
+                "html": {
+                    "label": "HTML",
+                    "type": "code",
+                    "help": "Rendered as-is. Placeholders like {{ shop.name }} work.",
+                    "language": "html"
+                },
+                "contained": {
+                    "label": "Standard Spacing",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Wraps the block in the normal content width and section padding. Turn off for full-bleed embeds."
+                }
+            }
+        },
+        "blog-posts": {
+            "label": "Blog Posts",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "From the blog"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                },
+                "amount": {
+                    "label": "Posts Shown",
+                    "type": "number",
+                    "default": 4
+                },
+                "show_view_all": {
+                    "label": "Show 'View All' Link",
+                    "type": "toggle",
+                    "default": true
+                }
+            }
+        },
+        "myvouches": {
+            "label": "MyVouches",
+            "multiple": true,
+            "templates": [
+                "shop",
+                "custom-page",
+                "contact"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "username": {
+                    "label": "MyVouches Username",
+                    "type": "text"
+                }
+            }
+        },
+        "coupon": {
+            "label": "Coupon Popup",
+            "global": true,
+            "order": -2,
+            "properties": {
+                "enabled": {
+                    "label": "Enabled",
+                    "type": "toggle",
+                    "default": false
+                },
+                "show_logo": {
+                    "label": "Show Logo",
+                    "type": "toggle",
+                    "default": false
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text",
+                    "default": "Limited offer"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Save 10% today"
+                },
+                "description": {
+                    "label": "Description",
+                    "type": "textarea"
+                },
+                "coupon_code": {
+                    "label": "Coupon Code",
+                    "type": "text",
+                    "default": "SAVE10"
+                },
+                "instructions": {
+                    "label": "Instructions",
+                    "type": "text"
+                },
+                "continue_button_text": {
+                    "label": "Continue Button Text",
+                    "type": "text",
+                    "default": "Shop now"
+                },
+                "continue_link": {
+                    "label": "Continue Button Link",
+                    "type": "text",
+                    "default": "/products"
+                },
+                "dismiss_button_text": {
+                    "label": "Dismiss Button Text",
+                    "type": "text",
+                    "default": "Maybe later"
+                },
+                "show_after_seconds": {
+                    "label": "Show After (seconds)",
+                    "type": "number",
+                    "default": 5
+                },
+                "forget_after_hours": {
+                    "label": "Show Again After (hours)",
+                    "type": "number",
+                    "default": 24
+                },
+                "homepage_only": {
+                    "label": "Homepage Only",
+                    "type": "toggle",
+                    "default": true
+                }
+            }
+        },
+        "social-proof": {
+            "label": "Purchase Notifications",
+            "global": true,
+            "order": -3,
+            "properties": {
+                "enabled": {
+                    "label": "Enabled",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Shows small rotating notifications with real recent orders on product pages (buyer country and time). Only appears on products with the recent sales stat enabled in their settings. Visitors can dismiss them for their session."
+                },
+                "position": {
+                    "label": "Position",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "bottom-left",
+                            "label": "Bottom left"
+                        },
+                        {
+                            "value": "bottom-right",
+                            "label": "Bottom right"
+                        }
+                    ],
+                    "default": "bottom-left"
+                }
+            }
+        },
+        "custom-page-heading": {
+            "label": "Page Title",
+            "multiple": false,
+            "templates": [
+                "custom-page"
+            ],
+            "properties": {
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "help": "Leave empty to use the page name."
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "title_highlight": {
+                    "label": "Title Highlight Override",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "inherit",
+                            "label": "Inherit global"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "accent",
+                            "label": "Accent color"
+                        },
+                        {
+                            "value": "underline",
+                            "label": "Underline"
+                        },
+                        {
+                            "value": "thick",
+                            "label": "Thick underline"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Side line"
+                        }
+                    ],
+                    "default": "inherit"
+                }
+            }
+        },
+        "page-products": {
+            "label": "Products Page",
+            "page": true,
+            "templates": [
+                "products"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "default_title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "All *products*"
+                },
+                "category_title": {
+                    "label": "Category Title",
+                    "type": "text",
+                    "default": "{{ category.name }}"
+                },
+                "default_subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "category_subtitle": {
+                    "label": "Category Subtitle",
+                    "type": "text",
+                    "default": "{{ category.description }}"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "left"
+                },
+                "layout": {
+                    "label": "Layout",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "grid",
+                            "label": "Grid"
+                        },
+                        {
+                            "value": "list",
+                            "label": "List"
+                        }
+                    ],
+                    "default": "grid"
+                },
+                "columns": {
+                    "label": "Columns",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "2"
+                        },
+                        {
+                            "value": "3",
+                            "label": "3"
+                        },
+                        {
+                            "value": "4",
+                            "label": "4"
+                        }
+                    ],
+                    "default": "3"
+                },
+                "card_style": {
+                    "label": "Card Style",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "flat-divider",
+                            "label": "Flat divider"
+                        },
+                        {
+                            "value": "padded-detail",
+                            "label": "Padded detail"
+                        },
+                        {
+                            "value": "media-overlay",
+                            "label": "Media overlay"
+                        },
+                        {
+                            "value": "compact-row",
+                            "label": "Compact row"
+                        }
+                    ],
+                    "default": "flat-divider"
+                },
+                "badge_position": {
+                    "label": "Badge Position",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "top-right",
+                            "label": "Top right"
+                        },
+                        {
+                            "value": "top-left",
+                            "label": "Top left"
+                        },
+                        {
+                            "value": "none",
+                            "label": "Hidden"
+                        }
+                    ],
+                    "default": "top-right"
+                },
+                "show_status": {
+                    "label": "Show Status Pill",
+                    "type": "toggle",
+                    "default": false,
+                    "help": "Shows each product's status (color + text) as a pulsing pill on the card."
+                },
+                "card_subtext": {
+                    "label": "Card Subtext",
+                    "type": "text",
+                    "help": "Small line under the stock text on every card, e.g. \"Instant delivery\"."
+                },
+                "price_format": {
+                    "label": "Price Range Format",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "range",
+                            "label": "Range"
+                        },
+                        {
+                            "value": "from",
+                            "label": "From"
+                        }
+                    ],
+                    "default": "range",
+                    "help": "'from' shows 9.99+ instead of 9.99 – 19.99."
+                },
+                "sidebar_position": {
+                    "label": "Filter Sidebar",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "left"
+                },
+                "hide_filters": {
+                    "label": "Hide Filters",
+                    "type": "toggle",
+                    "default": false,
+                    "help": "Removes the filter sidebar, the mobile filters button and its bottom sheet. Products fill the full width."
+                }
+            }
+        },
+        "page-product": {
+            "label": "Product Page",
+            "page": true,
+            "templates": [
+                "product"
+            ],
+            "properties": {
+                "layout": {
+                    "label": "Layout",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "classic-split",
+                            "label": "Classic split"
+                        },
+                        {
+                            "value": "spotlight-card",
+                            "label": "Spotlight card"
+                        },
+                        {
+                            "value": "stacked-gallery",
+                            "label": "Stacked gallery"
+                        }
+                    ],
+                    "default": "classic-split",
+                    "help": "'classic-split' is gallery left with a buy box right, 'spotlight-card' wraps everything in one large card, 'stacked-gallery' scrolls all images with a sticky buy box, 'centered-minimal' is a single centered column."
+                },
+                "title_position": {
+                    "label": "Title Position",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "above",
+                            "label": "Above gallery"
+                        },
+                        {
+                            "value": "in-box",
+                            "label": "In buy box"
+                        }
+                    ],
+                    "default": "above",
+                    "help": "Show the product name above the whole layout or inside the buy box. Applies to the classic-split layout."
+                },
+                "gallery_style": {
+                    "label": "Gallery Style",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "bottom",
+                            "label": "Thumbnails below"
+                        },
+                        {
+                            "value": "side",
+                            "label": "Thumbnails left"
+                        },
+                        {
+                            "value": "stacked",
+                            "label": "Stacked"
+                        },
+                        {
+                            "value": "single",
+                            "label": "Single image"
+                        }
+                    ],
+                    "default": "bottom",
+                    "help": "Thumbnail placement: 'bottom' or 'side' of the main image, 'stacked' lists all images, 'single' shows only the first."
+                },
+                "variant_selector": {
+                    "label": "Variant Selector",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "cards-v",
+                            "label": "Vertical cards"
+                        },
+                        {
+                            "value": "cards-h",
+                            "label": "Horizontal cards"
+                        },
+                        {
+                            "value": "pills",
+                            "label": "Pills"
+                        },
+                        {
+                            "value": "dropdown",
+                            "label": "Dropdown"
+                        }
+                    ],
+                    "default": "cards-v",
+                    "help": "'cards-v' stacks full-width variant rows, 'cards-h' uses a compact two-column grid, 'pills' renders small buttons, 'dropdown' is a select menu."
+                },
+                "show_variant_images": {
+                    "label": "Show Variant Images",
+                    "type": "toggle",
+                    "default": false,
+                    "help": "Show each variant's image inside the variant picker."
+                },
+                "content_style": {
+                    "label": "Description Style",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "tabs",
+                            "label": "Tabs"
+                        },
+                        {
+                            "value": "accordion",
+                            "label": "Accordion"
+                        },
+                        {
+                            "value": "stacked",
+                            "label": "Stacked"
+                        }
+                    ],
+                    "default": "tabs"
+                },
+                "show_feedbacks": {
+                    "label": "Show Reviews",
+                    "type": "toggle",
+                    "default": true
+                },
+                "feedbacks_amount": {
+                    "label": "Reviews Shown",
+                    "type": "number",
+                    "default": 4
+                },
+                "feedbacks_placement": {
+                    "label": "Reviews Placement",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "tab",
+                            "label": "In tab"
+                        },
+                        {
+                            "value": "below",
+                            "label": "Below"
+                        }
+                    ],
+                    "default": "tab"
+                },
+                "show_upsells": {
+                    "label": "Show Related Products",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_live_stats": {
+                    "label": "Show Live Stats",
+                    "type": "toggle",
+                    "default": true
+                },
+                "hide_add_to_cart": {
+                    "label": "Hide Add to Cart",
+                    "type": "toggle",
+                    "default": false
+                },
+                "hide_buy_now": {
+                    "label": "Hide Buy Now",
+                    "type": "toggle",
+                    "default": false
+                },
+                "hide_instant_balance_buy": {
+                    "label": "Hide Buy with Balance",
+                    "type": "toggle",
+                    "default": false
+                },
+                "trust_items": {
+                    "label": "Buy Box Trust Line",
+                    "type": "list",
+                    "maxItems": 6,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "Instant delivery"
+                        }
+                    },
+                    "default": [],
+                    "help": "Checkmarked reassurances under the buy buttons, e.g. \"Secure checkout\"."
+                }
+            }
+        },
+        "page-feedback": {
+            "label": "Reviews Page",
+            "page": true,
+            "templates": [
+                "feedback"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text",
+                    "default": "Rated {{ shop.average_rating }} out of 5",
+                    "help": "Hidden while the shop has no reviews yet."
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Customer *reviews*"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "hide_sorting": {
+                    "label": "Hide Sorting",
+                    "type": "toggle",
+                    "default": false
+                },
+                "hide_automatic_feedbacks": {
+                    "label": "Hide Automatic Reviews",
+                    "type": "toggle",
+                    "default": false,
+                    "help": "Hides auto-generated five-star reviews from orders without a manual rating. Takes effect on your live shop only, the visual editor preview keeps showing them."
+                },
+                "card_style": {
+                    "label": "Card Style",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "classic",
+                            "label": "Classic"
+                        },
+                        {
+                            "value": "soft",
+                            "label": "Soft"
+                        },
+                        {
+                            "value": "quote",
+                            "label": "Quote"
+                        },
+                        {
+                            "value": "glow",
+                            "label": "Glow"
+                        }
+                    ],
+                    "default": "classic",
+                    "help": "'classic' is a bordered surface card, 'soft' is a quiet flat tint, 'quote' adds a quotation mark and larger text, 'glow' adds a subtle accent glow inside the card."
+                },
+                "message_lines": {
+                    "label": "Review Text Lines",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "2"
+                        },
+                        {
+                            "value": "3",
+                            "label": "3"
+                        },
+                        {
+                            "value": "4",
+                            "label": "4"
+                        },
+                        {
+                            "value": "5",
+                            "label": "5"
+                        },
+                        {
+                            "value": "6",
+                            "label": "6"
+                        },
+                        {
+                            "value": "all",
+                            "label": "All"
+                        }
+                    ],
+                    "default": "4",
+                    "help": "Longer reviews clamp to this many lines and get a 'Read more' toggle. A fixed count keeps cards evenly sized; 'all' never clamps."
+                },
+                "show_images": {
+                    "label": "Show Review Photos",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Shows photos customers attached to their reviews. Clicking a photo opens it full size."
+                },
+                "show_date": {
+                    "label": "Show Date",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_products": {
+                    "label": "Show Purchased Products",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Shows which products each review is for at the bottom of the card."
+                },
+                "verified_badge": {
+                    "label": "Verified Badge",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "verified",
+                            "label": "Verified"
+                        },
+                        {
+                            "value": "verified-purchase",
+                            "label": "Verified purchase"
+                        },
+                        {
+                            "value": "check",
+                            "label": "Checkmark only"
+                        },
+                        {
+                            "value": "none",
+                            "label": "None"
+                        }
+                    ],
+                    "default": "verified",
+                    "help": "Every review comes from a completed order — the badge tells visitors that. 'check' shows only the checkmark icon."
+                }
+            }
+        },
+        "page-status": {
+            "label": "Status Page",
+            "page": true,
+            "templates": [
+                "status"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Product *status*"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                }
+            }
+        },
+        "page-faq": {
+            "label": "FAQ Page",
+            "page": true,
+            "templates": [
+                "faq"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Frequently asked *questions*"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "variant": {
+                    "label": "Layout",
+                    "type": "select",
+                    "options": [
+                        {
+                            "value": "accordion",
+                            "label": "Accordion"
+                        },
+                        {
+                            "value": "accordion-2col",
+                            "label": "Accordion · 2 columns"
+                        },
+                        {
+                            "value": "grid-cards",
+                            "label": "Card grid"
+                        }
+                    ],
+                    "default": "accordion"
+                },
+                "items": {
+                    "label": "Questions",
+                    "type": "list",
+                    "maxItems": 60,
+                    "properties": {
+                        "question": {
+                            "label": "Question",
+                            "type": "text",
+                            "default": "New question"
+                        },
+                        "answer": {
+                            "label": "Answer",
+                            "type": "textarea"
+                        }
+                    },
+                    "default": []
+                },
+                "support_card": {
+                    "label": "Show Support Card",
+                    "type": "toggle",
+                    "default": false,
+                    "help": "Shows a 'Still have questions?' card with a contact button under the questions."
+                },
+                "support_title": {
+                    "label": "Support Card Title",
+                    "type": "text",
+                    "default": "Still have questions?"
+                },
+                "support_text": {
+                    "label": "Support Card Text",
+                    "type": "text",
+                    "default": "Our support team replies quickly."
+                },
+                "support_icon": {
+                    "label": "Support Card Icon",
+                    "type": "icon",
+                    "default": "fas fa-headset"
+                },
+                "support_cta_text": {
+                    "label": "Support Card Button Text",
+                    "type": "text",
+                    "default": "Contact support"
+                },
+                "support_cta_link": {
+                    "label": "Support Card Button Link",
+                    "type": "text",
+                    "default": "/customer/tickets",
+                    "help": "Any URL works — a Discord invite or your ticket page. External links open in a new tab."
+                }
+            }
+        },
+        "page-legal": {
+            "label": "Legal Page",
+            "page": true,
+            "templates": [
+                "legal-page"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "card_background": {
+                    "label": "Card Background",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_toc": {
+                    "label": "Table of Contents",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Adds an \"On this page\" rail to pages with 4 or more headings."
+                }
+            }
+        },
+        "page-blog": {
+            "label": "Blog Page",
+            "page": true,
+            "templates": [
+                "blog"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "From the *blog*"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text"
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "center"
+                },
+                "enlarge_newest_post": {
+                    "label": "Feature Newest Post",
+                    "type": "toggle",
+                    "default": true
+                }
+            }
+        },
+        "page-blog-post": {
+            "label": "Blog Post Page",
+            "page": true,
+            "templates": [
+                "blog-post"
+            ],
+            "properties": {
+                "show_featured_products": {
+                    "label": "Show Featured Products",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Products attached to the post, shown below its content."
+                }
+            }
+        },
+        "page-cart": {
+            "label": "Cart Page",
+            "page": true,
+            "templates": [
+                "cart"
+            ],
+            "properties": {
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Your *cart*",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text",
+                    "default": "Review your items before checkout."
+                },
+                "header_align": {
+                    "label": "Header Alignment",
+                    "type": "radio",
+                    "options": [
+                        {
+                            "value": "left",
+                            "label": "Left"
+                        },
+                        {
+                            "value": "center",
+                            "label": "Center"
+                        },
+                        {
+                            "value": "right",
+                            "label": "Right"
+                        }
+                    ],
+                    "default": "left"
+                }
+            }
+        },
+        "page-not-found": {
+            "label": "Not Found Page",
+            "page": true,
+            "templates": [
+                "not-found"
+            ],
+            "properties": {
+                "icon": {
+                    "label": "Icon",
+                    "type": "icon",
+                    "default": "fas fa-magnifying-glass",
+                    "help": "Leave empty to hide the icon."
+                },
+                "headline": {
+                    "label": "Eyebrow Text",
+                    "type": "text",
+                    "default": "404"
+                },
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Page not found"
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text",
+                    "default": "The page you're looking for doesn't exist or has moved."
+                },
+                "buttons": {
+                    "label": "Buttons",
+                    "type": "list",
+                    "maxItems": 6,
+                    "properties": {
+                        "text": {
+                            "label": "Text",
+                            "type": "text",
+                            "default": "Browse products"
+                        },
+                        "icon": {
+                            "label": "Icon",
+                            "type": "icon"
+                        },
+                        "link": {
+                            "label": "Link",
+                            "type": "text",
+                            "default": "/products"
+                        },
+                        "new_tab": {
+                            "label": "Open in New Tab",
+                            "type": "toggle",
+                            "default": false
+                        },
+                        "color": {
+                            "label": "Color",
+                            "type": "select",
+                            "options": [
+                                "primary",
+                                "secondary"
+                            ],
+                            "default": "primary"
+                        },
+                        "style": {
+                            "label": "Style",
+                            "type": "select",
+                            "options": [
+                                "solid",
+                                "outline",
+                                "ghost"
+                            ],
+                            "default": "solid"
+                        }
+                    },
+                    "default": [
+                        {
+                            "text": "Back to home",
+                            "icon": null,
+                            "link": "/",
+                            "new_tab": false,
+                            "color": "primary",
+                            "style": "solid"
+                        },
+                        {
+                            "text": "Browse products",
+                            "icon": null,
+                            "link": "/products",
+                            "new_tab": false,
+                            "color": "secondary",
+                            "style": "outline"
+                        }
+                    ]
+                },
+                "full_height": {
+                    "label": "Fill Screen Height",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Centers the message on the screen. Turn off when you add more sections to this page."
+                }
+            }
+        },
+        "page-customer-dashboard": {
+            "label": "Customer Dashboard",
+            "page": true,
+            "templates": [
+                "page-customer-dashboard"
+            ],
+            "properties": {
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Welcome back",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text",
+                    "default": "Here's an overview of your account."
+                },
+                "cta_text": {
+                    "label": "Button Text",
+                    "type": "text",
+                    "default": "Browse products",
+                    "help": "Leave empty to hide the header button."
+                },
+                "cta_link": {
+                    "label": "Button Link",
+                    "type": "text",
+                    "default": "/products"
+                },
+                "show_stats": {
+                    "label": "Show Stat Cards",
+                    "type": "toggle",
+                    "default": true
+                },
+                "show_latest_order": {
+                    "label": "Show Latest Order",
+                    "type": "toggle",
+                    "default": true
+                }
+            }
+        },
+        "page-customer-invoices": {
+            "label": "Customer Orders",
+            "page": true,
+            "templates": [
+                "page-customer-invoices"
+            ],
+            "properties": {
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Your orders",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text",
+                    "default": "Invoices, tickets and feedback for every purchase."
+                },
+                "empty_text": {
+                    "label": "Empty State Text",
+                    "type": "text",
+                    "default": "No orders yet"
+                }
+            }
+        },
+        "page-customer-subscriptions": {
+            "label": "Customer Subscriptions",
+            "page": true,
+            "templates": [
+                "page-customer-subscriptions"
+            ],
+            "properties": {
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Subscriptions",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text",
+                    "default": "Manage your recurring purchases."
+                },
+                "empty_text": {
+                    "label": "Empty State Text",
+                    "type": "text",
+                    "default": "No subscriptions yet"
+                }
+            }
+        },
+        "page-customer-tickets": {
+            "label": "Customer Tickets",
+            "page": true,
+            "templates": [
+                "page-customer-tickets"
+            ],
+            "properties": {
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Support tickets",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text",
+                    "default": "Your conversations with our support team."
+                },
+                "show_info": {
+                    "label": "Show Info Banner",
+                    "type": "toggle",
+                    "default": true,
+                    "help": "Explains that tickets are opened from the orders page."
+                },
+                "empty_text": {
+                    "label": "Empty State Text",
+                    "type": "text",
+                    "default": "No tickets yet"
+                }
+            }
+        },
+        "page-customer-ticket": {
+            "label": "Customer Ticket",
+            "page": true,
+            "templates": [
+                "page-customer-ticket"
+            ],
+            "properties": {}
+        },
+        "page-customer-balance": {
+            "label": "Customer Balance",
+            "page": true,
+            "templates": [
+                "page-customer-balance"
+            ],
+            "properties": {
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Balance",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text",
+                    "default": "Top up once, pay instantly at checkout."
+                }
+            }
+        },
+        "page-customer-affiliate": {
+            "label": "Customer Affiliate",
+            "page": true,
+            "templates": [
+                "page-customer-affiliate"
+            ],
+            "properties": {
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Affiliate program",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text",
+                    "default": "Earn a commission for every customer you refer."
+                }
+            }
+        },
+        "page-customer-reseller": {
+            "label": "Customer Reseller",
+            "page": true,
+            "templates": [
+                "page-customer-reseller"
+            ],
+            "properties": {
+                "title": {
+                    "label": "Title",
+                    "type": "text",
+                    "default": "Reseller panel",
+                    "help": "Wrap words in *asterisks* to apply the title highlight style."
+                },
+                "subtitle": {
+                    "label": "Subtitle",
+                    "type": "text",
+                    "default": "Buy at your tier discount and resell on your own store."
+                },
+                "program_title": {
+                    "label": "Program title",
+                    "type": "text",
+                    "default": "Reseller program",
+                    "help": "Shown to customers who are not enrolled yet."
+                },
+                "program_text": {
+                    "label": "Program description",
+                    "type": "textarea",
+                    "default": "Buy products at a discount using your balance and resell them on your own store.",
+                    "help": "Pitch shown to customers who are not enrolled yet."
+                },
+                "contact_text": {
+                    "label": "Contact enrollment text",
+                    "type": "text",
+                    "default": "Please contact us to enroll in the reseller program.",
+                    "help": "Shown when enrollment works by contacting you instead of an application form."
+                },
+                "contact_button_text": {
+                    "label": "Contact button text",
+                    "type": "text",
+                    "default": "",
+                    "help": "Optional. Leave empty to hide the button. Shown only with contact enrollment."
+                },
+                "contact_button_link": {
+                    "label": "Contact button link",
+                    "type": "text",
+                    "default": "/contact",
+                    "help": "Where the button leads, e.g. /contact or an external URL like a Discord invite."
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,45 @@
+{# Country flag for a locale code. Art is inlined and simplified to what reads at
+   16px: the language and locale pickers render on every page, and a sprite or CDN
+   icon would cost a request per placement for a graphic that small. Paths are
+   derived from flag-icons (MIT).
+
+   Args: flag_code, flag_size ('sm' 16x12 | 'md' 20x15), flag_fallback ('badge' |
+   'globe' | none) for codes without art. #}
+{% set _flPaths = {
+  'en': '<path fill="#012169" d="M0 0h640v480H0z"/> <path fill="#FFF" d="m75 0 244 181L562 0h78v62L400 241l240 178v61h-80L320 301 81 480H0v-60l239-178L0 64V0z"/> <path fill="#C8102E" d="m424 281 216 159v40L369 281zm-184 20 6 35L54 480H0zM640 0v3L391 191l2-44L590 0zM0 0l239 176h-60L0 42z"/> <path fill="#FFF" d="M241 0v480h160V0zM0 160v160h640V160z"/> <path fill="#C8102E" d="M0 193v96h640v-96zM273 0v480h96V0z"/>',
+  'ar': '<path fill="#165d31" d="M0 0h640v480H0z"/><path fill="#fff" d="M168 300h304v22H168z"/><path fill="#fff" d="M160 300h20l-14 34zm312 0h-20l14 34z"/><g fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><path d="M186 210c14 22 34 22 48 0m24 0c14 22 34 22 48 0m24 0c14 22 34 22 48 0m24 0c10 16 24 20 36 8"/><path d="M186 168h268"/></g>',
+  'bg': '<path fill="#fff" d="M0 0h640v160H0z"/> <path fill="#00966e" d="M0 160h640v160H0z"/> <path fill="#d62612" d="M0 320h640v160H0z"/>',
+  'de': '<path fill="#fc0" d="M0 320h640v160H0z"/> <path fill="#000001" d="M0 0h640v160H0z"/> <path fill="red" d="M0 160h640v160H0z"/>',
+  'es': '<path fill="#AA151B" d="M0 0h640v480H0z"/><path fill="#F1BF00" d="M0 120h640v240H0z"/>',
+  'fa': '<path fill="#fff" d="M0 0h640v480H0z"/><path fill="#239f40" d="M0 0h640v160H0z"/><path fill="#da0000" d="M0 320h640v160H0z"/><path fill="#da0000" d="M320 196c-16 20-6 44 0 58 6-14 16-38 0-58zm-42 24c-10 14-4 34 8 42-4-14-6-30-8-42zm84 0c10 14 4 34-8 42 4-14 6-30 8-42zm-70 66h56v10h-56z"/>',
+  'fi': '<path fill="#fff" d="M0 0h640v480H0z"/> <path fill="#002f6c" d="M0 174.5h640v131H0z"/> <path fill="#002f6c" d="M175.5 0h130.9v480h-131z"/>',
+  'fr': '<path fill="#fff" d="M0 0h640v480H0z"/> <path fill="#000091" d="M0 0h213.3v480H0z"/> <path fill="#e1000f" d="M426.7 0H640v480H426.7z"/>',
+  'he': '<g fill-rule="evenodd" transform="translate(82.1)scale(.94)"> <path fill="#fff" d="M619.4 512H-112V0h731.4z"/> <path fill="#0038b8" d="M619.4 115.2H-112V48h731.4zm0 350.5H-112v-67.2h731.4zm-483-275 110.1 191.6L359 191.6z"/> <path fill="#fff" d="m225.8 317.8 20.9 35.5 21.4-35.3z"/> <path fill="#0038b8" d="M136 320.6 246.2 129l112.4 190.8z"/> <path fill="#fff" d="m225.8 191.6 20.9-35.5 21.4 35.4zM182 271.1l-21.7 36 41-.1-19.3-36zm-21.3-66.5 41.2.3-19.8 36.3zm151.2 67 20.9 35.5-41.7-.5zm20.5-67-41.2.3 19.8 36.3zm-114.3 0L189.7 256l28.8 50.3 52.8 1.2 32-51.5-29.6-52z"/> </g>',
+  'hi': '<path fill="#f93" d="M0 0h640v160H0z"/><path fill="#fff" d="M0 160h640v160H0z"/><path fill="#128807" d="M0 320h640v160H0z"/><circle cx="320" cy="240" r="64" fill="#008"/><circle cx="320" cy="240" r="56" fill="#fff"/><g stroke="#008" stroke-width="5"><path d="M320 240 376.0 240.0"/><path d="M320 240 368.5 268.0"/><path d="M320 240 348.0 288.5"/><path d="M320 240 320.0 296.0"/><path d="M320 240 292.0 288.5"/><path d="M320 240 271.5 268.0"/><path d="M320 240 264.0 240.0"/><path d="M320 240 271.5 212.0"/><path d="M320 240 292.0 191.5"/><path d="M320 240 320.0 184.0"/><path d="M320 240 348.0 191.5"/><path d="M320 240 368.5 212.0"/></g><circle cx="320" cy="240" r="11" fill="#008"/>',
+  'hr': '<path fill="#ff0000" d="M0 0h640v160H0z"/> <path fill="#fff" d="M0 160h640v160H0z"/> <path fill="#171796" d="M0 320h640v160H0z"/> <path fill="#fff" d="M204 90h232v232l-116 121l-116 -121z"/> <path fill="#ff0000" d="M210 96h44v44h-44zm88 0h44v44h-44zm88 0h44v44h-44zm-132 44h44v44h-44zm88 0h44v44h-44zm-132 44h44v44h-44zm88 0h44v44h-44zm88 0h44v44h-44zm-132 44h44v44h-44zm88 0h44v44h-44zm-132 44h44v44h-44zm88 0h44v44h-44zm88 0h44v44h-44z"/>',
+  'hu': '<g fill-rule="evenodd"> <path fill="#fff" d="M640 480H0V0h640z"/> <path fill="#388d00" d="M640 480H0V320h640z"/> <path fill="#d43516" d="M640 160.1H0V.1h640z"/> </g>',
+  'id': '<path fill="#e70011" d="M0 0h640v240H0Z"/> <path fill="#fff" d="M0 240h640v240H0Z"/>',
+  'it': '<g fill-rule="evenodd" stroke-width="1pt"> <path fill="#fff" d="M0 0h640v480H0z"/> <path fill="#009246" d="M0 0h213.3v480H0z"/> <path fill="#ce2b37" d="M426.7 0H640v480H426.7z"/> </g>',
+  'ja': '<g fill-rule="evenodd" stroke-width="1pt" transform="translate(88 -32)"> <path fill="#fff" d="M-128 32h720v480h-720z"/> <circle cx="523.1" cy="344.1" r="194.9" fill="#bc002d" transform="translate(-168.4 8.6)scale(.76554)"/> </g>',
+  'ko': '<path fill="#fff" d="M0 0h640v480H0z"/><circle cx="320" cy="240" r="96" fill="#cd2e3a"/><path fill="#0047a0" d="M224 240a96 96 0 0 0 192 0 48 48 0 0 0-96 0 48 48 0 0 1-96 0z"/><g fill="#000"><g transform="rotate(306.9 182.4 136.8)"><path d="M136.4 102.8h92v16h-92z"/><path d="M136.4 128.8h92v16h-92z"/><path d="M136.4 154.8h92v16h-92z"/></g><g transform="rotate(233.1 182.4 343.2)"><path d="M136.4 309.2h92v16h-92z"/><path d="M136.4 335.2h92v16h-92z"/><path d="M136.4 361.2h92v16h-92z"/></g><g transform="rotate(413.1 457.6 136.8)"><path d="M411.6 102.8h92v16h-92z"/><path d="M411.6 128.8h92v16h-92z"/><path d="M411.6 154.8h92v16h-92z"/></g><g transform="rotate(126.9 457.6 343.2)"><path d="M411.6 309.2h92v16h-92z"/><path d="M411.6 335.2h92v16h-92z"/><path d="M411.6 361.2h92v16h-92z"/></g></g>',
+  'lt': '<path fill="#fdb913" d="M0 0h640v160H0z"/> <path fill="#006a44" d="M0 160h640v160H0z"/> <path fill="#c1272d" d="M0 320h640v160H0z"/>',
+  'nl': '<path fill="#ae1c28" d="M0 0h640v160H0z"/> <path fill="#fff" d="M0 160h640v160H0z"/> <path fill="#21468b" d="M0 320h640v160H0z"/>',
+  'pl': '<g fill-rule="evenodd"> <path fill="#fff" d="M640 480H0V0h640z"/> <path fill="#dc143c" d="M640 480H0V240h640z"/> </g>',
+  'pt': '<path fill="#f00" d="M0 0h640v480H0z"/><path fill="#060" d="M0 0h256v480H0z"/><circle cx="256" cy="240" r="72" fill="none" stroke="#ff0" stroke-width="16"/><path fill="#fff" stroke="#f00" stroke-width="10" d="M226 208h60v64h-60z"/>',
+  'ro': '<path fill="#00319c" d="M0 0h213.3v480H0z"/> <path fill="#ffde00" d="M213.3 0h213.4v480H213.3z"/> <path fill="#de2110" d="M426.7 0H640v480H426.7z"/>',
+  'ru': '<path fill="#fff" d="M0 0h640v160H0z"/> <path fill="#0039a6" d="M0 160h640v160H0z"/> <path fill="#d52b1e" d="M0 320h640v160H0z"/>',
+  'sv': '<path fill="#005293" d="M0 0h640v480H0z"/> <path fill="#fecb00" d="M176 0v192H0v96h176v192h96V288h368v-96H272V0z"/>',
+  'tr': '<g fill-rule="evenodd"> <path fill="#e30a17" d="M0 0h640v480H0z"/> <path fill="#fff" d="M407 247.5c0 66.2-54.6 119.9-122 119.9s-122-53.7-122-120 54.6-119.8 122-119.8 122 53.7 122 119.9"/> <path fill="#e30a17" d="M413 247.5c0 53-43.6 95.9-97.5 95.9s-97.6-43-97.6-96 43.7-95.8 97.6-95.8 97.6 42.9 97.6 95.9z"/> <path fill="#fff" d="m430.7 191.5-1 44.3-41.3 11.2 40.8 14.5-1 40.7 26.5-31.8 40.2 14-23.2-34.1 28.3-33.9-43.5 12-25.8-37z"/> </g>',
+  'uk': '<g fill-rule="evenodd" stroke-width="1pt"> <path fill="gold" d="M0 0h640v480H0z"/> <path fill="#0057b8" d="M0 0h640v240H0z"/> </g>',
+  'vi': '<g fill-rule="evenodd" transform="translate(80)scale(.9375)"> <path fill="#da251d" d="M-128 0h768v512h-768z"/> <path fill="#ff0" d="M349.6 381 260 314.3l-89 67.3L204 272l-89-67.7 110.1-1 34.2-109.4L294 203l110.1.1-88.5 68.4 33.9 109.6z"/> </g>',
+  'zh': '<path fill="#ee1c25" d="M0 0h640v480H0z"/><path fill="#ff0" d="M120.0 48.0L136.2 97.7L188.5 97.8L146.2 128.5L162.3 178.2L120.0 147.5L77.7 178.2L93.8 128.5L51.5 97.8L103.8 97.7z"/><path fill="#ff0" d="M249.4 25.9L247.9 43.3L263.9 50.1L246.9 54.0L245.4 71.4L236.4 56.4L219.4 60.4L230.9 47.2L221.9 32.3L237.9 39.1z"/><path fill="#ff0" d="M305.3 79.3L297.1 94.7L309.2 107.3L292.0 104.2L283.8 119.6L281.4 102.4L264.2 99.3L279.9 91.7L277.5 74.4L289.6 87.0z"/><path fill="#ff0" d="M279.4 145.6L290.4 159.1L306.7 152.9L297.2 167.5L308.1 181.1L291.3 176.6L281.8 191.2L280.9 173.8L264.0 169.3L280.3 163.0z"/><path fill="#ff0" d="M240.0 192.0L245.4 208.6L262.8 208.6L248.7 218.8L254.1 235.4L240.0 225.2L225.9 235.4L231.3 218.8L217.2 208.6L234.6 208.6z"/>'
+} %}
+
+{% set _flSize = 'w-5 h-[0.9375rem]' if flag_size == 'md' else 'w-4 h-3' %}
+{% if _flPaths[flag_code] %}
+  <svg viewBox="0 0 640 480" class="sa-flag {{ _flSize }} rounded-[2px] shrink-0" aria-hidden="true">{{ _flPaths[flag_code] | safe }}</svg>
+{% elif flag_fallback == 'badge' %}
+  <span class="sa-flag inline-flex items-center justify-center min-w-9 px-1.5 py-px rounded bg-t-primary/5 text-xs text-t-muted shrink-0 uppercase">{{ flag_code }}</span>
+{% elif flag_fallback == 'globe' %}
+  <svg xmlns="http://www.w3.org/2000/svg" class="sa-flag size-4 text-t-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+{% endif %}

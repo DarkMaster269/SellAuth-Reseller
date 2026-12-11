@@ -1,0 +1,129 @@
+<div
+  x-show="appTickets.modalIsOpen"
+  x-cloak
+  class="sa-ticket-create-modal fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="ticket-modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 text-center">
+    <div
+      x-show="appTickets.modalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      @click="appTickets.modalClose()"
+      class="fixed inset-0 transition-opacity [background-color:var(--cl-overlay)]"
+      aria-hidden="true"
+    ></div>
+
+    <div
+      x-show="appTickets.modalIsOpen"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave="transition ease-in duration-200 transform"
+      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform border border-theme rounded-card bg-surface-raised shadow-modal text-t-primary"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="ticket-modal-title" class="text-h4 font-heading">
+          {{ 'ticket.create_title' | t }}
+        </h3>
+
+        <button @click="appTickets.modalClose()" class="text-t-muted focus:outline-none hover:text-t-primary transition-colors duration-theme">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form @submit.prevent="appTickets.submitTicket()">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-t-primary mb-1">
+            {{ 'common.invoice' | t }}
+          </label>
+          <input
+            type="text"
+            x-model="appTickets.invoiceId"
+            readonly
+            class="input text-t-muted pointer-events-none"
+          />
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-t-primary mb-1">
+            {{ 'common.subject' | t }}
+          </label>
+          <input
+            type="text"
+            x-model="appTickets.subject"
+            x-ref="appTickets.subjectInput"
+            placeholder="{{ 'ticket.subject_placeholder' | t }}"
+            maxlength="255"
+            class="input"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-t-primary mb-1">
+            {{ 'common.message' | t }}
+          </label>
+          <textarea
+            x-model="appTickets.message"
+            placeholder="{{ 'ticket.message_placeholder' | t }}"
+            maxlength="8000"
+            rows="6"
+            class="input resize-vertical"
+          ></textarea>
+        </div>
+
+        {% if shop.settings.tickets.attachments_enabled %}
+        <div class="mt-4">
+          <template x-if="appTickets.files.length">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <template x-for="file in appTickets.files" :key="file.id">
+                <div class="relative shrink-0">
+                  <img :src="file.url" alt="" class="size-16 rounded-input border border-theme object-cover" />
+                  <button type="button" @click="appTickets.removeFile(file.id)" class="absolute top-0 right-0 size-5 inline-flex items-center justify-center rounded-full bg-error text-white" aria-label="{{ 'ticket.remove_image' | t }}"><svg xmlns="http://www.w3.org/2000/svg" class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                </div>
+              </template>
+            </div>
+          </template>
+          <input type="file" x-ref="appTickets.fileInput" class="hidden" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.avif,image/jpeg,image/png,image/gif,image/webp,image/avif" @change="appTickets.addFiles($event.target.files); $event.target.value = ''" />
+          <button
+            type="button"
+            @click="$refs['appTickets.fileInput'].click()"
+            :disabled="appTickets.loading || appTickets.files.length >= appTickets.MAX_FILES"
+            class="inline-flex items-center gap-2 text-sm text-t-muted hover:text-t-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg>
+            <span>{{ 'ticket.attach_images' | t }}</span>
+            <span class="text-xs text-t-muted" x-text="appTickets.files.length + '/' + appTickets.MAX_FILES"></span>
+          </button>
+          <p class="text-xs text-t-muted mt-1">{{ 'ticket.attachments_hint' | t({ max: 5, size: '5 MB' }) }}</p>
+        </div>
+        {% endif %}
+
+        <p x-show="appTickets.error" class="text-error text-sm mt-2" x-text="appTickets.error"></p>
+
+        <button
+          type="submit"
+          class="mt-4 px-5 py-2.5 rounded-btn w-full flex justify-center items-center gap-2 font-medium bg-accent-500 text-on-accent hover:enabled:bg-accent-600 transition-colors duration-theme shadow-btn disabled:opacity-50 disabled:pointer-events-none"
+          :disabled="appTickets.loading"
+        >
+          <span>{{ 'ticket.submit' | t }}</span>
+          <template x-if="!appTickets.loading">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </template>
+          <template x-if="appTickets.loading">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          </template>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,101 @@
+{% set _layout = properties.layout if properties.layout else 'grid' %}
+{% set _columns = properties.columns if properties.columns else 3 %}
+{% set _cardStyle = properties.card_style if properties.card_style else 'flat-divider' %}
+{% set _items = helpers.components.products.getItemsByIds(sortedItems, properties.ids) if properties.ids | length else sortedItems %}
+{% set _colClass = {'2': 'sm:grid-cols-2', '3': 'sm:grid-cols-2 lg:grid-cols-3', '4': 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}[_columns] or 'sm:grid-cols-2 lg:grid-cols-3' %}
+
+<section
+  id="{{ componentId }}"
+  class="component sa-products sa-products--{{ _layout }} py-section {{ 'relative' if properties.bg_effect and properties.bg_effect != 'none' }}"
+  data-component-id="{{ componentId }}"
+  x-data="{
+    searchTerm: '',
+    shouldShowItem(el) {
+      return this.searchTerm === '' || decodeHtmlEntities(el.dataset.name.toLowerCase()).includes(this.searchTerm.toLowerCase());
+    },
+    openGroupModalId: null,
+    openGroupModal(id) {
+      this.openGroupModalId = id;
+      document.body.style.overflow = 'hidden';
+    },
+    closeGroupModal() {
+      this.openGroupModalId = null;
+      document.body.style.removeProperty('overflow');
+    }
+  }"
+>
+  {% render_snippet "section-fx.njk", sfx_effect=properties.bg_effect %}
+  <div class="wrap">
+    {% render_snippet "section-header.njk",
+      header_headline=properties.headline,
+      header_title=properties.title,
+      header_subtitle=properties.subtitle,
+      header_align=properties.header_align,
+      header_highlight=properties.title_highlight
+    %}
+
+    {% if properties.show_searchbar %}
+      <div class="max-w-md {{ 'mx-auto' if (properties.header_align if properties.header_align else 'center') == 'center' }} mb-8" data-dsr>
+        <div class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-t-muted pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input x-model="searchTerm" type="text" placeholder="{{ 'products.search_placeholder' | t }}" class="input pl-9" />
+        </div>
+      </div>
+    {% endif %}
+
+    {% if _layout == 'carousel' %}
+      <div
+        class="splide"
+        data-dsr
+        x-data
+        x-init="new Splide($el, {
+          perPage: {{ _columns }},
+          gap: 'var(--grid-gap)',
+          arrows: {{ 'true' if properties.carousel_arrows != false else 'false' }},
+          pagination: {{ 'true' if properties.carousel_pagination else 'false' }},
+          autoplay: {{ 'true' if properties.carousel_autoplay else 'false' }},
+          type: {{ "'loop'" if properties.carousel_loop else "'slide'" }},
+          breakpoints: { 1024: { perPage: 2 }, 640: { perPage: 1 } }
+        }).mount()"
+      >
+        <div class="splide__track">
+          <ul class="splide__list">
+            {% for item in _items %}
+              {% if item.type == 'group' or not item.group_id %}
+                <li class="sa-products-item splide__slide p-1">
+                  {% render_snippet "product-card.njk", product=item, card_style=_cardStyle, badge_position=properties.badge_position, show_status=properties.show_status, card_subtext=properties.card_subtext, price_format=properties.price_format %}
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% elif _layout == 'list' %}
+      <div class="sa-products-items flex flex-col gap-3 max-w-3xl {{ 'mx-auto' if (properties.header_align if properties.header_align else 'center') == 'center' }}">
+        {% for item in _items %}
+          {% if item.type == 'group' or not item.group_id %}
+            <div class="sa-products-item" x-show="shouldShowItem($el)" x-transition data-name="{{ item.name | lower | escape }}" data-dsr>
+              {% render_snippet "product-card-horizontal.njk", product=item %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sa-products-items grid grid-cols-1 {{ _colClass }} gap-grid-gap">
+        {% for item in _items %}
+          {% if item.type == 'group' or not item.group_id %}
+            <div class="sa-products-item" x-show="shouldShowItem($el)" x-transition data-name="{{ item.name | lower | escape }}" data-dsr>
+              {% render_snippet "product-card.njk", product=item, card_style=_cardStyle, badge_position=properties.badge_position, show_status=properties.show_status, card_subtext=properties.card_subtext, price_format=properties.price_format %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  {% for group in _items %}
+    {% if group.type == 'group' %}
+      {% render_snippet "group-modal.njk", group=group %}
+    {% endif %}
+  {% endfor %}
+</section>
