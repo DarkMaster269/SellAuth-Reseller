@@ -169,7 +169,7 @@ async def test_run_buy_test_no_money(tmp_path: pytest.TempPathFactory) -> None:
 
         # Test selecting specific variant by supplier variant string ID
         mock_co.reset_mock()
-        await run_buy_test(variant_id="variant_vna_nitro_3m")
+        await run_buy_test(variant_id="1087829")
         assert mock_co.called
 
         # Test invalid variant ID raises ValueError
