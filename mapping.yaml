@@ -220,3 +220,14 @@ variants:
     min_margin_usd: "0.01"
     max_price_usd: "0.06"
     enabled: true
+
+  # JustNormal Nitro tokens (FA accounts with 1m Nitro activated)
+  - our_variant_id: 2202009
+    our_product_id: 1023192
+    name: "Discord Nitro 1M Tokens [FA]"
+    supplier_domain: "justnormal.org"
+    supplier_product_slug: "nitrotokens1m"
+    supplier_variant_id: "2116062"
+    min_margin_usd: "0.03"
+    max_price_usd: "0.23"
+    enabled: true
