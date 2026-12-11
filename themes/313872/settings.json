@@ -257,7 +257,8 @@
                         "carousel_autoplay": false,
                         "carousel_loop": false,
                         "ids": [
-                            "996063"
+                            "996063",
+                            1023192
                         ],
                         "bg_effect": "none",
                         "show_status": false,
